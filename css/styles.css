@@ -1,0 +1,426 @@
+/* ============================================
+   APP ENFERMERÍA / NurseCore — Design tokens
+   Paleta tomada directamente del logo: turquesa
+   (el corazón) + dorado (la lámpara). La lámpara
+   no es decorativa — es la lámpara de Nightingale,
+   símbolo histórico de la enfermería, así que es
+   el elemento que ancla toda la identidad visual.
+   ============================================ */
+:root {
+  --paper: #FBF8F1;
+  --paper-dim: #F1ECDE;
+  --ink: #0E2E2B;
+  --ink-soft: #3E5D59;
+  --petrol: #12615F;
+  --petrol-deep: #073234;
+  --teal: #1B9C97;
+  --amber: #E3A93B;
+  --amber-soft: #F6E6C4;
+  --red: #B44432;
+  --red-soft: #F2DAD3;
+  --line: #DDD6C4;
+  --line-on-dark: rgba(251, 248, 241, 0.16);
+
+  --font-display: "Fraunces", "Iowan Old Style", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+  --radius: 10px;
+  --shadow-card: 0 20px 50px -25px rgba(18, 48, 40, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+}
+
+body:has(.auth-shell) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+/* ---------- Auth layout: card centrada, panel angosto ---------- */
+.auth-shell {
+  display: flex;
+  width: 100%;
+  max-width: 800px;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+@media (max-width: 720px) {
+  .auth-shell { flex-direction: column; max-width: 440px; }
+  .auth-side { padding: 32px 28px; }
+}
+
+.auth-side {
+  background: linear-gradient(165deg, var(--petrol) 0%, var(--petrol-deep) 100%);
+  color: var(--paper);
+  width: 270px;
+  flex-shrink: 0;
+  padding: 36px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-side__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.brand-sub {
+  opacity: 0.6;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.auth-side__body { max-width: 100%; }
+
+.auth-side__body h1 {
+  color: var(--paper);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.auth-side__body p {
+  color: rgba(247, 245, 239, 0.72);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* Firma visual: la lámpara del logo con un halo
+   dorado que respira — referencia directa a la
+   lámpara de Nightingale, no un cliché genérico
+   de "app de salud" (el clásico ECG). */
+.lamp-signature {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lamp-glow {
+  position: absolute;
+  inset: -30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(227, 169, 59, 0.55) 0%, rgba(227, 169, 59, 0) 68%);
+  filter: blur(1px);
+  animation: lamp-breathe 4.2s ease-in-out infinite;
+}
+
+.lamp-icon {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(3, 20, 18, 0.45));
+}
+
+@keyframes lamp-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-glow { animation: none; opacity: 0.85; }
+}
+
+.auth-side__footer {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: rgba(247, 245, 239, 0.5);
+}
+
+/* ---------- Form side ---------- */
+.auth-form-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  padding: 44px 40px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 340px;
+}
+
+.auth-card__header { margin-bottom: 28px; }
+
+.auth-card__header h2 {
+  font-size: 1.7rem;
+  margin-top: 6px;
+}
+
+.auth-card__header p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  margin-top: 8px;
+}
+
+form { display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.field input,
+.field select {
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(47, 111, 98, 0.15);
+}
+
+.field-error {
+  font-size: 0.78rem;
+  color: var(--red);
+  min-height: 1em;
+}
+
+.field input:invalid[data-touched="true"] {
+  border-color: var(--red);
+}
+
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 12px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--petrol);
+  color: var(--paper);
+  margin-top: 6px;
+}
+
+.btn-primary:hover { background: var(--petrol-deep); }
+.btn-primary:active { transform: scale(0.99); }
+
+.btn-primary:disabled {
+  background: var(--line);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.auth-switch {
+  margin-top: 22px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--teal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover { text-decoration: underline; }
+
+.banner {
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-size: 0.86rem;
+  margin-bottom: 18px;
+  display: none;
+}
+
+.banner.show { display: block; }
+
+.banner-error {
+  background: var(--red-soft);
+  color: #7A2E20;
+  border: 1px solid rgba(180, 68, 50, 0.25);
+}
+
+.banner-success {
+  background: var(--amber-soft);
+  color: #7A4A16;
+  border: 1px solid rgba(199, 125, 46, 0.3);
+}
+
+/* Focus visibility across the app */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* ---------- Dashboard shell (placeholder) ---------- */
+.app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+@media (max-width: 760px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .app-nav { display: none; }
+}
+
+.app-nav {
+  background: var(--petrol-deep);
+  color: var(--paper);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  margin-bottom: 26px;
+}
+
+.app-nav__brand img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.app-nav a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 7px;
+  color: rgba(247, 245, 239, 0.78);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.app-nav a.active,
+.app-nav a:hover {
+  background: rgba(247, 245, 239, 0.08);
+  color: var(--paper);
+}
+
+.app-main { padding: 40px 44px; }
+
+.app-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.app-topbar__user {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.module-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.module-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
+.module-card .eyebrow { display: block; margin-bottom: 10px; }
+.module-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+.module-card p { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+
+.badge-soon {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: var(--amber-soft);
+  padding: 3px 8px;
+  border-radius: 5px;
+}
