@@ -1,0 +1,205 @@
+/* ============================================
+   landing.css
+   NurseCore — página de presentación.
+   Archivo autosuficiente: no depende de ningún
+   otro CSS del proyecto (tokens, reset y la
+   animación de la lámpara viven aquí mismo).
+   ============================================ */
+
+:root {
+  --paper: #FBF8F1;
+  --paper-mint: #EFF6F3;
+  --ink: #0E2E2B;
+  --ink-soft: #3E5D59;
+  --petrol: #12615F;
+  --petrol-deep: #073234;
+  --teal-text: #0E7F79;
+  --amber: #E3A93B;
+  --line: #DDD6C4;
+
+  --font-display: "Fraunces", "Iowan Old Style", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --shadow-soft: 0 10px 28px -20px rgba(14, 46, 43, 0.35);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0;
+}
+
+a { color: inherit; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-text);
+}
+
+/* Firma visual: la lámpara del logo con un halo
+   dorado que respira — referencia a la lámpara
+   de Nightingale, símbolo histórico de la
+   profesión, no un ícono decorativo cualquiera. */
+.lamp-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  animation: lamp-breathe 4.2s ease-in-out infinite;
+}
+
+@keyframes lamp-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-glow { animation: none; opacity: 0.85; }
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-xl);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.landing-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.landing-nav__brand img { width: 26px; height: 26px; object-fit: contain; }
+
+.landing-nav__cta {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--petrol);
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s var(--ease);
+}
+
+.landing-nav__cta:hover { background: var(--petrol-deep); }
+
+.hero {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+  text-align: center;
+}
+
+.hero .eyebrow { display: block; margin-bottom: var(--space-sm); }
+
+.hero h1 {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin-bottom: var(--space-md);
+}
+
+.hero p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin: 0 auto;
+}
+
+.hero__lamp {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: var(--space-xl) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero__lamp .lamp-glow {
+  inset: -34px;
+  background: radial-gradient(circle, rgba(227, 169, 59, 0.45) 0%, rgba(227, 169, 59, 0) 68%);
+}
+
+.hero__lamp img {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 20px rgba(7, 50, 52, 0.3));
+}
+
+.section {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--space-xl);
+}
+
+.section--card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-2xl);
+}
+
+.section h2 {
+  font-size: 1.6rem;
+  margin-bottom: var(--space-md);
+}
+
+.section p {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.section p + p { margin-top: var(--space-md); }
+
+.landing-footer {
+  text-align: center;
+  padding: var(--space-xl);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}

@@ -1,73 +1,66 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Iniciar sesión — App Enfermería</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="icon" href="assets/nursecore-icon.png" />
-    <link rel="stylesheet" href="css/styles.css" />
-    <script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NurseCore — Sistema de gestión para enfermería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" href="assets/nursecore-icon.png" />
+  <link rel="stylesheet" href="css/landing.css" />
 </head>
 <body>
-    <div class="auth-shell">
-        <aside class="auth-side">
-            <div class="auth-side__brand">
-                <img src="assets/nursecore-icon.png" alt="" class="brand-icon" />
-                <span>NurseCore <span class="brand-sub">· Profesional</span></span>
-            </div>
+  <nav class="landing-nav">
+    <a href="index.html" class="landing-nav__brand">
+      <img src="assets/nursecore-icon.png" alt="" />
+      <span>NurseCore</span>
+    </a>
+  </nav>
 
-            <div class="auth-side__body">
-                <h1>Tu turno, con la<br />lámpara encendida.</h1>
-                <p>Como la lámpara de Nightingale, NurseCore ilumina cada guardia: pacientes, Kardex y recordatorios en un solo lugar.</p>
+  <header class="hero">
+    <span class="eyebrow">Sistema de enfermería</span>
+    <h1>Tu turno, con la lámpara encendida.</h1>
+    <p>NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
 
-                <div class="lamp-signature">
-                    <div class="lamp-glow" aria-hidden="true"></div>
-                    <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" class="lamp-icon" />
-                </div>
-            </div>
-
-            <div class="auth-side__footer">Registro · Kardex · Vacunas · Calculadoras · Biblioteca clínica</div>
-        </aside>
-
-        <div class="auth-form-wrap">
-            <div class="auth-card">
-                <div id="form-banner" class="banner"></div>
-
-                <div class="auth-card__header">
-                    <span class="eyebrow">Acceso profesional</span>
-                    <h2>Inicia sesión</h2>
-                    <p>Ingresa con tu correo y contraseña registrados.</p>
-                </div>
-
-                <div class="google-btn" id="google-btn"></div>
-
-                <div class="auth-divider"><span>o con tu correo</span></div>
-
-                <form id="login-form" novalidate>
-                    <div class="field" data-field="correo">
-                        <label for="correo">Correo electrónico</label>
-                        <input type="email" id="correo" name="correo" required autocomplete="email" placeholder="tunombre@correo.com" />
-                        <span class="field-error"></span>
-                    </div>
-
-                    <div class="field" data-field="password">
-                        <label for="password">Contraseña</label>
-                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
-                        <span class="field-error"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Ingresar</button>
-                </form>
-
-                <p class="auth-switch">¿Aún no tienes cuenta? <a href="registro.html">Regístrate</a></p>
-            </div>
-        </div>
+    <div class="hero__lamp">
+      <div class="lamp-glow" aria-hidden="true"></div>
+      <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" />
     </div>
+  </header>
 
-    <script src="js/config.js"></script>
-    <script src="js/storage.js"></script>
-    <script src="js/auth.js"></script>
+  <section class="section section--card">
+    <span class="eyebrow">Qué es NurseCore</span>
+    <h2>Nuestra propuesta</h2>
+
+    <p>
+      NurseCore es un sistema de gestión pensado para el trabajo diario de
+      enfermería. Nace de una observación simple: buena parte del trabajo
+      clínico depende hoy de información dispersa — hojas sueltas, memoria,
+      cuadernos de turno, planillas que no se comunican entre sí. NurseCore
+      reúne esa información en un solo lugar: el registro de pacientes, el
+      Kardex, los recordatorios de medicación y procedimientos, y el acceso
+      rápido a calculadoras médicas e información clínica, todo pensado para
+      el ritmo real de un turno, no para el ritmo ideal de un manual.
+    </p>
+    <p>
+      Está dirigido tanto a enfermeros profesionales en ejercicio como a
+      estudiantes de enfermería en formación, y cada perfil tiene
+      herramientas adaptadas a lo que realmente necesita. El profesional
+      encuentra gestión clínica real: pacientes, Kardex, recordatorios y
+      calculadoras médicas para el cuidado del día a día. El estudiante
+      encuentra un espacio de aprendizaje: casos clínicos para practicar
+      razonamiento diagnóstico, registro de prácticas, guías de apoyo y
+      seguimiento de su progreso académico.
+    </p>
+    <p>
+      La idea detrás de NurseCore no es reemplazar el criterio clínico de
+      quien lo usa, sino quitarle de encima la carga administrativa que le
+      resta tiempo a lo que de verdad importa: el cuidado del paciente.
+    </p>
+  </section>
+
+  <footer class="landing-footer">
+    NurseCore · Proyecto académico
+  </footer>
 </body>
 </html>
