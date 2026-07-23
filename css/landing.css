@@ -1,3 +1,10 @@
+/* ============================================
+   landing.css
+   NurseCore — página de presentación.
+   Archivo autosuficiente: no depende de ningún
+   otro CSS del proyecto (tokens, reset y la
+   animación de la lámpara viven aquí mismo).
+   ============================================ */
 
 :root {
     --paper: #FBF8F1;
@@ -249,8 +256,8 @@ a {
 
 .hero__lamp {
     position: relative;
-    width: 96px;
-    height: 96px;
+    width: 132px;
+    height: 132px;
     margin: var(--space-xl) auto 0;
     display: flex;
     align-items: center;
@@ -279,16 +286,16 @@ a {
 }
 
 .hero__lamp .lamp-glow {
-    inset: -34px;
-    background: radial-gradient(circle, rgba(227, 169, 59, 0.45) 0%, rgba(227, 169, 59, 0) 68%);
+    inset: -44px;
+    background: radial-gradient(circle, rgba(227, 169, 59, 0.5) 0%, rgba(227, 169, 59, 0) 68%);
 }
 
 .hero__lamp img {
     position: relative;
-    width: 80px;
-    height: 80px;
+    width: 112px;
+    height: 112px;
     object-fit: contain;
-    filter: drop-shadow(0 10px 20px rgba(7, 50, 52, 0.3));
+    filter: drop-shadow(0 12px 24px rgba(7, 50, 52, 0.35));
 }
 
 .section {
