@@ -1,66 +1,156 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NurseCore — Sistema de gestión para enfermería</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="icon" href="assets/nursecore-icon.png" />
-  <link rel="stylesheet" href="css/landing.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NurseCore — Sistema de gestión para enfermería</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="icon" href="assets/nursecore-icon.png" />
+    <link rel="stylesheet" href="css/landing.css" />
 </head>
 <body>
-  <nav class="landing-nav">
-    <a href="index.html" class="landing-nav__brand">
-      <img src="assets/nursecore-icon.png" alt="" />
-      <span>NurseCore</span>
-    </a>
-  </nav>
+    <nav class="landing-nav landing-nav--on-dark">
+        <a href="index.html" class="landing-nav__brand">
+            <img src="assets/nursecore-icon.png" alt="" />
+            <span>NurseCore</span>
+        </a>
+    </nav>
 
-  <header class="hero">
-    <span class="eyebrow">Sistema de enfermería</span>
-    <h1>Tu turno, con la lámpara encendida.</h1>
-    <p>NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
+    <header class="hero">
+        <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
 
-    <div class="hero__lamp">
-      <div class="lamp-glow" aria-hidden="true"></div>
-      <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" />
-    </div>
-  </header>
+        <div class="hero__waves" aria-hidden="true">
+            <svg class="wave-svg wave-svg--back" viewBox="0 0 2400 120" preserveAspectRatio="none">
+                <path d="M0 60 C200 20 400 100 600 60 C800 20 1000 100 1200 60 C1400 20 1600 100 1800 60 C2000 20 2200 100 2400 60 L2400 120 L0 120 Z" />
+            </svg>
+            <svg class="wave-svg wave-svg--front" viewBox="0 0 2400 120" preserveAspectRatio="none">
+                <path d="M0 75 C200 45 400 105 600 75 C800 45 1000 105 1200 75 C1400 45 1600 105 1800 75 C2000 45 2200 105 2400 75 L2400 120 L0 120 Z" />
+            </svg>
+        </div>
 
-  <section class="section section--card">
-    <span class="eyebrow">Qué es NurseCore</span>
-    <h2>Nuestra propuesta</h2>
+        <div class="hero__content">
+            <span class="eyebrow eyebrow--on-dark">Sistema de enfermería</span>
+            <h1>Tu turno, con la lámpara encendida.</h1>
+            <p>NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
 
-    <p>
-      NurseCore es un sistema de gestión pensado para el trabajo diario de
-      enfermería. Nace de una observación simple: buena parte del trabajo
-      clínico depende hoy de información dispersa — hojas sueltas, memoria,
-      cuadernos de turno, planillas que no se comunican entre sí. NurseCore
-      reúne esa información en un solo lugar: el registro de pacientes, el
-      Kardex, los recordatorios de medicación y procedimientos, y el acceso
-      rápido a calculadoras médicas e información clínica, todo pensado para
-      el ritmo real de un turno, no para el ritmo ideal de un manual.
-    </p>
-    <p>
-      Está dirigido tanto a enfermeros profesionales en ejercicio como a
-      estudiantes de enfermería en formación, y cada perfil tiene
-      herramientas adaptadas a lo que realmente necesita. El profesional
-      encuentra gestión clínica real: pacientes, Kardex, recordatorios y
-      calculadoras médicas para el cuidado del día a día. El estudiante
-      encuentra un espacio de aprendizaje: casos clínicos para practicar
-      razonamiento diagnóstico, registro de prácticas, guías de apoyo y
-      seguimiento de su progreso académico.
-    </p>
-    <p>
-      La idea detrás de NurseCore no es reemplazar el criterio clínico de
-      quien lo usa, sino quitarle de encima la carga administrativa que le
-      resta tiempo a lo que de verdad importa: el cuidado del paciente.
-    </p>
-  </section>
+            <div class="hero__lamp">
+                <div class="lamp-glow" aria-hidden="true"></div>
+                <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" />
+            </div>
+        </div>
+    </header>
 
-  <footer class="landing-footer">
-    NurseCore · Proyecto académico
-  </footer>
+    <section class="section section--card">
+        <span class="eyebrow">Qué es NurseCore</span>
+        <h2>Nuestra propuesta</h2>
+
+        <p>
+            NurseCore es un sistema de gestión pensado para el trabajo diario de
+            enfermería. Nace de una observación simple: buena parte del trabajo
+            clínico depende hoy de información dispersa — hojas sueltas, memoria,
+            cuadernos de turno, planillas que no se comunican entre sí. NurseCore
+            reúne esa información en un solo lugar: el registro de pacientes, el
+            Kardex, los recordatorios de medicación y procedimientos, y el acceso
+            rápido a calculadoras médicas e información clínica, todo pensado para
+            el ritmo real de un turno, no para el ritmo ideal de un manual.
+        </p>
+        <p>
+            Está dirigido tanto a enfermeros profesionales en ejercicio como a
+            estudiantes de enfermería en formación, y cada perfil tiene
+            herramientas adaptadas a lo que realmente necesita. El profesional
+            encuentra gestión clínica real: pacientes, Kardex, recordatorios y
+            calculadoras médicas para el cuidado del día a día. El estudiante
+            encuentra un espacio de aprendizaje: casos clínicos para practicar
+            razonamiento diagnóstico, registro de prácticas, guías de apoyo y
+            seguimiento de su progreso académico.
+        </p>
+        <p>
+            La idea detrás de NurseCore no es reemplazar el criterio clínico de
+            quien lo usa, sino quitarle de encima la carga administrativa que le
+            resta tiempo a lo que de verdad importa: el cuidado del paciente.
+        </p>
+    </section>
+
+    <!--
+      Borrador — revisa y edita antes de dar por final.
+      Los 3 puntos están basados en decisiones reales del
+      proyecto (roles diferenciados, identidad visual propia,
+      priorización de rapidez sobre funciones ornamentales),
+      no son relleno genérico de "propuesta de valor".
+    -->
+    <section class="section section--card section--card--dark">
+        <span class="eyebrow eyebrow--on-dark">Qué nos distingue</span>
+        <h2>Nuestra diferencia</h2>
+
+        <div class="feature-list">
+            <div class="feature-item">
+                <span class="feature-item__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3" /><path d="M2 21v-1a6 6 0 0 1 12 0v1" /><circle cx="18" cy="8" r="2.5" /><path d="M15 21v-1a4.5 4.5 0 0 1 7 0v1" /></svg>
+                </span>
+                <div>
+                    <h3>Un sistema, dos roles reales</h3>
+                    <p>No es un mismo dashboard con nombres distintos. Profesional y estudiante tienen módulos, campos y flujos pensados para lo que cada uno necesita en su día a día.</p>
+                </div>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-item__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4c4-1.5 8-1.5 8 1v14c0-2.5-4-2.5-8-1V4Z" /><path d="M20 4c-4-1.5-8-1.5-8 1v14c0-2.5 4-2.5 8-1V4Z" /></svg>
+                </span>
+                <div>
+                    <h3>Identidad propia, no plantilla</h3>
+                    <p>La paleta, la lámpara y el lenguaje visual nacen del símbolo histórico de la enfermería — la lámpara de Nightingale —, no de un tema genérico de "app de salud".</p>
+                </div>
+            </div>
+
+            <div class="feature-item">
+                <span class="feature-item__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>
+                </span>
+                <div>
+                    <h3>Pensado para el ritmo de un turno</h3>
+                    <p>Prioriza rapidez y claridad sobre funciones decorativas: lo que un enfermero necesita a mitad de turno, a la mano, sin pasos de más.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section--card">
+        <span class="eyebrow">Equipo</span>
+        <h2>Quiénes hacemos NurseCore</h2>
+
+        <div class="team-grid">
+            <div class="team-card">
+                <span class="team-card__avatar" aria-hidden="true">Jo</span>
+                <h3>Joham</h3>
+                <span class="team-card__role">Gerente</span>
+            </div>
+
+            <div class="team-card">
+                <span class="team-card__avatar" aria-hidden="true">JP</span>
+                <h3>Juan Pablo</h3>
+                <span class="team-card__role">Full Stack</span>
+            </div>
+
+            <div class="team-card">
+                <span class="team-card__avatar" aria-hidden="true">Fer</span>
+                <h3>Fernanda</h3>
+                <span class="team-card__role">Diseño</span>
+            </div>
+
+            <div class="team-card">
+                <span class="team-card__avatar" aria-hidden="true">Ju</span>
+                <h3>Juliet</h3>
+                <span class="team-card__role">Diseño</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="landing-footer">
+        NurseCore · Proyecto académico
+    </footer>
+
+    <script type="module" src="js/hero-particles.js"></script>
 </body>
 </html>
