@@ -15,24 +15,37 @@
             <img src="assets/nursecore-icon.png" alt="" />
             <span>NurseCore</span>
         </a>
+        <div class="landing-nav__links">
+            <a href="#propuesta" class="landing-nav__link">Propuesta</a>
+            <a href="#diferencia" class="landing-nav__link">Diferencia</a>
+            <a href="#equipo" class="landing-nav__link">Equipo</a>
+        </div>
     </nav>
 
     <header class="hero">
         <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
 
         <div class="hero__waves" aria-hidden="true">
-            <svg class="wave-svg wave-svg--back" viewBox="0 0 2400 120" preserveAspectRatio="none">
-                <path d="M0 60 C200 20 400 100 600 60 C800 20 1000 100 1200 60 C1400 20 1600 100 1800 60 C2000 20 2200 100 2400 60 L2400 120 L0 120 Z" />
+            <svg class="wave-svg wave-svg--back" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                <path d="M0 90 C200 40 400 140 600 90 C800 40 1000 140 1200 90 C1400 40 1600 140 1800 90 C2000 40 2200 140 2400 90 L2400 180 L0 180 Z" />
             </svg>
-            <svg class="wave-svg wave-svg--front" viewBox="0 0 2400 120" preserveAspectRatio="none">
-                <path d="M0 75 C200 45 400 105 600 75 C800 45 1000 105 1200 75 C1400 45 1600 105 1800 75 C2000 45 2200 105 2400 75 L2400 120 L0 120 Z" />
+            <svg class="wave-svg wave-svg--front" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                <path d="M0 115 C200 80 400 150 600 115 C800 80 1000 150 1200 115 C1400 80 1600 150 1800 115 C2000 80 2200 150 2400 115 L2400 180 L0 180 Z" />
             </svg>
+            <div class="wave-swell-wrap">
+                <svg class="wave-svg wave-svg--swell" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                    <!-- Perfil ola rompiendo: 4 ciclos × 600 u, generado en scripts/gen-swell-wave.js -->
+                    <path d="M 0 130 C 55 128 110 112 165 88 C 210 62 250 42 285 25 C 305 8 325 0 340 5 C 355 10 360 25 350 40 C 340 55 320 50 305 35 C 290 20 295 65 322 94 C 380 112 470 126 545 129 C 580 131 592 130 600 130 C 655 128 710 112 765 88 C 810 62 850 42 885 25 C 905 8 925 0 940 5 C 955 10 960 25 950 40 C 940 55 920 50 905 35 C 890 20 895 65 922 94 C 980 112 1070 126 1145 129 C 1180 131 1192 130 1200 130 C 1255 128 1310 112 1365 88 C 1410 62 1450 42 1485 25 C 1505 8 1525 0 1540 5 C 1555 10 1560 25 1550 40 C 1540 55 1520 50 1505 35 C 1490 20 1495 65 1522 94 C 1580 112 1670 126 1745 129 C 1780 131 1792 130 1800 130 C 1855 128 1910 112 1965 88 C 2010 62 2050 42 2085 25 C 2105 8 2125 0 2140 5 C 2155 10 2160 25 2150 40 C 2140 55 2120 50 2105 35 C 2090 20 2095 65 2122 94 C 2180 112 2270 126 2345 129 C 2380 131 2392 130 2400 130 L 2400 180 L 0 180 Z" />
+                </svg>
+            </div>
         </div>
 
         <div class="hero__content">
             <span class="eyebrow eyebrow--on-dark">Sistema de enfermería</span>
             <h1>Tu turno, con la lámpara encendida.</h1>
             <p>NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
+
+            <a href="#propuesta" class="hero__cta">Conocer más</a>
 
             <div class="hero__lamp">
                 <div class="lamp-glow" aria-hidden="true"></div>
@@ -41,7 +54,7 @@
         </div>
     </header>
 
-    <section class="section section--card">
+    <section id="propuesta" class="section section--card">
         <span class="eyebrow">Qué es NurseCore</span>
         <h2>Nuestra propuesta</h2>
 
@@ -79,7 +92,7 @@
       priorización de rapidez sobre funciones ornamentales),
       no son relleno genérico de "propuesta de valor".
     -->
-    <section class="section section--card section--card--dark">
+    <section id="diferencia" class="section section--card section--card--dark">
         <span class="eyebrow eyebrow--on-dark">Qué nos distingue</span>
         <h2>Nuestra diferencia</h2>
 
@@ -116,9 +129,9 @@
         </div>
     </section>
 
-    <section class="section section--card">
+    <section id="equipo" class="section section--card">
         <span class="eyebrow">Equipo</span>
-        <h2>Quiénes formamos NurseCore</h2>
+        <h2>Quiénes hacemos NurseCore</h2>
 
         <div class="team-grid">
             <div class="team-card">
@@ -134,23 +147,24 @@
             </div>
 
             <div class="team-card">
-                <span class="team-card__avatar" aria-hidden="true">Fer</span>
+                <span class="team-card__avatar" aria-hidden="true">F</span>
                 <h3>Fernanda</h3>
-                <span class="team-card__role">Diseño/Investigación</span>
+                <span class="team-card__role">Diseño</span>
             </div>
 
             <div class="team-card">
                 <span class="team-card__avatar" aria-hidden="true">Ju</span>
                 <h3>Juliet</h3>
-                <span class="team-card__role">Diseño/Investigación</span>
+                <span class="team-card__role">Diseño</span>
             </div>
         </div>
     </section>
 
     <footer class="landing-footer">
-        World T · NurseCore
+        NurseCore · Proyecto académico
     </footer>
 
     <script type="module" src="js/hero-particles.js"></script>
+    <script type="module" src="js/scroll-animations.js"></script>
 </body>
 </html>

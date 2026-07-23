@@ -133,6 +133,25 @@ a {
         object-fit: contain;
     }
 
+.landing-nav__links {
+    display: flex;
+    gap: var(--space-lg);
+}
+
+.landing-nav__link {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(251, 248, 241, 0.7);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+}
+
+.landing-nav__link:hover {
+    color: var(--amber);
+}
+
 .landing-nav__cta {
     display: inline-block;
     padding: 9px 18px;
@@ -165,16 +184,17 @@ a {
     pointer-events: none;
 }
 
-/* "Mar": dos capas de olas muy tenues que se
-   desplazan en direcciones opuestas, dando
-   sensación de profundidad sin distraer del
-   contenido del hero. */
+/* "Mar": tres capas de olas azuladas. Dos se
+   desplazan en direcciones opuestas (profundidad
+   tipo parallax) y una tercera, más grande y sutil
+   la mayor parte del tiempo, sube brevemente cada
+   tanto como una marea alta. */
 .hero__waves {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 64px;
+    height: 130px;
     overflow: hidden;
     line-height: 0;
     pointer-events: none;
@@ -187,16 +207,31 @@ a {
 }
 
 .wave-svg--back {
-    fill: rgba(227, 169, 59, 0.1);
-    animation: wave-drift-back 22s linear infinite;
+    fill: rgba(58, 141, 173, 0.16);
+    animation: wave-drift-back 24s linear infinite;
 }
 
 .wave-svg--front {
     position: absolute;
     bottom: 0;
     left: 0;
-    fill: rgba(251, 248, 241, 0.08);
-    animation: wave-drift-front 15s linear infinite;
+    fill: rgba(94, 184, 210, 0.13);
+    animation: wave-drift-front 16s linear infinite;
+}
+
+.wave-swell-wrap {
+    position: absolute;
+    inset: 0;
+    transform-origin: bottom;
+    animation: wave-swell-pulse 17s ease-in-out infinite;
+}
+
+.wave-svg--swell {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    fill: rgba(24, 98, 128, 0.22);
+    animation: wave-drift-swell 20s linear infinite;
 }
 
 @keyframes wave-drift-back {
@@ -219,9 +254,41 @@ a {
     }
 }
 
+@keyframes wave-drift-swell {
+    from {
+        transform: translateX(-1200px);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* La "marea alta": casi siempre en reposo (escala
+   normal), y solo un instante cada ciclo sube y
+   se intensifica antes de volver a bajar. */
+@keyframes wave-swell-pulse {
+    0%, 78%, 100% {
+        transform: scaleY(1);
+        opacity: 0.5;
+    }
+
+    87% {
+        transform: scaleY(1.55);
+        opacity: 0.85;
+    }
+
+    94% {
+        transform: scaleY(1.15);
+        opacity: 0.6;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .wave-svg--back,
-    .wave-svg--front {
+    .wave-svg--front,
+    .wave-svg--swell,
+    .wave-swell-wrap {
         animation: none;
     }
 }
@@ -252,6 +319,28 @@ a {
     color: rgba(251, 248, 241, 0.78);
     max-width: 60ch;
     margin: 0 auto;
+}
+
+.hero__cta {
+    display: inline-block;
+    margin-top: var(--space-lg);
+    padding: 12px 28px;
+    background: var(--amber);
+    color: var(--petrol-deep);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.hero__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(227, 169, 59, 0.4);
+    background: #f0b84d;
 }
 
 .hero__lamp {
@@ -302,6 +391,14 @@ a {
     max-width: 780px;
     margin: 0 auto;
     padding: var(--space-xl);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+.section.visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .section--card {
@@ -311,6 +408,12 @@ a {
     box-shadow: var(--shadow-soft);
     padding: var(--space-2xl);
     margin: var(--space-xl) auto;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.section--card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px -20px rgba(14, 46, 43, 0.45);
 }
 
 .section--card--dark {
@@ -361,6 +464,11 @@ a {
     display: flex;
     gap: var(--space-md);
     align-items: flex-start;
+    transition: transform 0.3s var(--ease);
+}
+
+.feature-item:hover {
+    transform: translateX(8px);
 }
 
 .feature-item__icon {
@@ -373,6 +481,13 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: transform 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.feature-item:hover .feature-item__icon {
+    transform: scale(1.1) rotate(5deg);
+    background: var(--teal-text);
+    color: var(--paper);
 }
 
     .feature-item__icon svg {
@@ -407,6 +522,11 @@ a {
     align-items: center;
     text-align: center;
     gap: 4px;
+    transition: transform 0.3s var(--ease);
+}
+
+.team-card:hover {
+    transform: translateY(-6px);
 }
 
 .team-card__avatar {
@@ -422,6 +542,13 @@ a {
     font-size: 0.95rem;
     font-weight: 500;
     margin-bottom: 6px;
+    transition: transform 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.team-card:hover .team-card__avatar {
+    transform: scale(1.1);
+    background: var(--teal-text);
+    color: var(--paper);
 }
 
 .team-card h3 {
