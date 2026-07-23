@@ -1,10 +1,4 @@
-/* ============================================
-   landing.css
-   NurseCore — página de presentación.
-   Archivo autosuficiente: no depende de ningún
-   otro CSS del proyecto (tokens, reset y la
-   animación de la lámpara viven aquí mismo).
-   ============================================ */
+
 
 :root {
     --paper: #FBF8F1;
@@ -87,10 +81,6 @@ a {
     color: var(--amber);
 }
 
-/* Firma visual: la lámpara del logo con un halo
-   dorado que respira — referencia a la lámpara
-   de Nightingale, símbolo histórico de la
-   profesión, no un ícono decorativo cualquiera. */
 .lamp-glow {
     position: absolute;
     border-radius: 50%;
@@ -695,6 +685,122 @@ a {
     color: var(--teal-text);
     transform: scale(1.1);
 }
+
+/* ============================================
+   ANIMACIONES
+   ============================================ */
+
+/* --- Hero stagger entrance --- */
+.hero-stagger-1,
+.hero-stagger-2,
+.hero-stagger-3,
+.hero-stagger-4 {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.hero-stagger-1 { animation: hero-stagger-in 0.6s var(--ease) 0.1s forwards; }
+.hero-stagger-2 { animation: hero-stagger-in 0.6s var(--ease) 0.25s forwards; }
+.hero-stagger-3 { animation: hero-stagger-in 0.6s var(--ease) 0.4s forwards; }
+.hero-stagger-4 { animation: hero-stagger-in 0.6s var(--ease) 0.55s forwards; }
+
+@keyframes hero-stagger-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Eyebrow slide-in (secciones scroll) --- */
+.section .eyebrow {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-12px);
+    transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+
+.section.visible .eyebrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --- Scroll stagger: hijos aparecen escalonados --- */
+.feature-card,
+.feature-item,
+.objective-item,
+.team-card {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+
+.feature-card.visible,
+.feature-item.visible,
+.objective-item.visible,
+.team-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- CTA hero glow --- */
+.hero__cta {
+    position: relative;
+}
+
+.hero__cta::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(227, 169, 59, 0.5), rgba(227, 169, 59, 0.1));
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+    z-index: -1;
+}
+
+.hero__cta:hover::before {
+    opacity: 1;
+}
+
+/* --- Nav active highlight --- */
+.landing-nav__link.active {
+    color: var(--amber);
+}
+
+/* --- prefers-reduced-motion --- */
+@media (prefers-reduced-motion: reduce) {
+    .hero-stagger-1,
+    .hero-stagger-2,
+    .hero-stagger-3,
+    .hero-stagger-4 {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .section .eyebrow {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .feature-card,
+    .feature-item,
+    .objective-item,
+    .team-card {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
 
 .landing-footer {
     text-align: center;
