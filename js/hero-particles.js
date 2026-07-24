@@ -10,12 +10,14 @@
   const canvas = document.getElementById("hero-canvas");
   if (!canvas) return;
 
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let width, height, dpr;
   let particles = [];
   let rafId = null;
+  let resizeTimer = null;
+  const BG_COLOR = "#073234";
 
   const COLORS = ["rgba(227, 169, 59, ALPHA)", "rgba(27, 156, 151, ALPHA)", "rgba(251, 248, 241, ALPHA)"];
 
@@ -52,8 +54,8 @@
   }
 
   function drawStatic() {
-    // Sin animación: motas fijas y tenues, sin movimiento.
-    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = BG_COLOR;
+    ctx.fillRect(0, 0, width, height);
     particles.forEach((p) => {
       ctx.beginPath();
       ctx.fillStyle = p.color.replace("ALPHA", (p.baseAlpha * 0.6).toFixed(2));
@@ -63,7 +65,8 @@
   }
 
   function tick() {
-    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = BG_COLOR;
+    ctx.fillRect(0, 0, width, height);
 
     particles.forEach((p) => {
       p.drift += p.driftSpeed;
@@ -111,8 +114,11 @@
   });
 
   window.addEventListener("resize", () => {
-    resize();
-    initParticles();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      initParticles();
+    }, 150);
   });
 
   if (document.readyState === "loading") {

@@ -86,6 +86,7 @@ a {
     border-radius: 50%;
     filter: blur(1px);
     animation: lamp-breathe 4.2s ease-in-out infinite;
+    will-change: opacity, transform;
 }
 
 @keyframes lamp-breathe {
@@ -219,6 +220,7 @@ a {
 .wave-svg--back {
     fill: rgba(58, 141, 173, 0.16);
     animation: wave-drift-back 24s linear infinite;
+    will-change: transform;
 }
 
 .wave-svg--front {
@@ -227,6 +229,7 @@ a {
     left: 0;
     fill: rgba(94, 184, 210, 0.13);
     animation: wave-drift-front 16s linear infinite;
+    will-change: transform;
 }
 
 .wave-swell-wrap {
@@ -234,6 +237,7 @@ a {
     inset: 0;
     transform-origin: bottom;
     animation: wave-swell-pulse 17s ease-in-out infinite;
+    will-change: transform, opacity;
 }
 
 .wave-svg--swell {
@@ -242,6 +246,7 @@ a {
     left: 0;
     fill: rgba(24, 98, 128, 0.22);
     animation: wave-drift-swell 20s linear infinite;
+    will-change: transform;
 }
 
 @keyframes wave-drift-back {
@@ -409,6 +414,7 @@ a {
     opacity: 0;
     transform: translateY(30px);
     transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    will-change: opacity, transform;
 }
 
 .section.visible {
@@ -697,6 +703,7 @@ a {
 .hero-stagger-4 {
     opacity: 0;
     transform: translateY(20px);
+    will-change: opacity, transform;
 }
 
 .hero-stagger-1 { animation: hero-stagger-in 0.6s var(--ease) 0.1s forwards; }
@@ -721,6 +728,7 @@ a {
     opacity: 0;
     transform: translateX(-12px);
     transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+    will-change: opacity, transform;
 }
 
 .section.visible .eyebrow {
@@ -736,6 +744,7 @@ a {
     opacity: 0;
     transform: translateY(16px);
     transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+    will-change: opacity, transform;
 }
 
 .feature-card.visible,
@@ -749,6 +758,7 @@ a {
 /* --- CTA hero glow --- */
 .hero__cta {
     position: relative;
+    will-change: transform, box-shadow;
 }
 
 .hero__cta::before {
