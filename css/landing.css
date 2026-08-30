@@ -827,3 +827,11 @@ a {
     opacity: 1;
     color: var(--teal-text);
 }
+
+/* ============================================
+   TEMA OSCURO (landing / sobre nosotros)
+   ============================================ */
+
+html[data-theme='dark'] .section--card {
+    background: #14201f;
+}

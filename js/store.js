@@ -254,3 +254,224 @@ export function addCustomEntry(entry) {
   write(KEYS.customLib, list);
   return list[0];
 }
+
+/* ---------------- Preferencias globales ---------------- */
+
+export function getPrefs() {
+  return { theme: 'auto', lang: 'es', ...read('nc_prefs', {}) };
+}
+
+export function savePrefs(prefs) {
+  write('nc_prefs', prefs);
+}
+
+/* ---------------- Datos por usuario ---------------- */
+
+function userKey() {
+  const u = currentUser();
+  return u ? u.id : null;
+}
+
+function perUser(name, fallback) {
+  const id = userKey();
+  return id ? read(`nc_${name}_${id}`, fallback) : fallback;
+}
+
+function savePerUser(name, value) {
+  const id = userKey();
+  if (id) write(`nc_${name}_${id}`, value);
+}
+
+function todayIso() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/* --- Perfil académico --- */
+
+const DEFAULT_PROFILE = { universidad: '', semestre: '', docente: '', codigo: '', foto: '' };
+
+export function getProfile() {
+  return { ...DEFAULT_PROFILE, ...perUser('perfil', {}) };
+}
+
+export function saveProfile(profile) {
+  savePerUser('perfil', profile);
+}
+
+export function updateUserName(nombre) {
+  const users = getUsers();
+  const id = userKey();
+  if (!id) return;
+  const i = users.findIndex((u) => u.id === id);
+  if (i >= 0) {
+    users[i].nombre = nombre;
+    saveUsers(users);
+  }
+}
+
+/* --- Agenda académica (eventos) --- */
+
+export function getEvents() {
+  return perUser('events', []);
+}
+
+function saveEvents(events) {
+  savePerUser('events', events);
+}
+
+export function upsertEvent(event) {
+  const events = getEvents();
+  if (event.id) {
+    const i = events.findIndex((e) => e.id === event.id);
+    if (i >= 0) events[i] = { ...events[i], ...event };
+  } else {
+    events.push({ ...event, id: uid('ev') });
+  }
+  saveEvents(events);
+}
+
+export function deleteEvent(id) {
+  saveEvents(getEvents().filter((e) => e.id !== id));
+}
+
+export function eventsOn(isoDate) {
+  return getEvents()
+    .filter((e) => e.fecha === isoDate)
+    .sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
+}
+
+/* --- Flashcards --- */
+
+export function getFlashcards() {
+  return perUser('flashcards', []);
+}
+
+function saveFlashcards(items) {
+  savePerUser('flashcards', items);
+}
+
+export function addFlashcard(card) {
+  const items = getFlashcards();
+  items.unshift({ ...card, id: uid('fc'), estudiada: false, repasos: 0 });
+  saveFlashcards(items);
+  return items[0];
+}
+
+export function updateFlashcard(id, patch) {
+  saveFlashcards(getFlashcards().map((c) => (c.id === id ? { ...c, ...patch } : c)));
+}
+
+export function deleteFlashcard(id) {
+  saveFlashcards(getFlashcards().filter((c) => c.id !== id));
+}
+
+/* --- State of Mind --- */
+
+export function getMood() {
+  return perUser('mood', []);
+}
+
+function saveMood(entries) {
+  savePerUser('mood', entries);
+}
+
+export function logMood(entry) {
+  const entries = getMood();
+  const i = entries.findIndex((e) => e.fecha === entry.fecha);
+  if (i >= 0) entries[i] = { ...entries[i], ...entry };
+  else entries.unshift(entry);
+  saveMood(entries);
+}
+
+export function moodToday() {
+  return getMood().find((e) => e.fecha === todayIso()) || null;
+}
+
+/* --- Casos clínicos --- */
+
+export function getCasos() {
+  return perUser('casos', []);
+}
+
+function saveCasos(items) {
+  savePerUser('casos', items);
+}
+
+export function addCaso(caso) {
+  const items = getCasos();
+  items.unshift({ ...caso, id: uid('caso'), creado: Date.now() });
+  saveCasos(items);
+  return items[0];
+}
+
+export function updateCaso(id, patch) {
+  saveCasos(getCasos().map((c) => (c.id === id ? { ...c, ...patch } : c)));
+}
+
+export function deleteCaso(id) {
+  saveCasos(getCasos().filter((c) => c.id !== id));
+}
+
+/* --- Reg. de prácticas --- */
+
+export function getPracticas() {
+  return perUser('practicas', []);
+}
+
+function savePracticas(items) {
+  savePerUser('practicas', items);
+}
+
+export function addPractica(practica) {
+  const items = getPracticas();
+  items.unshift({ ...practica, id: uid('pra') });
+  savePracticas(items);
+  return items[0];
+}
+
+export function updatePractica(id, patch) {
+  savePracticas(getPracticas().map((p) => (p.id === id ? { ...p, ...patch } : p)));
+}
+
+export function deletePractica(id) {
+  savePracticas(getPracticas().filter((p) => p.id !== id));
+}
+
+export function totalHoras() {
+  return getPracticas().reduce((s, p) => s + (Number(p.horas) || 0), 0);
+}
+
+/* --- Evaluaciones --- */
+
+export function getEvaluaciones() {
+  return perUser('evalua', []);
+}
+
+function saveEvaluaciones(items) {
+  savePerUser('evalua', items);
+}
+
+export function addEvaluacion(ev) {
+  const items = getEvaluaciones();
+  items.unshift({ ...ev, id: uid('eva') });
+  saveEvaluaciones(items);
+  return items[0];
+}
+
+export function updateEvaluacion(id, patch) {
+  saveEvaluaciones(getEvaluaciones().map((e) => (e.id === id ? { ...e, ...patch } : e)));
+}
+
+export function deleteEvaluacion(id) {
+  saveEvaluaciones(getEvaluaciones().filter((e) => e.id !== id));
+}
+
+export function promedioNotas() {
+  const notas = getEvaluaciones()
+    .map((e) => Number(e.nota))
+    .filter((n) => Number.isFinite(n));
+  if (!notas.length) return null;
+  return notas.reduce((a, b) => a + b, 0) / notas.length;
+}

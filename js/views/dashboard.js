@@ -58,9 +58,9 @@ export function render(container) {
     </div>
 
     <div class="dash-stats">
-      <div class="stat"><strong>${patients.length}</strong><span>Pacientes</span></div>
-      <div class="stat"><strong>${vitals.length}</strong><span>Controles de signos</span></div>
-      <div class="stat"><strong>${entries.length}</strong><span>Entradas en biblioteca</span></div>
+      <div class="stat"><strong data-count="${patients.length}">0</strong><span>Pacientes</span></div>
+      <div class="stat"><strong data-count="${vitals.length}">0</strong><span>Controles de signos</span></div>
+      <div class="stat"><strong data-count="${entries.length}">0</strong><span>Entradas en biblioteca</span></div>
     </div>
 
     ${
