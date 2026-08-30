@@ -5,22 +5,26 @@
    secciones entran en viewport y agrega la
    clase 'visible' para activar las transiciones.
    Incluye stagger para hijos y nav highlight.
+
+   Exporta initScrollAnimations(root) para montarlo
+   cuando la vista "Sobre nosotros" se inyecta.
    ============================================ */
-(function () {
-  const sections = document.querySelectorAll('.section');
 
-  if (!sections.length) return;
+const CHILDREN_SELECTOR = '.feature-card, .feature-item, .objective-item, .team-card';
 
-  /* --- Sección observer: activar .visible --- */
+export function initScrollAnimations(root = document, { navLinks = null } = {}) {
+  const sections = root.querySelectorAll('.section');
+  if (!sections.length) return () => {};
+
   const observerOptions = {
     root: null,
     rootMargin: '0px 0px -100px 0px',
-    threshold: 0.1
+    threshold: 0.1,
   };
 
   const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const children = entry.target.querySelectorAll('.feature-card, .feature-item, .objective-item, .team-card');
+    entries.forEach((entry) => {
+      const children = entry.target.querySelectorAll(CHILDREN_SELECTOR);
 
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
@@ -35,7 +39,7 @@
         entry.target.classList.remove('visible');
 
         if (children.length) {
-          children.forEach(child => {
+          children.forEach((child) => {
             child.style.transitionDelay = '0s';
             child.classList.remove('visible');
           });
@@ -44,26 +48,31 @@
     });
   }, observerOptions);
 
-  sections.forEach(section => {
-    sectionObserver.observe(section);
-  });
+  sections.forEach((section) => sectionObserver.observe(section));
 
-  /* --- Nav highlight: resaltar link de la sección visible --- */
-  const navLinks = document.querySelectorAll('.landing-nav__link');
-  if (!navLinks.length) return;
+  let navObserver = null;
+  const links = navLinks ? Array.prototype.slice.call(navLinks) : root.querySelectorAll('.landing-nav__link');
 
-  const navObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navLinks.forEach(link => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+  if (links && links.length) {
+    navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            links.forEach((link) => {
+              const href = (link.getAttribute('href') || '').replace(/^#/, '');
+              link.classList.toggle('active', href === id);
+            });
+          }
         });
-      }
-    });
-  }, {
-    rootMargin: '-40% 0px -55% 0px'
-  });
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
+    root.querySelectorAll('.section[id]').forEach((s) => navObserver.observe(s));
+  }
 
-  document.querySelectorAll('.section[id]').forEach(s => navObserver.observe(s));
-})();
+  return () => {
+    sectionObserver.disconnect();
+    if (navObserver) navObserver.disconnect();
+  };
+}

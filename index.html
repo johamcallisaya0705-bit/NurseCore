@@ -18,270 +18,277 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="icon" href="assets/nursecore-icon.png" />
     <link rel="stylesheet" href="css/landing.css" />
+    <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
-    <nav class="landing-nav landing-nav--on-dark">
-        <a href="index.html" class="landing-nav__brand">
-            <img src="assets/nursecore-icon.png" alt="" />
-            <span>NurseCore</span>
-        </a>
-        <div class="landing-nav__links">
-            <a href="#propuesta" class="landing-nav__link">Propuesta</a>
-            <a href="#objetivos" class="landing-nav__link">Objetivos</a>
-            <a href="#diferencia" class="landing-nav__link">Diferencia</a>
-            <a href="#funcionalidades" class="landing-nav__link">Funcionalidades</a>
-            <a href="#equipo" class="landing-nav__link">Equipo</a>
-        </div>
-    </nav>
+    <div id="app" class="app"></div>
 
-    <header class="hero">
-        <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+    <!-- ============================================================
+         Plantilla de la sección "Sobre nosotros": es la landing de
+         presentación de NurseCore. La vista la clona en pantalla
+         completa cuando se navega a #/sobre-nosotros.
+         ============================================================ -->
+    <template id="tpl-sobre-nosotros">
+        <nav class="landing-nav landing-nav--on-dark">
+            <a href="#/inicio" class="landing-nav__brand">
+                <img src="assets/nursecore-icon.png" alt="" />
+                <span>NurseCore</span>
+            </a>
+            <div class="landing-nav__links">
+                <a href="#propuesta" class="landing-nav__link">Propuesta</a>
+                <a href="#objetivos" class="landing-nav__link">Objetivos</a>
+                <a href="#diferencia" class="landing-nav__link">Diferencia</a>
+                <a href="#funcionalidades" class="landing-nav__link">Funcionalidades</a>
+                <a href="#equipo" class="landing-nav__link">Equipo</a>
+            </div>
+        </nav>
 
-        <div class="hero__waves" aria-hidden="true">
-            <svg class="wave-svg wave-svg--back" viewBox="0 0 2400 180" preserveAspectRatio="none">
-                <path d="M0 90 C200 40 400 140 600 90 C800 40 1000 140 1200 90 C1400 40 1600 140 1800 90 C2000 40 2200 140 2400 90 L2400 180 L0 180 Z" />
-            </svg>
-            <svg class="wave-svg wave-svg--front" viewBox="0 0 2400 180" preserveAspectRatio="none">
-                <path d="M0 115 C200 80 400 150 600 115 C800 80 1000 150 1200 115 C1400 80 1600 150 1800 115 C2000 80 2200 150 2400 115 L2400 180 L0 180 Z" />
-            </svg>
-            <div class="wave-swell-wrap">
-                <svg class="wave-svg wave-svg--swell" viewBox="0 0 2400 180" preserveAspectRatio="none">
-                    <!-- Perfil ola rompiendo: 4 ciclos × 600 u, generado en scripts/gen-swell-wave.js -->
-                    <path d="M 0 130 C 55 128 110 112 165 88 C 210 62 250 42 285 25 C 305 8 325 0 340 5 C 355 10 360 25 350 40 C 340 55 320 50 305 35 C 290 20 295 65 322 94 C 380 112 470 126 545 129 C 580 131 592 130 600 130 C 655 128 710 112 765 88 C 810 62 850 42 885 25 C 905 8 925 0 940 5 C 955 10 960 25 950 40 C 940 55 920 50 905 35 C 890 20 895 65 922 94 C 980 112 1070 126 1145 129 C 1180 131 1192 130 1200 130 C 1255 128 1310 112 1365 88 C 1410 62 1450 42 1485 25 C 1505 8 1525 0 1540 5 C 1555 10 1560 25 1550 40 C 1540 55 1520 50 1505 35 C 1490 20 1495 65 1522 94 C 1580 112 1670 126 1745 129 C 1780 131 1792 130 1800 130 C 1855 128 1910 112 1965 88 C 2010 62 2050 42 2085 25 C 2105 8 2125 0 2140 5 C 2155 10 2160 25 2150 40 C 2140 55 2120 50 2105 35 C 2090 20 2095 65 2122 94 C 2180 112 2270 126 2345 129 C 2380 131 2392 130 2400 130 L 2400 180 L 0 180 Z" />
+        <header class="hero">
+            <canvas id="hero-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+
+            <div class="hero__waves" aria-hidden="true">
+                <svg class="wave-svg wave-svg--back" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                    <path d="M0 90 C200 40 400 140 600 90 C800 40 1000 140 1200 90 C1400 40 1600 140 1800 90 C2000 40 2200 140 2400 90 L2400 180 L0 180 Z" />
                 </svg>
-            </div>
-        </div>
-
-        <div class="hero__content">
-            <span class="eyebrow eyebrow--on-dark hero-stagger-1">Sistema de enfermería</span>
-            <h1 class="hero-stagger-2">Tu turno, con la lámpara encendida.</h1>
-            <p class="hero-stagger-3">NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
-
-            <a href="#propuesta" class="hero__cta hero-stagger-4">Conocer más</a>
-
-            <div class="hero__lamp">
-                <div class="lamp-glow" aria-hidden="true"></div>
-                <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" />
-            </div>
-        </div>
-    </header>
-
-    <section id="propuesta" class="section section--card">
-        <span class="eyebrow">Qué es NurseCore</span>
-        <h2>Nuestra propuesta</h2>
-
-        <p>
-            NurseCore es un sistema de gestión pensado para el trabajo diario de
-            enfermería. Nace de una observación simple: buena parte del trabajo
-            clínico depende hoy de información dispersa — hojas sueltas, memoria,
-            cuadernos de turno, planillas que no se comunican entre sí. NurseCore
-            reúne esa información en un solo lugar: el registro de pacientes, el
-            Kardex, los recordatorios de medicación y procedimientos, y el acceso
-            rápido a calculadoras médicas e información clínica, todo pensado para
-            el ritmo real de un turno, no para el ritmo ideal de un manual.
-        </p>
-        <p>
-            Está dirigido tanto a enfermeros profesionales en ejercicio como a
-            estudiantes de enfermería en formación, y cada perfil tiene
-            herramientas adaptadas a lo que realmente necesita. El profesional
-            encuentra gestión clínica real: pacientes, Kardex, recordatorios y
-            calculadoras médicas para el cuidado del día a día. El estudiante
-            encuentra un espacio de aprendizaje: casos clínicos para practicar
-            razonamiento diagnóstico, registro de prácticas, guías de apoyo y
-            seguimiento de su progreso académico.
-        </p>
-        <p>
-            La idea detrás de NurseCore no es reemplazar el criterio clínico de
-            quien lo usa, sino quitarle de encima la carga administrativa que le
-            resta tiempo a lo que de verdad importa: el cuidado del paciente.
-        </p>
-    </section>
-
-    <section id="objetivos" class="section section--card">
-        <span class="eyebrow">Nuestros objetivos</span>
-        <h2>Qué buscamos lograr</h2>
-
-        <div class="objectives-list">
-            <div class="objective-item">
-                <h3>Centralizar información clínica</h3>
-                <p>Unificar el registro de pacientes, Kardex y recordatorios en un solo sistema accesible y confiable.</p>
-            </div>
-            <div class="objective-item">
-                <h3>Facilitar el aprendizaje</h3>
-                <p>Proveer a estudiantes de enfermería un espacio seguro para practicar razonamiento clínico con casos reales.</p>
-            </div>
-            <div class="objective-item">
-                <h3>Reducir carga administrativa</h3>
-                <p>Automatizar tareas repetitivas para que enfermeros puedan dedicar más tiempo al cuidado del paciente.</p>
-            </div>
-            <div class="objective-item">
-                <h3>Mejorar continuidad del cuidado</h3>
-                <p>Garantizar que la información fluya correctamente entre turnos y profesionales de la salud.</p>
-            </div>
-        </div>
-    </section>
-
-    <!--
-      Borrador — revisa y edita antes de dar por final.
-      Los 3 puntos están basados en decisiones reales del
-      proyecto (roles diferenciados, identidad visual propia,
-      priorización de rapidez sobre funciones ornamentales),
-      no son relleno genérico de "propuesta de valor".
-    -->
-    <section id="diferencia" class="section section--card section--card--dark">
-        <span class="eyebrow eyebrow--on-dark">Qué nos distingue</span>
-        <h2>Nuestra diferencia</h2>
-
-        <div class="feature-list">
-            <div class="feature-item">
-                <span class="feature-item__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3" /><path d="M2 21v-1a6 6 0 0 1 12 0v1" /><circle cx="18" cy="8" r="2.5" /><path d="M15 21v-1a4.5 4.5 0 0 1 7 0v1" /></svg>
-                </span>
-                <div>
-                    <h3>Un sistema, dos roles reales</h3>
-                    <p>No es un mismo dashboard con nombres distintos. Profesional y estudiante tienen módulos, campos y flujos pensados para lo que cada uno necesita en su día a día.</p>
+                <svg class="wave-svg wave-svg--front" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                    <path d="M0 115 C200 80 400 150 600 115 C800 80 1000 150 1200 115 C1400 80 1600 150 1800 115 C2000 80 2200 150 2400 115 L2400 180 L0 180 Z" />
+                </svg>
+                <div class="wave-swell-wrap">
+                    <svg class="wave-svg wave-svg--swell" viewBox="0 0 2400 180" preserveAspectRatio="none">
+                        <!-- Perfil ola rompiendo: 4 ciclos × 600 u, generado en scripts/gen-swell-wave.js -->
+                        <path d="M 0 130 C 55 128 110 112 165 88 C 210 62 250 42 285 25 C 305 8 325 0 340 5 C 355 10 360 25 350 40 C 340 55 320 50 305 35 C 290 20 295 65 322 94 C 380 112 470 126 545 129 C 580 131 592 130 600 130 C 655 128 710 112 765 88 C 810 62 850 42 885 25 C 905 8 925 0 940 5 C 955 10 960 25 950 40 C 940 55 920 50 905 35 C 890 20 895 65 922 94 C 980 112 1070 126 1145 129 C 1180 131 1192 130 1200 130 C 1255 128 1310 112 1365 88 C 1410 62 1450 42 1485 25 C 1505 8 1525 0 1540 5 C 1555 10 1560 25 1550 40 C 1540 55 1520 50 1505 35 C 1490 20 1495 65 1522 94 C 1580 112 1670 126 1745 129 C 1780 131 1792 130 1800 130 C 1855 128 1910 112 1965 88 C 2010 62 2050 42 2085 25 C 2105 8 2125 0 2140 5 C 2155 10 2160 25 2150 40 C 2140 55 2120 50 2105 35 C 2090 20 2095 65 2122 94 C 2180 112 2270 126 2345 129 C 2380 131 2392 130 2400 130 L 2400 180 L 0 180 Z" />
+                    </svg>
                 </div>
             </div>
 
-            <div class="feature-item">
-                <span class="feature-item__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4c4-1.5 8-1.5 8 1v14c0-2.5-4-2.5-8-1V4Z" /><path d="M20 4c-4-1.5-8-1.5-8 1v14c0-2.5 4-2.5 8-1V4Z" /></svg>
-                </span>
-                <div>
-                    <h3>Identidad propia, no plantilla</h3>
-                    <p>La paleta, la lámpara y el lenguaje visual nacen del símbolo histórico de la enfermería — la lámpara de Nightingale —, no de un tema genérico de "app de salud".</p>
+            <div class="hero__content">
+                <span class="eyebrow eyebrow--on-dark hero-stagger-1">Sistema de enfermería</span>
+                <h1 class="hero-stagger-2">Tu turno, con la lámpara encendida.</h1>
+                <p class="hero-stagger-3">NurseCore acompaña a enfermeros y estudiantes de enfermería en el día a día del cuidado clínico.</p>
+
+                <a href="#propuesta" class="hero__cta hero-stagger-4">Conocer más</a>
+
+                <div class="hero__lamp">
+                    <div class="lamp-glow" aria-hidden="true"></div>
+                    <img src="assets/nursecore-icon.png" alt="Lámpara NurseCore" />
                 </div>
             </div>
+        </header>
 
-            <div class="feature-item">
-                <span class="feature-item__icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>
-                </span>
-                <div>
-                    <h3>Pensado para el ritmo de un turno</h3>
-                    <p>Prioriza rapidez y claridad sobre funciones decorativas: lo que un enfermero necesita a mitad de turno, a la mano, sin pasos de más.</p>
+        <section id="propuesta" class="section section--card">
+            <span class="eyebrow">Qué es NurseCore</span>
+            <h2>Nuestra propuesta</h2>
+
+            <p>
+                NurseCore es un sistema de gestión pensado para el trabajo diario de
+                enfermería. Nace de una observación simple: buena parte del trabajo
+                clínico depende hoy de información dispersa — hojas sueltas, memoria,
+                cuadernos de turno, planillas que no se comunican entre sí. NurseCore
+                reúne esa información en un solo lugar: el registro de pacientes, el
+                Kardex, los recordatorios de medicación y procedimientos, y el acceso
+                rápido a calculadoras médicas e información clínica, todo pensado para
+                el ritmo real de un turno, no para el ritmo ideal de un manual.
+            </p>
+            <p>
+                Está dirigido tanto a enfermeros profesionales en ejercicio como a
+                estudiantes de enfermería en formación, y cada perfil tiene
+                herramientas adaptadas a lo que realmente necesita. El profesional
+                encuentra gestión clínica real: pacientes, Kardex, recordatorios y
+                calculadoras médicas para el cuidado del día a día. El estudiante
+                encuentra un espacio de aprendizaje: casos clínicos para practicar
+                razonamiento diagnóstico, registro de prácticas, guías de apoyo y
+                seguimiento de su progreso académico.
+            </p>
+            <p>
+                La idea detrás de NurseCore no es reemplazar el criterio clínico de
+                quien lo usa, sino quitarle de encima la carga administrativa que le
+                resta tiempo a lo que de verdad importa: el cuidado del paciente.
+            </p>
+        </section>
+
+        <section id="objetivos" class="section section--card">
+            <span class="eyebrow">Nuestros objetivos</span>
+            <h2>Qué buscamos lograr</h2>
+
+            <div class="objectives-list">
+                <div class="objective-item">
+                    <h3>Centralizar información clínica</h3>
+                    <p>Unificar el registro de pacientes, Kardex y recordatorios en un solo sistema accesible y confiable.</p>
+                </div>
+                <div class="objective-item">
+                    <h3>Facilitar el aprendizaje</h3>
+                    <p>Proveer a estudiantes de enfermería un espacio seguro para practicar razonamiento clínico con casos reales.</p>
+                </div>
+                <div class="objective-item">
+                    <h3>Reducir carga administrativa</h3>
+                    <p>Automatizar tareas repetitivas para que enfermeros puedan dedicar más tiempo al cuidado del paciente.</p>
+                </div>
+                <div class="objective-item">
+                    <h3>Mejorar continuidad del cuidado</h3>
+                    <p>Garantizar que la información fluya correctamente entre turnos y profesionales de la salud.</p>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section id="funcionalidades" class="section section--card">
-        <span class="eyebrow">Funcionalidades</span>
-        <h2>Lo que NurseCore ofrece</h2>
+        <section id="diferencia" class="section section--card section--card--dark">
+            <span class="eyebrow eyebrow--on-dark">Qué nos distingue</span>
+            <h2>Nuestra diferencia</h2>
 
-        <div class="features-grid">
-            <div class="feature-card">
-                <span class="feature-card__tag">EN01</span>
-                <h3>Registro de pacientes</h3>
-                <p>Gestión completa de información demográfica y clínica de pacientes.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN02</span>
-                <h3>Kardex digital</h3>
-                <p>Registro y seguimiento de evolución clínica por turno.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN03</span>
-                <h3>Recordatorios de medicación</h3>
-                <p>Alertas personalizadas para administración de fármacos.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN04</span>
-                <h3>Procedimientos</h3>
-                <p>Guías y checklists para procedimientos de enfermería.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN05</span>
-                <h3>Calculadoras médicas</h3>
-                <p>Herramientas para cálculos de dosis, índices y más.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN06</span>
-                <h3>Casos clínicos</h3>
-                <p>Biblioteca de casos para práctica de razonamiento diagnóstico.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN07</span>
-                <h3>Registro de prácticas</h3>
-                <p>Bitácora de experiencias y horas clínicas para estudiantes.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN08</span>
-                <h3>Guías de apoyo</h3>
-                <p>Material educativo y referencias clínicas actualizadas.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN09</span>
-                <h3>Seguimiento académico</h3>
-                <p>Progreso y evaluaciones para estudiantes de enfermería.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-card__tag">EN10</span>
-                <h3>Reportes y estadísticas</h3>
-                <p>Análisis de datos y métricas de uso del sistema.</p>
-            </div>
-        </div>
-    </section>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3" /><path d="M2 21v-1a6 6 0 0 1 12 0v1" /><circle cx="18" cy="8" r="2.5" /><path d="M15 21v-1a4.5 4.5 0 0 1 7 0v1" /></svg>
+                    </span>
+                    <div>
+                        <h3>Un sistema, dos roles reales</h3>
+                        <p>No es un mismo dashboard con nombres distintos. Profesional y estudiante tienen módulos, campos y flujos pensados para lo que cada uno necesita en su día a día.</p>
+                    </div>
+                </div>
 
-    <section id="equipo" class="section section--card">
-        <span class="eyebrow">Equipo</span>
-        <h2>Quiénes hacemos NurseCore</h2>
+                <div class="feature-item">
+                    <span class="feature-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4c4-1.5 8-1.5 8 1v14c0-2.5-4-2.5-8-1V4Z" /><path d="M20 4c-4-1.5-8-1.5-8 1v14c0-2.5 4-2.5 8-1V4Z" /></svg>
+                    </span>
+                    <div>
+                        <h3>Identidad propia, no plantilla</h3>
+                        <p>La paleta, la lámpara y el lenguaje visual nacen del símbolo histórico de la enfermería — la lámpara de Nightingale —, no de un tema genérico de "app de salud".</p>
+                    </div>
+                </div>
 
-        <div class="team-grid">
-            <div class="team-card">
-                <span class="team-card__avatar" aria-hidden="true">Jo</span>
-                <h3>Joham</h3>
-                <span class="team-card__role">Gerente</span>
-                <div class="team-card__links">
-                    <a href="#" class="team-card__link" aria-label="LinkedIn de Joham">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
+                <div class="feature-item">
+                    <span class="feature-item__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></svg>
+                    </span>
+                    <div>
+                        <h3>Pensado para el ritmo de un turno</h3>
+                        <p>Prioriza rapidez y claridad sobre funciones decorativas: lo que un enfermero necesita a mitad de turno, a la mano, sin pasos de más.</p>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="team-card">
-                <span class="team-card__avatar" aria-hidden="true">JP</span>
-                <h3>Juan Pablo</h3>
-                <span class="team-card__role">Full Stack</span>
-                <div class="team-card__links">
-                    <a href="#" class="team-card__link" aria-label="GitHub de Juan Pablo">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                    </a>
-                    <a href="#" class="team-card__link" aria-label="LinkedIn de Juan Pablo">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
+        <section id="funcionalidades" class="section section--card">
+            <span class="eyebrow">Funcionalidades</span>
+            <h2>Lo que NurseCore ofrece</h2>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN01</span>
+                    <h3>Registro de pacientes</h3>
+                    <p>Gestión completa de información demográfica y clínica de pacientes.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN02</span>
+                    <h3>Kardex digital</h3>
+                    <p>Registro y seguimiento de evolución clínica por turno.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN03</span>
+                    <h3>Recordatorios de medicación</h3>
+                    <p>Alertas personalizadas para administración de fármacos.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN04</span>
+                    <h3>Procedimientos</h3>
+                    <p>Guías y checklists para procedimientos de enfermería.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN05</span>
+                    <h3>Calculadoras médicas</h3>
+                    <p>Herramientas para cálculos de dosis, índices y más.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN06</span>
+                    <h3>Casos clínicos</h3>
+                    <p>Biblioteca de casos para práctica de razonamiento diagnóstico.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN07</span>
+                    <h3>Registro de prácticas</h3>
+                    <p>Bitácora de experiencias y horas clínicas para estudiantes.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN08</span>
+                    <h3>Guías de apoyo</h3>
+                    <p>Material educativo y referencias clínicas actualizadas.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN09</span>
+                    <h3>Seguimiento académico</h3>
+                    <p>Progreso y evaluaciones para estudiantes de enfermería.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN10</span>
+                    <h3>Mi biblioteca</h3>
+                    <p>NANDA, NIC, NOC, vademécum y manual de procedimientos para consulta rápida.</p>
+                </div>
+                <div class="feature-card">
+                    <span class="feature-card__tag">EN11</span>
+                    <h3>Signos vitales</h3>
+                    <p>Registro y seguimiento de signos vitales por paciente o cama.</p>
                 </div>
             </div>
+        </section>
 
-            <div class="team-card">
-                <span class="team-card__avatar" aria-hidden="true">F</span>
-                <h3>Fernanda</h3>
-                <span class="team-card__role">Diseño</span>
-                <div class="team-card__links">
-                    <a href="#" class="team-card__link" aria-label="LinkedIn de Fernanda">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
+        <section id="equipo" class="section section--card">
+            <span class="eyebrow">Equipo</span>
+            <h2>Quiénes hacemos NurseCore</h2>
+
+            <div class="team-grid">
+                <div class="team-card">
+                    <span class="team-card__avatar" aria-hidden="true">Jo</span>
+                    <h3>Joham</h3>
+                    <span class="team-card__role">Gerente</span>
+                    <div class="team-card__links">
+                        <a href="#" class="team-card__link" aria-label="LinkedIn de Joham">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <span class="team-card__avatar" aria-hidden="true">JP</span>
+                    <h3>Juan Pablo</h3>
+                    <span class="team-card__role">Full Stack</span>
+                    <div class="team-card__links">
+                        <a href="#" class="team-card__link" aria-label="GitHub de Juan Pablo">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                        </a>
+                        <a href="#" class="team-card__link" aria-label="LinkedIn de Juan Pablo">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <span class="team-card__avatar" aria-hidden="true">F</span>
+                    <h3>Fernanda</h3>
+                    <span class="team-card__role">Diseño</span>
+                    <div class="team-card__links">
+                        <a href="#" class="team-card__link" aria-label="LinkedIn de Fernanda">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <span class="team-card__avatar" aria-hidden="true">Ju</span>
+                    <h3>Juliet</h3>
+                    <span class="team-card__role">Diseño</span>
+                    <div class="team-card__links">
+                        <a href="#" class="team-card__link" aria-label="LinkedIn de Juliet">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                        </a>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="team-card">
-                <span class="team-card__avatar" aria-hidden="true">Ju</span>
-                <h3>Juliet</h3>
-                <span class="team-card__role">Diseño</span>
-                <div class="team-card__links">
-                    <a href="#" class="team-card__link" aria-label="LinkedIn de Juliet">
-                        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+        <footer class="landing-footer">
+            NurseCore · Proyecto académico
+        </footer>
+    </template>
 
-    <footer class="landing-footer">
-        NurseCore · Proyecto académico
-    </footer>
-
-    <script type="module" src="js/hero-particles.js"></script>
-    <script type="module" src="js/scroll-animations.js"></script>
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>

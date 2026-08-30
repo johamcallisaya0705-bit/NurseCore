@@ -1,0 +1,256 @@
+/* ============================================
+   store.js
+   Persistencia en localStorage + lógica de estado.
+   - Usuarios y sesión (roles Estudiante/Profesional)
+   - Estado por usuario: favoritos, recientes, descargas
+   - Pacientes y registros de signos vitales
+   - Entradas personalizadas de la biblioteca
+   ============================================ */
+
+const KEYS = {
+  users: 'nc_users',
+  session: 'nc_session',
+  patients: 'nc_patients',
+  vitals: 'nc_vitals',
+  customLib: 'nc_library_custom',
+};
+
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function uid(prefix = 'id') {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function libKey(userId) {
+  return `nc_lib_${userId}`;
+}
+
+/* ---------------- Usuarios y sesión ---------------- */
+
+export function seedUsers() {
+  const users = read(KEYS.users, []);
+  if (users.length) return users;
+  const seed = [
+    {
+      id: 'u-estudiante',
+      nombre: 'Estudiante Demo',
+      email: 'estudiante@nursecore.pe',
+      password: '1234',
+      rol: 'estudiante',
+    },
+    {
+      id: 'u-profesional',
+      nombre: 'Profesional Demo',
+      email: 'profesional@nursecore.pe',
+      password: '1234',
+      rol: 'profesional',
+    },
+  ];
+  write(KEYS.users, seed);
+  return seed;
+}
+
+export function getUsers() {
+  return read(KEYS.users, []);
+}
+
+function saveUsers(users) {
+  write(KEYS.users, users);
+}
+
+export function register({ nombre, email, password, rol }) {
+  const users = getUsers();
+  const normalized = email.trim().toLowerCase();
+  if (!nombre.trim() || !normalized || !password) {
+    return { ok: false, error: 'Completa todos los campos.' };
+  }
+  if (users.some((u) => u.email.toLowerCase() === normalized)) {
+    return { ok: false, error: 'Ya existe una cuenta con ese correo.' };
+  }
+  const user = { id: uid('u'), nombre: nombre.trim(), email: normalized, password, rol };
+  users.push(user);
+  saveUsers(users);
+  return { ok: true, user };
+}
+
+export function login(email, password) {
+  const users = getUsers();
+  const normalized = email.trim().toLowerCase();
+  const user = users.find((u) => u.email.toLowerCase() === normalized && u.password === password);
+  if (!user) {
+    return { ok: false, error: 'Correo o contraseña incorrectos.' };
+  }
+  write(KEYS.session, { userId: user.id });
+  return { ok: true, user };
+}
+
+export function logout() {
+  localStorage.removeItem(KEYS.session);
+}
+
+export function currentUser() {
+  const session = read(KEYS.session, null);
+  if (!session?.userId) return null;
+  return getUsers().find((u) => u.id === session.userId) || null;
+}
+
+export function rolLabel(rol) {
+  return rol === 'profesional' ? 'Profesional' : 'Estudiante';
+}
+
+/* ------- Estado de biblioteca por usuario ------- */
+
+function defaultLibState() {
+  return { favs: [], recents: [], downloads: [], downloadedTs: {} };
+}
+
+function libState() {
+  const user = currentUser();
+  if (!user) return null;
+  const key = libKey(user.id);
+  const state = { ...defaultLibState(), ...read(key, {}) };
+  return { key, state };
+}
+
+function saveLibState(key, state) {
+  write(key, state);
+}
+
+export function isFav(id) {
+  const s = libState();
+  return !!s && s.state.favs.includes(id);
+}
+
+export function toggleFav(id) {
+  const s = libState();
+  if (!s) return;
+  const { favs } = s.state;
+  s.state.favs = favs.includes(id) ? favs.filter((f) => f !== id) : [id, ...favs];
+  saveLibState(s.key, s.state);
+}
+
+export function getFavs() {
+  const s = libState();
+  return s ? s.state.favs : [];
+}
+
+export function pushRecent(id) {
+  const s = libState();
+  if (!s) return;
+  s.state.recents = [id, ...s.state.recents.filter((r) => r !== id)].slice(0, 12);
+  saveLibState(s.key, s.state);
+}
+
+export function getRecents() {
+  const s = libState();
+  return s ? s.state.recents : [];
+}
+
+export function addDownload(id) {
+  const s = libState();
+  if (!s) return;
+  if (!s.state.downloads.includes(id)) s.state.downloads = [id, ...s.state.downloads];
+  s.state.downloadedTs[id] = Date.now();
+  saveLibState(s.key, s.state);
+}
+
+export function getDownloads() {
+  const s = libState();
+  return s ? s.state.downloads : [];
+}
+
+export function isDownloaded(id) {
+  const s = libState();
+  return !!s && s.state.downloads.includes(id);
+}
+
+/* --------------- Pacientes y signos ---------------- */
+
+export function getPatients() {
+  return read(KEYS.patients, []);
+}
+
+function savePatients(patients) {
+  write(KEYS.patients, patients);
+}
+
+export function upsertPatient(patient) {
+  const patients = getPatients();
+  if (patient.id) {
+    const i = patients.findIndex((p) => p.id === patient.id);
+    if (i >= 0) patients[i] = { ...patients[i], ...patient };
+  } else {
+    patients.push({ ...patient, id: uid('pac') });
+  }
+  savePatients(patients);
+  return patients.find((p) => p.id === patient.id);
+}
+
+export function deletePatient(id) {
+  savePatients(getPatients().filter((p) => p.id !== id));
+  saveVitals(getVitals().filter((v) => v.patientId !== id));
+}
+
+export function findPatientByHc(hc) {
+  const target = String(hc || '').trim().toLowerCase();
+  if (!target) return null;
+  return getPatients().find((p) => String(p.hc || '').trim().toLowerCase() === target);
+}
+
+export function getVitals() {
+  return read(KEYS.vitals, []);
+}
+
+function saveVitals(vitals) {
+  write(KEYS.vitals, vitals);
+}
+
+export function getVitalsForPatient(patientId) {
+  return getVitals()
+    .filter((v) => v.patientId === patientId)
+    .sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`));
+}
+
+export function upsertVital(vital) {
+  const vitals = getVitals();
+  if (vital.id) {
+    const i = vitals.findIndex((v) => v.id === vital.id);
+    if (i >= 0) vitals[i] = { ...vitals[i], ...vital };
+  } else {
+    vitals.push({ ...vital, id: uid('sv') });
+  }
+  saveVitals(vitals);
+}
+
+export function deleteVital(id) {
+  saveVitals(getVitals().filter((v) => v.id !== id));
+}
+
+export function lastVital(patientId) {
+  const list = getVitalsForPatient(patientId);
+  return list[0] || null;
+}
+
+/* --------------- Biblioteca personalizada --------------- */
+
+export function getCustomEntries() {
+  return read(KEYS.customLib, []);
+}
+
+export function addCustomEntry(entry) {
+  const list = getCustomEntries();
+  list.unshift({ ...entry, id: `custom-${uid('e')}`, custom: true });
+  write(KEYS.customLib, list);
+  return list[0];
+}

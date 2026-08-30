@@ -5,11 +5,13 @@
    lámpara. Sin dependencias, respeta
    prefers-reduced-motion, y se pausa si la
    pestaña no está visible (ahorro de batería).
-   ============================================ */
-(function () {
-  const canvas = document.getElementById("hero-canvas");
-  if (!canvas) return;
 
+   Exporta initHero() para montarlo cuando la
+   vista "Sobre nosotros" se inyecta en el DOM.
+   ============================================ */
+
+export function initHero(canvas) {
+  if (!canvas) return () => {};
   const ctx = canvas.getContext("2d", { alpha: false });
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -17,6 +19,7 @@
   let particles = [];
   let rafId = null;
   let resizeTimer = null;
+  let running = false;
   const BG_COLOR = "#073234";
 
   const COLORS = ["rgba(227, 169, 59, ALPHA)", "rgba(27, 156, 151, ALPHA)", "rgba(251, 248, 241, ALPHA)"];
@@ -91,6 +94,8 @@
   }
 
   function start() {
+    if (running) return;
+    running = true;
     resize();
     initParticles();
     if (prefersReducedMotion) {
@@ -101,29 +106,35 @@
   }
 
   function stop() {
+    running = false;
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
   }
 
-  document.addEventListener("visibilitychange", () => {
+  const onVisibility = () => {
     if (prefersReducedMotion) return;
     if (document.hidden) stop();
-    else if (!rafId) tick();
-  });
+    else if (!running) start();
+  };
 
-  window.addEventListener("resize", () => {
+  const onResize = () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       resize();
       initParticles();
     }, 150);
-  });
+  };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
-})();
+  document.addEventListener("visibilitychange", onVisibility);
+  window.addEventListener("resize", onResize);
+  start();
+
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("resize", onResize);
+    clearTimeout(resizeTimer);
+    stop();
+  };
+}

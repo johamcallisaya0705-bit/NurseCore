@@ -1,0 +1,542 @@
+/* ============================================
+   views/signos-vitales.js
+   EN11 · Signos vitales.
+   - Registro de pacientes (HC, cama, nombres)
+   - Selección por cama o historia clínica
+   - Nuevo control / historial / edición
+   ============================================ */
+
+import {
+  getPatients,
+  upsertPatient,
+  deletePatient,
+  findPatientByHc,
+  upsertVital,
+  deleteVital,
+  getVitalsForPatient,
+} from '../store.js';
+import { escapeHtml } from '../router.js';
+import { notify } from '../toast.js';
+
+let selectedPatientId = null;
+let containerRef = null;
+
+export function render(container) {
+  containerRef = container;
+  selectedPatientId = null;
+  renderList(container);
+}
+
+/* ---------------- Lista de pacientes ---------------- */
+
+function fullName(p) {
+  return [p.nombres, p.apellidoPaterno, p.apellidoMaterno].filter(Boolean).join(' ');
+}
+
+function renderList(container) {
+  const patients = getPatients();
+  container.innerHTML = `
+    <div class="view-head">
+      <span class="eyebrow">EN11</span>
+      <h1>Signos vitales</h1>
+      <p>Registra y consulta los signos vitales de tus pacientes por cama o historia clínica.</p>
+    </div>
+
+    <div class="sv-toolbar">
+      <div class="sv-goto">
+        <input id="sv-goto" type="text" placeholder="Cama o historia clínica…" />
+        <button type="button" class="btn btn--ghost btn--sm" data-action="goto">Seleccionar</button>
+      </div>
+      <div class="lib-search">
+        <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="sv-search" type="search" placeholder="Filtrar pacientes…" />
+      </div>
+      <button type="button" class="btn btn--primary btn--sm" data-action="new-patient">+ Nuevo paciente</button>
+    </div>
+
+    <div id="sv-list" class="sv-list"></div>
+  `;
+
+  const listEl = container.querySelector('#sv-list');
+  const renderRows = () => {
+    const q = (container.querySelector('#sv-search')?.value || '').trim().toLowerCase();
+    let rows = patients;
+    if (q) {
+      rows = patients.filter((p) =>
+        [p.hc, p.cama, p.nombres, p.apellidoPaterno, p.apellidoMaterno].filter(Boolean).join(' ').toLowerCase().includes(q)
+      );
+    }
+    if (!rows.length) {
+      listEl.innerHTML = `
+        <div class="lib-empty">
+          <p>${patients.length ? 'No se encontraron pacientes.' : 'Todavía no hay pacientes registrados.'}</p>
+          <p class="muted">Agrega uno con el botón “+ Nuevo paciente”.</p>
+        </div>
+      `;
+      return;
+    }
+    listEl.innerHTML = `
+      <div class="sv-table-wrap">
+        <table class="sv-table">
+          <thead>
+            <tr>
+              <th>HC</th><th>Cama</th><th>Paciente</th><th>Último control</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((p) => patientRow(p)).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  function patientRow(p) {
+    const vitals = getVitalsForPatient(p.id);
+    const last = vitals[0] || null;
+    const lastLabel = last ? `${last.fecha} ${last.hora} · ${last.temperatura ?? '—'}°C` : 'Sin controles';
+    return `
+      <tr>
+        <td class="mono">${escapeHtml(p.hc)}</td>
+        <td class="mono">${escapeHtml(p.cama || '—')}</td>
+        <td>
+          <strong>${escapeHtml(fullName(p))}</strong>
+          <small class="sv-row-sub">${escapeHtml(p.nombres || '') ? `${escapeHtml(p.nombres)}` : ''}</small>
+        </td>
+        <td><span class="muted">${escapeHtml(lastLabel)}</span></td>
+        <td class="sv-row-actions">
+          <button type="button" class="btn btn--primary btn--sm" data-select="${p.id}">Signos</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-edit="${p.id}">Editar</button>
+          <button type="button" class="btn btn--ghost btn--sm btn--danger-text" data-del="${p.id}">Eliminar</button>
+        </td>
+      </tr>
+    `;
+  }
+
+  container.querySelector('#sv-search').addEventListener('input', renderRows);
+
+  container.querySelector('[data-action="goto"]').addEventListener('click', () => {
+    const value = (container.querySelector('#sv-goto').value || '').trim();
+    if (!value) return;
+    const byHc = findPatientByHc(value);
+    const byCama = patients.find((p) => String(p.cama).toLowerCase() === value.toLowerCase());
+    const patient = byHc || byCama;
+    if (!patient) {
+      notify('No se encontró ningún paciente con esa cama o historia clínica.', 'error');
+      return;
+    }
+    selectPatient(patient.id);
+    notify(`Paciente seleccionado: ${fullName(patient)}`, 'ok');
+  });
+  container.querySelector('#sv-goto').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') container.querySelector('[data-action="goto"]').click();
+  });
+
+  container.querySelector('[data-action="new-patient"]').addEventListener('click', () => {
+    newPatient(container);
+  });
+
+  listEl.addEventListener('click', async (e) => {
+    const select = e.target.closest('[data-select]');
+    const edit = e.target.closest('[data-edit]');
+    const del = e.target.closest('[data-del]');
+    if (select) selectPatient(select.dataset.select);
+    if (edit) editPatient(container, edit.dataset.edit);
+    if (del) removePatient(container, del.dataset.del);
+  });
+
+  renderRows();
+}
+
+function selectPatient(id) {
+  selectedPatientId = id;
+  renderDetail(containerRef);
+}
+
+/* ---------------- Detalle de paciente ---------------- */
+
+function renderDetail(container) {
+  const patient = getPatients().find((p) => p.id === selectedPatientId);
+  if (!patient) {
+    renderList(container);
+    return;
+  }
+  const vitals = getVitalsForPatient(patient.id);
+  const last = vitals[0] || null;
+
+  container.innerHTML = `
+    <div class="view-head view-head--row">
+      <div>
+        <a href="#/signos-vitales" class="btn btn--ghost btn--sm">← Pacientes</a>
+        <h1>${escapeHtml(fullName(patient))}</h1>
+        <p class="muted mono">HC ${escapeHtml(patient.hc)} · Cama ${escapeHtml(patient.cama || '—')}</p>
+      </div>
+      <div class="sv-head-actions">
+        <button type="button" class="btn btn--primary btn--sm" data-action="new-control">+ Nuevo control</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-action="edit-patient">Editar paciente</button>
+        <button type="button" class="btn btn--ghost btn--sm btn--danger-text" data-action="del-patient">Eliminar</button>
+      </div>
+    </div>
+
+    <div class="sv-cards">
+      ${vitalCard('Temperatura', last?.temperatura ?? '—', tempBadge(last?.temperatura), '°C')}
+      ${vitalCard('Presión arterial', last ? `${last.paSistolica ?? '—'}/${last.paDiastolica ?? '—'}` : '—', 'pa', 'mmHg')}
+      ${vitalCard('Frecuencia cardíaca', last?.fc != null ? last.fc : '—', pulseBadge(last?.fc), 'lpm')}
+      ${vitalCard('Frec. respiratoria', last?.fr != null ? last.fr : '—', respBadge(last?.fr), 'rpm')}
+      ${vitalCard('Saturación O₂', last?.spo2 != null ? last.spo2 : '—', spo2Badge(last?.spo2), '%')}
+    </div>
+
+    ${
+      last
+        ? `<p class="muted">Último control: <strong>${last.fecha} ${last.hora}</strong>${last.peso ? ` · Peso ${last.peso} kg` : ''}</p>`
+        : `<div class="lib-empty"><p>Aún no hay controles registrados para este paciente.</p></div>`
+    }
+
+    <div class="sv-history">
+      <h2 class="h2-inline">Historial de controles</h2>
+      <div class="sv-table-wrap">
+        <table class="sv-table">
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Hora</th><th>T° (°C)</th><th>PA (mmHg)</th><th>FC (lpm)</th><th>FR (rpm)</th><th>SpO₂ (%)</th><th>Peso (kg)</th><th>Observaciones</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${vitals.map((v) => vitalRow(v)).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  container.querySelector('[data-action="new-control"]').addEventListener('click', () => {
+    newControl(patient);
+  });
+  container.querySelector('[data-action="edit-patient"]').addEventListener('click', () => {
+    editPatient(container, patient.id);
+  });
+  container.querySelector('[data-action="del-patient"]').addEventListener('click', () => {
+    removePatient(container, patient.id);
+  });
+
+  container.querySelectorAll('[data-del-control]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      deleteVital(btn.dataset.delControl);
+      notify('Control eliminado.', 'info');
+      renderDetail(container);
+    });
+  });
+
+  container.querySelectorAll('[data-edit-control]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editControl(patient, btn.dataset.editControl);
+    });
+  });
+}
+
+function vitalCard(label, value, badge, unit) {
+  return `
+    <div class="sv-card">
+      <span class="sv-card__label">${label}</span>
+      <span class="sv-card__value ${badge}">${escapeHtml(String(value))}<small>${unit}</small></span>
+    </div>
+  `;
+}
+
+function vitalRow(v) {
+  const obs = (v.observaciones || '').split('\n')[0];
+  return `
+    <tr>
+      <td class="mono">${escapeHtml(v.fecha)}</td>
+      <td class="mono">${escapeHtml(v.hora)}</td>
+      <td>${v.temperatura ?? '—'}</td>
+      <td>${v.paSistolica ?? '—'}/${v.paDiastolica ?? '—'}</td>
+      <td>${v.fc ?? '—'}</td>
+      <td>${v.fr ?? '—'}</td>
+      <td>${v.spo2 ?? '—'}</td>
+      <td>${v.peso ?? '—'}</td>
+      <td class="sv-obs">${obs ? escapeHtml(obs) : '—'}</td>
+      <td class="sv-row-actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-edit-control="${v.id}">Editar</button>
+        <button type="button" class="btn btn--ghost btn--sm btn--danger-text" data-del-control="${v.id}">Eliminar</button>
+      </td>
+    </tr>
+  `;
+}
+
+/* ---------------- Badges por rango ---------------- */
+
+function tempBadge(t) {
+  if (t == null) return 'is-neutral';
+  if (t >= 39) return 'is-crit';
+  if (t > 37.5) return 'is-warn';
+  if (t < 35) return 'is-warn';
+  return 'is-ok';
+}
+
+function pulseBadge(fc) {
+  if (fc == null) return 'is-neutral';
+  if (fc > 120 || fc < 50) return 'is-crit';
+  if (fc > 100 || fc < 60) return 'is-warn';
+  return 'is-ok';
+}
+
+function respBadge(fr) {
+  if (fr == null) return 'is-neutral';
+  if (fr > 30 || fr < 10) return 'is-crit';
+  if (fr > 20) return 'is-warn';
+  return 'is-ok';
+}
+
+function spo2Badge(s) {
+  if (s == null) return 'is-neutral';
+  if (s < 90) return 'is-crit';
+  if (s < 95) return 'is-warn';
+  return 'is-ok';
+}
+
+/* ---------------- Modales (reutilizables) ---------------- */
+
+function openModal({ title, body, okLabel = 'Guardar' }) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <form class="modal" novalidate>
+        <div class="modal__head">
+          <h2>${title}</h2>
+          <button type="button" class="modal__close" data-close aria-label="Cerrar">×</button>
+        </div>
+        <div class="modal__body">${body}</div>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--ghost" data-cancel>Cancelar</button>
+          <button type="submit" class="btn btn--primary">${okLabel}</button>
+        </div>
+      </form>
+    `;
+    const close = (value) => {
+      overlay.remove();
+      document.body.style.overflow = '';
+      resolve(value);
+    };
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.closest('[data-close]') || e.target.closest('[data-cancel]')) {
+        close(null);
+      }
+    });
+    overlay.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      close(new FormData(overlay.querySelector('form')));
+    });
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(overlay);
+    const first = overlay.querySelector('input, select, textarea');
+    if (first) first.focus();
+  });
+}
+
+/* ---------------- Paciente: alta / edición ---------------- */
+
+function patientFormBody(p = null) {
+  return `
+    <div class="field"><label for="p-hc">N.º Historia clínica *</label><input id="p-hc" name="hc" type="text" value="${escapeHtml(p?.hc || '')}" placeholder="Ej. 123456" /></div>
+    <div class="field"><label for="p-cama">N.º Cama</label><input id="p-cama" name="cama" type="text" value="${escapeHtml(p?.cama || '')}" placeholder="Ej. 203-A" /></div>
+    <div class="field"><label for="p-nombres">Nombres completos *</label><input id="p-nombres" name="nombres" type="text" value="${escapeHtml(p?.nombres || '')}" placeholder="Ej. María Fernanda" /></div>
+    <div class="field-row">
+      <div class="field"><label for="p-apat">Apellido paterno</label><input id="p-apat" name="apellidoPaterno" type="text" value="${escapeHtml(p?.apellidoPaterno || '')}" /></div>
+      <div class="field"><label for="p-amat">Apellido materno</label><input id="p-amat" name="apellidoMaterno" type="text" value="${escapeHtml(p?.apellidoMaterno || '')}" /></div>
+    </div>
+  `;
+}
+
+async function newPatient(container) {
+  const fd = await openModal({
+    title: 'Nuevo paciente',
+    body: patientFormBody(),
+    okLabel: 'Registrar paciente',
+  });
+  if (!fd) return;
+
+  const hc = String(fd.get('hc') || '').trim();
+  const nombres = String(fd.get('nombres') || '').trim();
+  if (!hc || !nombres) {
+    notify('La historia clínica y los nombres son obligatorios.', 'error');
+    return;
+  }
+  const clash = findPatientByHc(hc);
+  if (clash) {
+    notify(`Ya existe un paciente con la historia clínica ${hc}.`, 'error');
+    return;
+  }
+  upsertPatient({
+    hc,
+    cama: String(fd.get('cama') || '').trim(),
+    nombres,
+    apellidoPaterno: String(fd.get('apellidoPaterno') || '').trim(),
+    apellidoMaterno: String(fd.get('apellidoMaterno') || '').trim(),
+  });
+  notify('Paciente registrado.', 'ok');
+  renderList(container);
+}
+
+async function editPatient(container, id) {
+  const patient = getPatients().find((p) => p.id === id);
+  if (!patient) return;
+  const fd = await openModal({
+    title: 'Editar paciente',
+    body: patientFormBody(patient),
+    okLabel: 'Guardar cambios',
+  });
+  if (!fd) return;
+
+  const nombres = String(fd.get('nombres') || '').trim();
+  if (!nombres) {
+    notify('Los nombres son obligatorios.', 'error');
+    return;
+  }
+  upsertPatient({
+    id,
+    hc: String(fd.get('hc') || '').trim(),
+    cama: String(fd.get('cama') || '').trim(),
+    nombres,
+    apellidoPaterno: String(fd.get('apellidoPaterno') || '').trim(),
+    apellidoMaterno: String(fd.get('apellidoMaterno') || '').trim(),
+  });
+  notify('Paciente actualizado.', 'ok');
+  if (selectedPatientId === id) renderDetail(container);
+  else renderList(container);
+}
+
+async function removePatient(container, id) {
+  const patient = getPatients().find((p) => p.id === id);
+  if (!patient) return;
+  const fd = await openModal({
+    title: 'Eliminar paciente',
+    body: `<p>¿Seguro que deseas eliminar a <strong>${escapeHtml(fullName(patient))}</strong> y todo su historial de signos vitales?</p>`,
+    okLabel: 'Sí, eliminar',
+  });
+  if (!fd) return;
+  deletePatient(id);
+  selectedPatientId = null;
+  notify('Paciente eliminado.', 'info');
+  renderList(container);
+}
+
+/* ---------------- Controles de signos ---------------- */
+
+function nowParts() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return { fecha: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, hora: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+}
+
+function controlFormBody(v = null) {
+  const now = nowParts();
+  const val = (k, fallback = '') => (v && v[k] != null ? v[k] : fallback);
+  const num = (k, min, max, step = 'any', unit, fallback = '') => `
+    <div class="field">
+      <label for="c-${k}">${unit}</label>
+      <input id="c-${k}" name="${k}" type="number" min="${min}" max="${max}" step="${step}" value="${val(k, fallback)}" />
+    </div>
+  `;
+  return `
+    <div class="field-row">
+      <div class="field"><label for="c-fecha">Fecha *</label><input id="c-fecha" name="fecha" type="date" value="${val('fecha', now.fecha)}" /></div>
+      <div class="field"><label for="c-hora">Hora *</label><input id="c-hora" name="hora" type="time" value="${val('hora', now.hora)}" /></div>
+    </div>
+    <div class="sv-form-grid">
+      ${num('temperatura', 30, 45, '0.1', 'Temperatura (°C)')}
+      <div class="field"><label>Presión arterial (mmHg)</label>
+        <div class="field-row">
+          <input id="c-paSistolica" name="paSistolica" type="number" min="50" max="260" placeholder="Sist." value="${val('paSistolica')}" />
+          <input id="c-paDiastolica" name="paDiastolica" type="number" min="30" max="160" placeholder="Diast." value="${val('paDiastolica')}" />
+        </div>
+      </div>
+      ${num('fc', 20, 250, '1', 'Frec. cardíaca (lpm)')}
+      ${num('fr', 4, 80, '1', 'Frec. respiratoria (rpm)')}
+      ${num('spo2', 50, 100, '1', 'Saturación O₂ (%)')}
+      ${num('peso', 1, 300, '0.1', 'Peso (kg) — opcional')}
+    </div>
+    <div class="field"><label for="c-obs">Observaciones / detalles</label><textarea id="c-obs" name="observaciones" rows="3" placeholder="Detalles adicionales del control…">${escapeHtml(val('observaciones', ''))}</textarea></div>
+    <p class="muted">* Obligatorios.</p>
+  `;
+}
+
+async function newControl(patient) {
+  const fd = await openModal({
+    title: `Nuevo control · ${fullName(patient)}`,
+    body: controlFormBody(),
+    okLabel: 'Guardar control',
+  });
+  if (!fd) return;
+  const result = validateControl(fd);
+  if (!result.ok) {
+    notify(result.error, 'error');
+    return;
+  }
+  upsertVital({ ...result.data, patientId: patient.id });
+  notify('Control guardado.', 'ok');
+  renderDetail(containerRef);
+}
+
+async function editControl(patient, id) {
+  const vitals = getVitalsForPatient(patient.id);
+  const vital = vitals.find((v) => v.id === id);
+  if (!vital) return;
+  const fd = await openModal({
+    title: `Editar control · ${fullName(patient)}`,
+    body: controlFormBody(vital),
+    okLabel: 'Guardar cambios',
+  });
+  if (!fd) return;
+  const result = validateControl(fd);
+  if (!result.ok) {
+    notify(result.error, 'error');
+    return;
+  }
+  upsertVital({ ...result.data, id, patientId: patient.id });
+  notify('Control actualizado.', 'ok');
+  renderDetail(containerRef);
+}
+
+function validateControl(fd) {
+  const data = {
+    fecha: String(fd.get('fecha') || '').trim(),
+    hora: String(fd.get('hora') || '').trim(),
+    temperatura: numOrNull(fd.get('temperatura')),
+    paSistolica: numOrNull(fd.get('paSistolica')),
+    paDiastolica: numOrNull(fd.get('paDiastolica')),
+    fc: numOrNull(fd.get('fc')),
+    fr: numOrNull(fd.get('fr')),
+    spo2: numOrNull(fd.get('spo2')),
+    peso: numOrNull(fd.get('peso')),
+    observaciones: String(fd.get('observaciones') || '').trim(),
+  };
+
+  if (!data.fecha) return { ok: false, error: 'La fecha es obligatoria.' };
+  if (!data.hora) return { ok: false, error: 'La hora es obligatoria.' };
+  if (data.temperatura != null && (data.temperatura < 30 || data.temperatura > 45))
+    return { ok: false, error: 'Temperatura fuera del rango posible (30–45 °C).' };
+  if (data.paSistolica != null && (data.paSistolica < 50 || data.paSistolica > 260))
+    return { ok: false, error: 'Presión sistólica fuera del rango (50–260).' };
+  if (data.paDiastolica != null && (data.paDiastolica < 30 || data.paDiastolica > 160))
+    return { ok: false, error: 'Presión diastólica fuera del rango (30–160).' };
+  if (data.paSistolica != null && data.paDiastolica != null && data.paSistolica <= data.paDiastolica)
+    return { ok: false, error: 'La presión sistólica debe ser mayor que la diastólica.' };
+  if (data.fc != null && (data.fc < 20 || data.fc > 250))
+    return { ok: false, error: 'Frecuencia cardíaca fuera del rango (20–250).' };
+  if (data.fr != null && (data.fr < 4 || data.fr > 80))
+    return { ok: false, error: 'Frecuencia respiratoria fuera del rango (4–80).' };
+  if (data.spo2 != null && (data.spo2 < 50 || data.spo2 > 100))
+    return { ok: false, error: 'Saturación fuera del rango (50–100 %).' };
+  if (data.peso != null && (data.peso < 1 || data.peso > 300))
+    return { ok: false, error: 'Peso fuera del rango (1–300 kg).' };
+
+  return { ok: true, data };
+}
+
+function numOrNull(v) {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
