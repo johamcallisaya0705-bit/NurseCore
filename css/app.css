@@ -1632,12 +1632,12 @@ html[data-theme='dark'] {
   --paper: #0e1716;
   --paper-mint: #152120;
   --ink: #e8efe9;
-  --ink-soft: #9fb0aa;
-  --petrol: #1b6f6c;
+  --ink-soft: #a9bbb5;
+  --petrol: #2b928c;
   --petrol-deep: #041f20;
   --teal-text: #4fc0b6;
   --amber: #f0b84d;
-  --line: #22302e;
+  --line: #2d3f3c;
   color-scheme: dark;
 }
 
@@ -1675,7 +1675,7 @@ html[data-theme='dark'] .mood__btn,
 html[data-theme='dark'] .ficha,
 html[data-theme='dark'] .theme-opt,
 html[data-theme='dark'] .enferteca {
-  background: #14201f;
+  background: #1b2a27;
 }
 
 html[data-theme='dark'] .lib-card--subtle,
@@ -1693,6 +1693,7 @@ html[data-theme='dark'] .lib-search,
 html[data-theme='dark'] .sombra {
   background: #0e1716;
   color: var(--ink);
+  border-color: #3a524e;
 }
 
 html[data-theme='dark'] .lib-search input {
@@ -1702,6 +1703,72 @@ html[data-theme='dark'] .lib-search input {
 html[data-theme='dark'] .auth__tab.is-active {
   background: var(--petrol);
   color: var(--paper);
+}
+
+/* --- Accesibilidad en oscuro: botones y textos visibles de entrada --- */
+
+html[data-theme='dark'] .btn--primary {
+  background: var(--petrol);
+  border-color: var(--petrol);
+  color: var(--paper);
+}
+
+html[data-theme='dark'] .btn--primary:hover {
+  background: #37a49e;
+  border-color: #37a49e;
+}
+
+html[data-theme='dark'] .btn--ghost {
+  border-color: #3a524e;
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .btn--ghost:hover {
+  border-color: var(--teal-text);
+  color: var(--teal-text);
+  background: rgba(79, 192, 182, 0.1);
+}
+
+html[data-theme='dark'] .btn--danger-ghost,
+html[data-theme='dark'] .btn--danger-text {
+  color: #e05770;
+}
+
+html[data-theme='dark'] .btn--danger-ghost:hover,
+html[data-theme='dark'] .btn--danger-text:hover {
+  color: #ff7b8f;
+  border-color: #e05770;
+}
+
+html[data-theme='dark'] .sv-card__value.is-ok,
+html[data-theme='dark'] .calc-result strong.is-ok,
+html[data-theme='dark'] .imc-rangos span.is-ok strong {
+  color: #6fae86;
+}
+
+html[data-theme='dark'] .sv-card__value.is-warn,
+html[data-theme='dark'] .calc-result strong.is-warn,
+html[data-theme='dark'] .imc-rangos span.is-warn strong {
+  color: #f0c465;
+}
+
+html[data-theme='dark'] .sv-card__value.is-crit,
+html[data-theme='dark'] .calc-result strong.is-crit,
+html[data-theme='dark'] .imc-rangos span.is-crit strong {
+  color: #e05770;
+}
+
+html[data-theme='dark'] .back-to-app {
+  background: var(--petrol);
+  border-color: rgba(232, 239, 233, 0.5);
+  color: var(--paper);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .back-to-app:hover {
+  background: var(--amber);
+  color: var(--petrol-deep);
+  border-color: var(--amber);
 }
 
 html[data-theme='dark'] button.app-logout:hover {
