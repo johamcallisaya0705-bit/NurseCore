@@ -1,13 +1,22 @@
 /* ============================================
    theme.js
-   Aplica el tema (claro / oscuro / automático)
-   y el idioma guardados en las preferencias del
-   usuario (nc_prefs).
+   Aplica el tema (claro / oscuro / automático),
+   el idioma y la paleta de acentos guardados en
+   las preferencias del usuario (nc_prefs).
    ============================================ */
 
 import { getPrefs, savePrefs } from './store.js';
 
 const THEMES = ['auto', 'light', 'dark'];
+
+export const PALETTES = {
+  petrol: { nombre: 'Petrol', accent: '#12615F', accent2: '#E3A93B' },
+  azul: { nombre: 'Azul clínico', accent: '#3D5A99', accent2: '#E3A93B' },
+  vino: { nombre: 'Vino', accent: '#A64A5A', accent2: '#E3A93B' },
+  verde: { nombre: 'Verde hospital', accent: '#3E7D5A', accent2: '#E3A93B' },
+  ambar: { nombre: 'Ámbar', accent: '#B07818', accent2: '#7C4D3A' },
+  grafito: { nombre: 'Grafito', accent: '#4C5B65', accent2: '#C98A2B' },
+};
 
 function systemDark() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -19,6 +28,67 @@ export function resolveTheme(mode) {
   return systemDark() ? 'dark' : 'light';
 }
 
+/* ---------- Utilidades de color ---------- */
+
+function hexToRgb(hex) {
+  let h = String(hex || '').replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
+  if (Number.isNaN(n)) return { r: 18, g: 97, b: 95 };
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function fmt(r, g, b) {
+  const c = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return `#${c(r)}${c(g)}${c(b)}`;
+}
+
+function shade(hex, t) {
+  const { r, g, b } = hexToRgb(hex);
+  return fmt(r * (1 - t), g * (1 - t), b * (1 - t));
+}
+
+function tint(hex, t) {
+  const { r, g, b } = hexToRgb(hex);
+  return fmt(r + (255 - r) * t, g + (255 - g) * t, b + (255 - b) * t);
+}
+
+/* ---------- Paleta de acentos ---------- */
+
+export function getAccentState() {
+  const p = getPrefs();
+  const preset = PALETTES[p.accentPreset] ? p.accentPreset : null;
+  const accent = (preset ? PALETTES[preset].accent : null) || p.accent || PALETTES.petrol.accent;
+  const accent2 = (preset ? PALETTES[preset].accent2 : null) || p.accent2 || PALETTES.petrol.accent2;
+  return { preset: preset || (p.accent ? 'custom' : null), accent, accent2 };
+}
+
+export function applyAccentVars(accent, accent2) {
+  const root = document.documentElement;
+  if (!accent) {
+    ['--petrol', '--petrol-deep', '--teal-text', '--amber'].forEach((k) => root.style.removeProperty(k));
+    return;
+  }
+  root.style.setProperty('--petrol', accent);
+  root.style.setProperty('--petrol-deep', shade(accent, 0.62));
+  root.style.setProperty('--teal-text', tint(accent, 0.22));
+  if (accent2) root.style.setProperty('--amber', accent2);
+  else root.style.removeProperty('--amber');
+}
+
+export function setAccent({ preset, accent, accent2 }) {
+  savePrefs({ ...getPrefs(), accentPreset: preset, accent, accent2 });
+  applyPrefs();
+}
+
+export function resetAccent() {
+  const { accentPreset, accent, accent2, ...rest } = getPrefs();
+  savePrefs(rest);
+  applyPrefs();
+}
+
+/* ---------- Tema e idioma ---------- */
+
 export function applyPrefs() {
   const prefs = getPrefs();
   const resolved = resolveTheme(prefs.theme);
@@ -29,6 +99,8 @@ export function applyPrefs() {
     prefs.lang === 'en'
       ? 'NurseCore — Nursing management system'
       : 'NurseCore — Sistema de gestión para enfermería';
+  const accent = getAccentState();
+  applyAccentVars(accent.accent, accent.accent2);
   return prefs;
 }
 

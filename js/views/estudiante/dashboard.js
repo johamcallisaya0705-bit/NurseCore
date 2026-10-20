@@ -1,6 +1,6 @@
 /* ============================================
    views/estudiante/dashboard.js
-   Dashboard académico del estudiante:
+   Panel académico del estudiante:
    - KPIs: casos clínicos, prácticas, guías, evaluaciones
    - Mi Agenda Académica (Mes / Semana / Hoy)
    - Panel lateral: Simulaciones Clínicas + Info académica
@@ -82,7 +82,7 @@ export function render(container) {
   container.innerHTML = `
     <div class="view-head view-head--row">
       <div>
-        <span class="eyebrow">Dashboard académico</span>
+        <span class="eyebrow">Panel académico</span>
         <h1>Hola, ${escapeHtml(user.nombre.split(' ')[0])}</h1>
         <p>Tu progreso y agenda, en un vistazo.</p>
       </div>
@@ -97,14 +97,14 @@ export function render(container) {
         <strong data-count="${casos.length}">0</strong>
         <span>Casos clínicos</span>
       </a>
-      <a href="#/perfil" class="stu-kpi">
+      <a href="#/practicas" class="stu-kpi">
         <strong data-count="${practicas.length}">0</strong>
         <span>Prácticas</span>
         <em>${horas} h</em>
       </a>
-      <a href="#/guias" class="stu-kpi">
+      <a href="#/biblioteca" class="stu-kpi">
         <strong data-count="${guiasCount}">0</strong>
-        <span>Guías de apoyo</span>
+        <span>Guías y biblioteca</span>
       </a>
       <a href="#/perfil" class="stu-kpi">
         <strong data-count="${evaluaciones.length}">0</strong>
@@ -158,7 +158,8 @@ export function render(container) {
           <div class="stu-panel__head"><h2 class="h2-inline">Accesos rápidos</h2></div>
           <div class="stu-links">
             <a href="#/calculadora">Calculadora de dosis e IMC</a>
-            <a href="#/farmacologia">Farmacología y dosis</a>
+            <a href="#/biblioteca">Biblioteca y farmacología</a>
+            <a href="#/practicas">Prácticas y cronómetro de estudio</a>
             <a href="#/flashcards">Flashcards de estudio</a>
             <a href="#/estado-animo">State of mind</a>
           </div>

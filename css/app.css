@@ -951,6 +951,16 @@
   color: var(--paper);
 }
 
+.lib-filter span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--petrol);
+}
+
+.lib-filter.is-active span {
+  color: var(--paper);
+}
+
 .lib-add {
   margin-left: auto;
 }
@@ -1030,10 +1040,34 @@
 .lib-card--vademecum .lib-card__badge { background: rgba(166, 74, 90, 0.1); color: var(--acc-vademecum); }
 .lib-card--manual .lib-card__badge { background: rgba(78, 122, 92, 0.12); color: var(--acc-manual); }
 
-.lib-card__star {
-  color: var(--amber);
+.lib-card__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
   flex-shrink: 0;
-  margin-top: 2px;
+}
+
+.lib-card__star,
+.lib-card__dl {
+  border: none;
+  background: none;
+  padding: 0 3px;
+  margin-top: 1px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--amber);
+  transition: transform 0.2s var(--ease);
+}
+
+.lib-card__dl {
+  color: var(--petrol);
+}
+
+.lib-card__star:hover,
+.lib-card__dl:hover {
+  transform: scale(1.25);
 }
 
 .lib-card h3 {
@@ -1042,6 +1076,15 @@
   color: var(--ink);
   margin: 0;
   line-height: 1.3;
+}
+
+.lib-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lib-card h3 a:hover {
+  text-decoration: underline;
 }
 
 .lib-card p {
@@ -1058,6 +1101,13 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
+}
+
+.lib-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
 }
 
 .lib-empty {
@@ -2321,67 +2371,91 @@ html[data-theme='dark'] .stu-seg__btn.is-active {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
-.anatomia__modelo svg {
+.anatomia-3d {
+  position: relative;
+  height: 520px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 82%, rgba(14, 127, 121, 0.14), transparent 62%),
+    linear-gradient(180deg, var(--paper), var(--paper-mint));
+  cursor: grab;
+  touch-action: none;
+}
+
+.anatomia-3d:active {
+  cursor: grabbing;
+}
+
+.anatomia-3d__canvas {
+  display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  outline: none;
 }
 
-.anatomia .silueta {
-  fill: none;
-  stroke: var(--petrol);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.85;
+.anatomia-3d__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
 }
 
-.anatomia .sombra {
-  fill: rgba(18, 97, 95, 0.08);
-  stroke: none;
+.anatomia-3d__hint {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }
 
-.anatomia .organo {
-  fill: rgba(14, 127, 121, 0.22);
-  stroke: var(--teal-text);
-  stroke-width: 1.6;
-  transition: fill 0.2s var(--ease), stroke 0.2s var(--ease);
+.anatomia-3d__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
-.anatomia .organo--linea {
-  fill: none;
-}
-
-.anatomia .organo.is-selected {
-  fill: rgba(240, 184, 77, 0.4);
-  stroke: var(--amber);
-  stroke-width: 2.4;
-}
-
-.anatomia .punto {
-  fill: var(--amber);
-  opacity: 0.9;
+.anatomia-3d__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: transform 0.15s var(--ease), opacity 0.15s var(--ease);
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
-.anatomia .punto:hover,
-.anatomia .punto.is-lit {
-  transform: scale(1.6);
-  opacity: 1;
+.anatomia-3d__chip:hover {
+  border-color: var(--teal-text);
+  transform: translateY(-1px);
+}
+
+.anatomia-3d__chip.is-active {
+  background: rgba(14, 127, 121, 0.14);
+  border-color: var(--teal-text);
+  color: var(--teal-text);
+  font-weight: 600;
+}
+
+.anatomia-3d__fallback {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
 }
 
 .anatomia__info .stu-panel {
   margin-bottom: 0;
-}
-
-html[data-theme='dark'] .anatomia .silueta {
-  stroke: var(--teal-text);
-}
-
-html[data-theme='dark'] .anatomia .sombra {
-  fill: rgba(79, 192, 182, 0.06);
 }
 
 /* --- Calculadora --- */
@@ -2829,6 +2903,106 @@ html[data-theme='dark'] .anatomia .sombra {
   color: var(--ink-soft);
 }
 
+/* --- Paleta de acento --- */
+
+.pal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.pal-sw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.pal-sw:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal-text);
+}
+
+.pal-sw.is-active {
+  border-color: var(--petrol);
+  box-shadow: 0 0 0 2px var(--petrol);
+}
+
+.pal-sw__dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sw-a);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  position: relative;
+}
+
+.pal-sw__dot::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--sw-b);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.pal-sw small {
+  font-size: 0.74rem;
+  color: var(--ink);
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pal-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  background: var(--paper);
+  width: max-content;
+}
+
+.pal-pick input[type="color"] {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pal-pick code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+/* --- Datos y respaldo --- */
+
+.cfg-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.stu-panel--aca {
+  border-left: 4px solid var(--amber);
+}
+
 /* --- Topbar título --- */
 
 .app-topbar__title {
@@ -2838,6 +3012,128 @@ html[data-theme='dark'] .anatomia .sombra {
   text-transform: uppercase;
   color: var(--ink-soft);
   white-space: nowrap;
+}
+
+/* --- Prácticas y estudio --- */
+
+.prc-cron {
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: center;
+  padding: var(--space-md) 0;
+  margin-bottom: var(--space-xs);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-mint);
+}
+
+.prc-cron__controls {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.prc-estado {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: var(--paper-mint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+
+.prc-estado.is-running {
+  color: var(--paper);
+  background: var(--petrol);
+  border-color: var(--petrol);
+}
+
+.prc-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.prc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background: var(--paper-mint);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.prc-item__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prc-item__body strong {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.prc-item__body span {
+  font-size: 0.86rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.prc-item__body em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.prc-item__del {
+  flex: none;
+  border: none;
+  background: transparent;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.prc-item__del:hover {
+  color: var(--ink);
+}
+
+.prc-item__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding-top: var(--space-xs);
+}
+
+.prc-item__foot strong {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--ink);
 }
 
 /* --- Responsive módulos de estudiante --- */
@@ -2856,6 +3152,10 @@ html[data-theme='dark'] .anatomia .sombra {
 
   .anatomia {
     grid-template-columns: 1fr;
+  }
+
+  .anatomia-3d {
+    height: 400px;
   }
 
   .stu-boards {

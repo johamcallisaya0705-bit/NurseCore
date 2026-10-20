@@ -1,345 +1,324 @@
 /* ============================================
    views/biblioteca.js
-   EN10 · Mi biblioteca.
-   Tabs por tipo (NANDA/NIC/NOC/Vademécum/Manual),
-   búsqueda, filtros (favoritos, recientes, descargas),
-   detalle de entrada, descarga y creación de
-   contenido propio.
+   Biblioteca unificada: reúne "Mi biblioteca",
+   "Guías" y "Farmacología" en una sola vista con
+   buscador y pestañas
+   Todo · Guías · Farmacología · Favoritos · Descargar.
    ============================================ */
 
-import { LIBRARY_TYPES, typeLabel } from '../data/library-data.js';
-import { searchLibrary, getEntry, allEntries } from '../library.js';
+import { typeLabel } from '../data/library-data.js';
+import { getEntry, searchLibrary, matchesQuery } from '../library.js';
 import {
   isFav,
   toggleFav,
   getFavs,
-  getRecents,
   getDownloads,
   addDownload,
   isDownloaded,
   pushRecent,
   addCustomEntry,
+  deleteCustomEntry,
 } from '../store.js';
 import { navigate, escapeHtml } from '../router.js';
 import { notify } from '../toast.js';
 
-const state = { tab: 'all', filter: 'all', query: '' };
+const TABS = [
+  { id: 'todo', label: 'Todo' },
+  { id: 'guias', label: 'Guías' },
+  { id: 'farmacologia', label: 'Farmacología' },
+  { id: 'favoritos', label: '★ Favoritos' },
+  { id: 'descargar', label: '↧ Descargar' },
+];
+
+const TAB_TYPE = { guias: 'manual', farmacologia: 'vademecum' };
+
+const VIDEOS = [
+  { titulo: 'Lavado de manos quirúrgico', tema: 'Bioseguridad', q: 'lavado de manos quirúrgico enfermería técnica' },
+  { titulo: 'Toma de signos vitales correcta', tema: 'Valoración', q: 'toma de signos vitales enfermería temperatura pulso respiración presión' },
+  { titulo: 'Administración segura de medicamentos', tema: 'Farmacología', q: 'regla de los 5 correctos administración de medicamentos enfermería' },
+  { titulo: 'Cateterismo urinario femenino', tema: 'Procedimiento invasivo', q: 'sondaje vesical femenino técnica enfermería' },
+  { titulo: 'Vendaje de miembros inferiores', tema: 'Cuidados', q: 'técnica de vendaje miembro inferior enfermería' },
+  { titulo: 'RCP básico en adulto', tema: 'Emergencia', q: 'reanimación cardiopulmonar básico adulto RCP' },
+];
+
+const GRUPOS = [
+  { id: 'analgesicos', nombre: 'Analgésicos y antitérmicos', keywords: ['paracetamol', 'ibuprofeno', 'analgesico', 'antipiretico', 'dolor', 'fiebre', 'aines'] },
+  { id: 'antibioticos', nombre: 'Antibióticos', keywords: ['antibiotico', 'penicilina', 'amoxicilina', 'infeccion', 'bacteria'] },
+  { id: 'gastro', nombre: 'Gastroprotección y digestivo', keywords: ['gastritis', 'reflujo', 'ulcera', 'protector', 'proteccion gastrica', 'inhibidor de bomba'] },
+  { id: 'respiratorio', nombre: 'Respiratorio y broncodilatadores', keywords: ['asma', 'broncodilatador', 'sibilancia', 'epoc', 'inhalato', 'broncoespasmo'] },
+  { id: 'carbio', nombre: 'Cardiovascular e hipertensión', keywords: ['hipertension', 'presion arterial', 'ara ii', 'antihipertensivo', 'corazon', 'cardio'] },
+  { id: 'diabetes', nombre: 'Diabetes y antidiabéticos', keywords: ['diabetes', 'glucosa', 'antidiabetico', 'insulina', 'metformina'] },
+];
+
+const state = { tab: 'todo', query: '', grupo: 'todos', ambito: 'adulto', agregando: false };
 
 export function render(container, params = {}) {
-  if (params.id) {
+  if (params && params.id) {
     renderDetail(container, params.id);
-  } else {
-    renderList(container);
+    return;
   }
+  renderList(container);
+}
+
+/* ---------------- Grupo terapéutico ---------------- */
+
+function grupoDe(entry) {
+  const hay = `${entry.title} ${entry.code} ${(entry.tags || []).join(' ')}`.toLowerCase();
+  const g = GRUPOS.find((c) => c.keywords.some((k) => hay.includes(k)));
+  return g ? g.id : 'otros';
+}
+
+function metaOf(entry, key) {
+  const row = (entry.meta || []).find(([k]) => k.toLowerCase().includes(key));
+  return row ? row[1] : '';
 }
 
 /* ---------------- Lista ---------------- */
 
-function visibleEntries() {
-  let entries = searchLibrary(state.query, state.tab);
-  if (state.filter === 'favs') {
-    const favs = getFavs();
-    entries = entries.filter((e) => favs.includes(e.id));
+function entriesForTab() {
+  const type = TAB_TYPE[state.tab];
+  if (state.tab === 'favoritos' || state.tab === 'descargar') {
+    const ids = state.tab === 'favoritos' ? getFavs() : getDownloads();
+    return ids.map(getEntry).filter(Boolean).filter((e) => matchesQuery(e, state.query));
   }
-  if (state.filter === 'recents') {
-    const recents = getRecents();
-    entries = entries.filter((e) => recents.includes(e.id));
-  }
-  if (state.filter === 'downloads') {
-    const downloads = getDownloads();
-    entries = entries.filter((e) => downloads.includes(e.id));
-  }
-  return entries;
+  return searchLibrary(state.query, type || 'all');
 }
 
-export function renderList(container) {
-  const count = allEntries().length;
+function cardHtml(e) {
+  const preview = (e.sections?.[0]?.p || '').slice(0, 130);
+  return `
+    <article class="lib-card lib-card--${e.type}">
+      <div class="lib-card__top">
+        <span class="lib-card__badge">${escapeHtml(e.code || typeLabel(e.type))}</span>
+        <span class="lib-card__actions">
+          <button type="button" class="lib-card__star" data-fav="${escapeHtml(e.id)}" aria-pressed="${isFav(e.id)}" title="Favorito">
+            ${isFav(e.id) ? '★' : '☆'}
+          </button>
+          <button type="button" class="lib-card__dl" data-dl="${escapeHtml(e.id)}" aria-pressed="${isDownloaded(e.id)}" title="Guardar en descargas">
+            ${isDownloaded(e.id) ? '✓' : '↧'}
+          </button>
+        </span>
+      </div>
+      <h3><a href="#/biblioteca/ver/${e.id}">${escapeHtml(e.title)}</a></h3>
+      <p>${escapeHtml(preview)}${preview.length >= 130 ? '…' : ''}</p>
+      <div class="lib-card__foot">
+        <span class="lib-card__type">${escapeHtml(typeLabel(e.type))}</span>
+        <a class="stu-inline-link" href="#/biblioteca/ver/${e.id}">Abrir →</a>
+      </div>
+    </article>`;
+}
+
+function fichaHtml(e) {
+  const clave = state.ambito === 'pediatrico' ? 'pedi' : 'adulto';
+  const dosis = metaOf(e, clave);
+  return `
+    <div class="ficha">
+      <h4>${escapeHtml(e.title)}</h4>
+      <span class="ficha__sub">${escapeHtml(e.code || '')}</span>
+      <p class="ficha__dosis${dosis ? '' : ' faded'}">${escapeHtml(dosis || `Sin dosis para ${state.ambito}.`)}</p>
+      <p class="ficha__meta">${escapeHtml((e.meta?.[0]?.[1] || '').slice(0, 90))}</p>
+      <a class="stu-inline-link" href="#/biblioteca/ver/${e.id}">Ficha completa →</a>
+    </div>`;
+}
+
+function genreLabel() {
+  if (state.tab === 'favoritos') return '★ Tus favoritos';
+  if (state.tab === 'descargar') return '↧ Tus descargas';
+  if (state.tab === 'guias') return 'Guías y procedimientos';
+  if (state.tab === 'farmacologia') return 'Vademécum y dosis';
+  return 'Todo el material';
+}
+
+function guiasExtras() {
+  return `
+    <section class="stu-section">
+      <h2 class="stu-subhead">Videos recomendados</h2>
+      <div class="mod-grid mod-grid--videos">
+        ${VIDEOS.map(
+          (v) => `
+          <a class="mod-card" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}" target="_blank" rel="noopener">
+            <span class="mod-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+            <div>
+              <h3>${escapeHtml(v.titulo)}</h3>
+              <span class="mod-card__sub">${escapeHtml(v.tema)} · YouTube</span>
+            </div>
+          </a>`
+        ).join('')}
+      </div>
+    </section>
+
+    <section class="stu-section">
+      <a class="enferteca" href="https://enferteca.com" target="_blank" rel="noopener">
+        <span class="enferteca__logo" aria-hidden="true">E</span>
+        <div>
+          <h3>Enferteca</h3>
+          <p>La gran biblioteca digital de enfermería: más de 100 volúmenes, manuales y libros de referencia de acceso oficial.</p>
+          <span class="stu-inline-link">Visitar enferteca.com →</span>
+        </div>
+      </a>
+    </section>`;
+}
+
+function farmacologiaExtras(list) {
+  const conteo = {};
+  list.forEach((e) => {
+    const g = grupoDe(e);
+    conteo[g] = (conteo[g] || 0) + 1;
+  });
+  const grupos = [{ id: 'todos', nombre: 'Todos los grupos' }, ...GRUPOS, { id: 'otros', nombre: 'Otros' }]
+    .filter((g) => g.id === 'todos' || conteo[g.id])
+    .map(
+      (g) => `
+      <button type="button" class="lib-filter ${state.grupo === g.id ? 'is-active' : ''}" data-grupo="${g.id}">
+        ${escapeHtml(g.nombre)} <span>${conteo[g.id] || list.length}</span>
+      </button>`
+    )
+    .join('');
+
+  return `
+    <section class="stu-section">
+      <div class="lib-filters" data-grupos>${grupos}</div>
+      <div class="stu-panel__head">
+        <h2 class="stu-subhead">Dosis de referencia</h2>
+        <div class="stu-seg" data-ambito>
+          <button type="button" class="stu-seg__btn${state.ambito === 'adulto' ? ' is-active' : ''}" data-ambito-btn="adulto">Adulto</button>
+          <button type="button" class="stu-seg__btn${state.ambito === 'pediatrico' ? ' is-active' : ''}" data-ambito-btn="pediatrico">Pediátrico</button>
+        </div>
+      </div>
+      <div data-fichas>
+        ${
+          list.length
+            ? `<div class="lib-grid">${list.map(fichaHtml).join('')}</div>`
+            : '<div class="lib-empty"><p>Ningún fármaco coincide con tu búsqueda.</p></div>'
+        }
+      </div>
+    </section>`;
+}
+
+function visibles() {
+  const list = entriesForTab();
+  if (state.tab !== 'farmacologia' || state.grupo === 'todos') return list;
+  return list.filter((e) => grupoDe(e) === state.grupo);
+}
+
+function renderResults(container) {
+  const list = visibles();
+  const body = container.querySelector('[data-lib-content]');
+
+  const html = `
+    <div class="lib-genre">
+      <span class="lib-genre__label">${genreLabel()}</span>
+      <span class="lib-genre__count">${list.length} resultado${list.length === 1 ? '' : 's'}</span>
+    </div>
+
+    ${
+      list.length
+        ? `<div class="lib-grid">${list.map(cardHtml).join('')}</div>`
+        : '<div class="lib-empty"><p>No hay entradas que coincidan con esta vista.</p><p class="muted">Prueba con otra pestaña o con otra palabra.</p></div>'
+    }
+    ${state.tab === 'guias' && list.length ? guiasExtras() : ''}
+    ${state.tab === 'farmacologia' ? farmacologiaExtras(list) : ''}`;
+
+  body.innerHTML = html;
+  bindContentActions(container);
+}
+
+function bindContentActions(container) {
+  container.querySelectorAll('[data-fav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      toggleFav(btn.dataset.fav);
+      notify(isFav(btn.dataset.fav) ? 'Agregado a favoritos.' : 'Quitado de favoritos.', 'info');
+      renderResults(container);
+    });
+  });
+
+  container.querySelectorAll('[data-dl]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      addDownload(btn.dataset.dl);
+      notify('Guardado en tus descargas.', 'ok');
+      renderResults(container);
+    });
+  });
+
+  container.querySelectorAll('[data-grupo]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.grupo = chip.dataset.grupo;
+      renderResults(container);
+    });
+  });
+
+  container.querySelectorAll('[data-ambito-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.ambito = btn.dataset.ambitoBtn;
+      renderResults(container);
+    });
+  });
+}
+
+function renderList(container) {
   container.innerHTML = `
     <div class="view-head">
-      <span class="eyebrow">EN10</span>
-      <h1>Mi biblioteca</h1>
-      <p>Diagnósticos, intervenciones, fármacos y procedimientos para consulta rápida. <strong>${count}</strong> entradas disponibles.</p>
+      <span class="eyebrow">Material de consulta</span>
+      <h1>Biblioteca</h1>
+      <p>NANDA · NIC · NOC · Guías de procedimientos · Farmacología, todo en un solo lugar.</p>
     </div>
 
     <div class="lib-toolbar">
       <div class="lib-tabs">
-        ${LIBRARY_TYPES.map(
+        ${TABS.map(
           (t) => `
-            <button type="button" class="lib-tab ${state.tab === t.id ? 'is-active' : ''}" data-tab="${t.id}">
-              ${t.label}
-            </button>`
+          <button type="button" class="lib-tab ${state.tab === t.id ? 'is-active' : ''}" data-tab="${t.id}">
+            ${t.label}
+          </button>`
         ).join('')}
       </div>
 
       <div class="lib-search">
-        <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="lib-search" type="search" placeholder="Buscar por código, título o palabra clave…" value="${escapeHtml(state.query)}" />
-      </div>
-
-      <div class="lib-filters">
-        ${[
-          ['all', 'Todas'],
-          ['favs', 'Favoritas'],
-          ['recents', 'Recientes'],
-          ['downloads', 'Descargas'],
-        ]
-          .map(
-            ([key, label]) => `
-              <button type="button" class="lib-filter ${state.filter === key ? 'is-active' : ''}" data-filter="${key}">
-                ${label}
-              </button>`
-          )
-          .join('')}
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" placeholder="Buscar por código, título o palabra clave…" autocomplete="off" value="${escapeHtml(state.query)}" />
       </div>
 
       <button type="button" class="btn btn--ghost btn--sm lib-add" data-action="add">
-        + Agregar contenido
+        ${state.agregando ? '← Cerrar' : '+ Agregar contenido'}
       </button>
     </div>
 
-    <div class="lib-genre">
-      <span class="lib-genre__label">${genreLabel(state.tab)}</span>
-      <span class="lib-genre__count" id="lib-count"></span>
-    </div>
-
-    <div class="lib-results" id="lib-results"></div>
+    <div data-lib-add>${state.agregando ? addFormHtml() : ''}</div>
+    <div data-lib-content></div>
   `;
 
-  container.querySelectorAll('.lib-tab').forEach((tab) => {
+  const tabs = container.querySelectorAll('.lib-tabs [data-tab]');
+  tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       state.tab = tab.dataset.tab;
-      state.query = '';
-      renderList(container);
+      state.grupo = 'todos';
+      tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+      renderResults(container);
     });
   });
 
-  container.querySelectorAll('.lib-filter').forEach((f) => {
-    f.addEventListener('click', () => {
-      state.filter = f.dataset.filter;
-      renderList(container);
-    });
-  });
-
-  const input = container.querySelector('#lib-search');
+  const input = container.querySelector('.lib-search input');
   input.addEventListener('input', () => {
     state.query = input.value;
     renderResults(container);
   });
 
   container.querySelector('[data-action="add"]').addEventListener('click', () => {
-    renderAddForm(container);
+    state.agregando = !state.agregando;
+    renderList(container);
   });
 
+  bindAddForm(container);
   renderResults(container);
-}
-
-function genreLabel(tab) {
-  const map = {
-    all: 'Todo el material',
-    nanda: 'Diagnósticos NANDA',
-    nic: 'Intervenciones NIC',
-    noc: 'Resultados NOC',
-    vademecum: 'Vademécum',
-    manual: 'Manual de procedimientos',
-  };
-  return map[tab] || tab;
-}
-
-function renderResults(container) {
-  const resultsEl = container.querySelector('#lib-results');
-  const countEl = container.querySelector('#lib-count');
-  const entries = visibleEntries();
-  countEl.textContent = `${entries.length} resultado${entries.length === 1 ? '' : 's'}`;
-
-  if (!entries.length) {
-    resultsEl.innerHTML = `
-      <div class="lib-empty">
-        <p>No hay entradas que coincidan con esta vista.</p>
-        <p class="muted">Prueba con otro filtro o buscando otra palabra.</p>
-      </div>
-    `;
-    return;
-  }
-
-  resultsEl.innerHTML = '';
-  const grid = document.createElement('div');
-  grid.className = 'lib-grid';
-  resultsEl.appendChild(grid);
-
-  entries.forEach((entry) => {
-    grid.appendChild(card(entry));
-  });
-}
-
-function card(entry) {
-  const el = document.createElement('a');
-  el.className = `lib-card lib-card--${entry.type}`;
-  el.href = `#/biblioteca/ver/${entry.id}`;
-  el.innerHTML = `
-    <div class="lib-card__top">
-      <span class="lib-card__badge">${escapeHtml(entry.code || typeLabel(entry.type))}</span>
-      ${isFav(entry.id) ? starIcon() : ''}
-    </div>
-    <h3>${escapeHtml(entry.title)}</h3>
-    <p>${escapeHtml(cardPreview(entry))}</p>
-    <span class="lib-card__type">${typeLabel(entry.type)}</span>
-  `;
-  return el;
-}
-
-function cardPreview(entry) {
-  if (Array.isArray(entry.sections) && entry.sections.length) {
-    return entry.sections[0].p.slice(0, 130) + (entry.sections[0].p.length > 130 ? '…' : '');
-  }
-  return '';
-}
-
-/* ---------------- Detalle ---------------- */
-
-function renderDetail(container, id) {
-  const entry = getEntry(id);
-  if (!entry) {
-    container.innerHTML = `
-      <div class="view-head"><h1>Entrada no encontrada</h1></div>
-      <a href="#/biblioteca" class="btn btn--ghost">← Volver a la biblioteca</a>
-    `;
-    return;
-  }
-
-  pushRecent(entry.id);
-  const fav = isFav(entry.id);
-  const dl = isDownloaded(entry.id);
-
-  container.innerHTML = `
-    <div class="detail">
-      <div class="detail__head">
-        <a href="#/biblioteca" class="btn btn--ghost btn--sm">← Biblioteca</a>
-        <span class="lib-card__type">${typeLabel(entry.type)}</span>
-      </div>
-
-      <div class="detail__hero lib-card--${entry.type}">
-        <div class="detail__hero-code">${escapeHtml(entry.code)}</div>
-        <h1>${escapeHtml(entry.title)}</h1>
-        ${entry.tags && entry.tags.length ? `<div class="detail__tags">${entry.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      </div>
-
-      <div class="detail__actions">
-        <button type="button" class="btn ${fav ? 'btn--warm' : 'btn--ghost'}" data-action="fav">
-          ${fav ? '★ Favorito' : '☆ Guardar en favoritos'}
-        </button>
-        <button type="button" class="btn ${dl ? 'btn--ghost' : 'btn--primary'}" data-action="download">
-          ${dl ? '✓ Descargado' : '⬇ Descargar'}
-        </button>
-        <a href="${googleHref(entry)}" target="_blank" rel="noopener" class="btn btn--ghost">
-          Buscar en Google
-        </a>
-        ${entry.custom ? `<button type="button" class="btn btn--danger-ghost" data-action="remove">Eliminar entrada</button>` : ''}
-      </div>
-
-      <div class="detail__body">
-        ${entry.meta && entry.meta.length ? metaTable(entry.meta) : ''}
-        ${(entry.sections || []).map((s) => sectionBlock(s)).join('')}
-      </div>
-    </div>
-  `;
-
-  const favBtn = container.querySelector('[data-action="fav"]');
-  if (favBtn) {
-    favBtn.addEventListener('click', () => {
-      toggleFav(entry.id);
-      renderDetail(container, entry.id);
-    });
-  }
-
-  const dlBtn = container.querySelector('[data-action="download"]');
-  if (dlBtn) {
-    dlBtn.addEventListener('click', () => {
-      downloadEntry(entry);
-      renderDetail(container, entry.id);
-    });
-  }
-
-  const removeBtn = container.querySelector('[data-action="remove"]');
-  if (removeBtn && entry.custom) {
-    removeBtn.addEventListener('click', () => {
-      removeCustom(entry.id);
-      notify('Entrada eliminada.', 'info');
-      navigate('/biblioteca');
-    });
-  }
-}
-
-function metaTable(meta) {
-  return `
-    <table class="detail__meta">
-      ${meta.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
-    </table>
-  `;
-}
-
-function sectionBlock(s) {
-  return `
-    <section class="detail__section">
-      ${s.h ? `<h2>${escapeHtml(s.h)}</h2>` : ''}
-      <p>${escapeHtml(s.p)}</p>
-    </section>
-  `;
-}
-
-function googleHref(entry) {
-  const q = `${entry.title} ${entry.type === 'vademecum' ? 'ficha técnica enfermería' : ''} enfermería`;
-  return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-}
-
-function starIcon() {
-  return `<svg class="lib-card__star" viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"/></svg>`;
-}
-
-function downloadEntry(entry) {
-  const lines = [];
-  lines.push(`# ${entry.title}`);
-  lines.push(`Tipo: ${typeLabel(entry.type)} · Código: ${entry.code}`);
-  lines.push('');
-  if (entry.tags && entry.tags.length) lines.push(`Etiquetas: ${entry.tags.map((t) => `#${t}`).join(' ')}`);
-  lines.push('');
-  if (entry.meta && entry.meta.length) {
-    entry.meta.forEach(([k, v]) => lines.push(`- **${k}:** ${v}`));
-    lines.push('');
-  }
-  (entry.sections || []).forEach((s) => {
-    lines.push(`## ${s.h || ''}`);
-    lines.push('');
-    lines.push(s.p);
-    lines.push('');
-  });
-  lines.push('---');
-  lines.push('Generado con NurseCore.');
-
-  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `nursecore-${entry.id}.md`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-
-  addDownload(entry.id);
-  notify('Descargado como archivo .md', 'ok');
 }
 
 /* ---------------- Contenido propio ---------------- */
 
-function renderAddForm(container) {
-  container.innerHTML = `
-    <div class="view-head">
-      <a href="#/biblioteca" class="btn btn--ghost btn--sm">← Biblioteca</a>
-      <h1>Agregar contenido propio</h1>
-      <p>Suma diagnósticos, fármacos o procedimientos que usas en tu día a día. Se guardan en tu dispositivo y se suman a la biblioteca.</p>
-    </div>
-
-    <form class="lib-form" id="custom-form" novalidate>
+function addFormHtml() {
+  return `
+    <form class="lib-form" data-custom-form novalidate>
       <div class="field">
         <label for="ce-type">Tipo</label>
         <select id="ce-type" name="type">
@@ -374,15 +353,22 @@ function renderAddForm(container) {
 
       <div class="lib-form__actions">
         <button type="submit" class="btn btn--primary">Guardar entrada</button>
-        <a href="#/biblioteca" class="btn btn--ghost">Cancelar</a>
+        <button type="button" class="btn btn--ghost" data-cancel-add>Cancelar</button>
       </div>
-    </form>
-  `;
+    </form>`;
+}
 
-  const form = container.querySelector('#custom-form');
+function bindAddForm(container) {
+  container.querySelector('[data-cancel-add]')?.addEventListener('click', () => {
+    state.agregando = false;
+    renderList(container);
+  });
+
+  const form = container.querySelector('[data-custom-form]');
+  if (!form) return;
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const errEl = form.querySelector('[data-err]');
     const fd = new FormData(form);
     const title = String(fd.get('title') || '').trim();
     const code = String(fd.get('code') || '').trim();
@@ -392,6 +378,7 @@ function renderAddForm(container) {
       .map((t) => t.trim().replace(/^#/, ''))
       .filter(Boolean);
     const sections = parseSections(String(fd.get('sections') || ''));
+    const errEl = form.querySelector('[data-err]');
 
     if (!title) {
       errEl.textContent = 'Escribe un título para la entrada.';
@@ -404,6 +391,7 @@ function renderAddForm(container) {
       return;
     }
 
+    state.agregando = false;
     const entry = addCustomEntry({ type, code: code || typeLabel(type), title, tags, sections });
     notify('Entrada agregada a tu biblioteca.', 'ok');
     navigate(`/biblioteca/ver/${entry.id}`);
@@ -430,7 +418,123 @@ function parseSections(raw) {
   return blocks;
 }
 
-function removeCustom(id) {
-  const custom = JSON.parse(localStorage.getItem('nc_library_custom') || '[]');
-  localStorage.setItem('nc_library_custom', JSON.stringify(custom.filter((c) => c.id !== id)));
+/* ---------------- Detalle ---------------- */
+
+function renderDetail(container, id) {
+  const entry = getEntry(id);
+  if (!entry) {
+    container.innerHTML = `
+      <div class="view-head"><h1>Entrada no encontrada</h1></div>
+      <a href="#/biblioteca" class="btn btn--ghost">← Volver a la biblioteca</a>
+    `;
+    return;
+  }
+
+  pushRecent(entry.id);
+  const fav = isFav(entry.id);
+  const dl = isDownloaded(entry.id);
+
+  container.innerHTML = `
+    <div class="detail">
+      <div class="detail__head">
+        <a href="#/biblioteca" class="btn btn--ghost btn--sm">← Biblioteca</a>
+        <span class="lib-card__type">${escapeHtml(typeLabel(entry.type))}</span>
+      </div>
+
+      <div class="detail__hero lib-card--${entry.type}">
+        <div class="detail__hero-code">${escapeHtml(entry.code)}</div>
+        <h1>${escapeHtml(entry.title)}</h1>
+        ${entry.tags && entry.tags.length ? `<div class="detail__tags">${entry.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      </div>
+
+      <div class="detail__actions">
+        <button type="button" class="btn ${fav ? 'btn--warm' : 'btn--ghost'}" data-action="fav">
+          ${fav ? '★ Favorito' : '☆ Guardar en favoritos'}
+        </button>
+        <button type="button" class="btn ${dl ? 'btn--ghost' : 'btn--primary'}" data-action="download">
+          ${dl ? '✓ Descargado' : '⬇ Descargar'}
+        </button>
+        <a href="${googleHref(entry)}" target="_blank" rel="noopener" class="btn btn--ghost">
+          Buscar en Google
+        </a>
+        ${entry.custom ? '<button type="button" class="btn btn--danger-ghost" data-action="remove">Eliminar entrada</button>' : ''}
+      </div>
+
+      <div class="detail__body">
+        ${entry.meta && entry.meta.length ? metaTable(entry.meta) : ''}
+        ${(entry.sections || []).map(sectionBlock).join('')}
+      </div>
+    </div>
+  `;
+
+  container.querySelector('[data-action="fav"]').addEventListener('click', () => {
+    toggleFav(entry.id);
+    notify(isFav(entry.id) ? 'Agregado a favoritos.' : 'Quitado de favoritos.', 'info');
+    renderDetail(container, entry.id);
+  });
+
+  container.querySelector('[data-action="download"]').addEventListener('click', () => {
+    downloadEntry(entry);
+    renderDetail(container, entry.id);
+  });
+
+  container.querySelector('[data-action="remove"]')?.addEventListener('click', () => {
+    deleteCustomEntry(entry.id);
+    notify('Entrada eliminada.', 'info');
+    navigate('/biblioteca');
+  });
+}
+
+function metaTable(meta) {
+  return `
+    <table class="detail__meta">
+      ${meta.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
+    </table>`;
+}
+
+function sectionBlock(s) {
+  return `
+    <section class="detail__section">
+      ${s.h ? `<h2>${escapeHtml(s.h)}</h2>` : ''}
+      <p>${escapeHtml(s.p)}</p>
+    </section>`;
+}
+
+function googleHref(entry) {
+  const q = `${entry.title} ${entry.type === 'vademecum' ? 'ficha técnica enfermería' : ''} enfermería`;
+  return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}
+
+function downloadEntry(entry) {
+  const lines = [];
+  lines.push(`# ${entry.title}`);
+  lines.push(`Tipo: ${typeLabel(entry.type)} · Código: ${entry.code}`);
+  lines.push('');
+  if (entry.tags && entry.tags.length) lines.push(`Etiquetas: ${entry.tags.map((t) => `#${t}`).join(' ')}`);
+  lines.push('');
+  if (entry.meta && entry.meta.length) {
+    entry.meta.forEach(([k, v]) => lines.push(`- **${k}:** ${v}`));
+    lines.push('');
+  }
+  (entry.sections || []).forEach((s) => {
+    lines.push(`## ${s.h || ''}`);
+    lines.push('');
+    lines.push(s.p);
+    lines.push('');
+  });
+  lines.push('---');
+  lines.push('Generado con NurseCore.');
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nursecore-${entry.id}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+  addDownload(entry.id);
+  notify('Descargado como archivo .md', 'ok');
 }

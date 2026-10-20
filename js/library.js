@@ -1,14 +1,16 @@
 /* ============================================
    library.js
    Vista unificada del contenido de la biblioteca:
-   dataset base + entradas personalizadas del usuario.
+   dataset base + entradas extra + entradas
+   personalizadas del usuario.
    ============================================ */
 
 import { LIBRARY } from './data/library-data.js';
+import { EXTRA } from './data/library-extra.js';
 import { getCustomEntries } from './store.js';
 
 export function allEntries() {
-  return [...LIBRARY, ...getCustomEntries()];
+  return [...LIBRARY, ...EXTRA, ...getCustomEntries()];
 }
 
 export function getEntry(id) {
@@ -30,4 +32,9 @@ export function searchLibrary(query, type = 'all') {
   const pool = type === 'all' ? allEntries() : allEntries().filter((e) => e.type === type);
   if (!q) return pool;
   return pool.filter((e) => textOf(e).includes(q));
+}
+
+export function matchesQuery(entry, query) {
+  const q = (query || '').trim().toLowerCase();
+  return !q || textOf(entry).includes(q);
 }

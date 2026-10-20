@@ -1,11 +1,26 @@
 /* ============================================
    store.js
-   Persistencia en localStorage + lógica de estado.
+   Persistencia en IndexedDB (a través de db.js con
+   cache en memoria) + lógica de estado.
+   Todas las funciones públicas mantienen una API
+   SÍNCRONA: las lecturas usan el cache al instante y
+   cada escritura sincroniza a IndexedDB de forma
+   asíncrona.
    - Usuarios y sesión (roles Estudiante/Profesional)
    - Estado por usuario: favoritos, recientes, descargas
    - Pacientes y registros de signos vitales
    - Entradas personalizadas de la biblioteca
    ============================================ */
+
+import {
+  getCache,
+  setSync,
+  delSync,
+  hydrate,
+  snapshot,
+  restore,
+  clearAll,
+} from './db.js';
 
 const KEYS = {
   users: 'nc_users',
@@ -16,16 +31,12 @@ const KEYS = {
 };
 
 function read(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw == null ? fallback : JSON.parse(raw);
-  } catch {
-    return fallback;
-  }
+  const v = getCache(key, undefined);
+  return v === undefined || v === null ? fallback : v;
 }
 
 function write(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+  setSync(key, value);
 }
 
 function uid(prefix = 'id') {
@@ -96,7 +107,7 @@ export function login(email, password) {
 }
 
 export function logout() {
-  localStorage.removeItem(KEYS.session);
+  delSync(KEYS.session);
 }
 
 export function currentUser() {
@@ -253,6 +264,12 @@ export function addCustomEntry(entry) {
   list.unshift({ ...entry, id: `custom-${uid('e')}`, custom: true });
   write(KEYS.customLib, list);
   return list[0];
+}
+
+export function deleteCustomEntry(id) {
+  const list = getCustomEntries().filter((c) => c.id !== id);
+  write(KEYS.customLib, list);
+  return list;
 }
 
 /* ---------------- Preferencias globales ---------------- */
@@ -443,6 +460,27 @@ export function totalHoras() {
   return getPracticas().reduce((s, p) => s + (Number(p.horas) || 0), 0);
 }
 
+/* --- Sesiones de estudio (cronómetro) --- */
+
+export function getEstudio() {
+  return perUser('estudio', []);
+}
+
+export function addEstudio(sesion) {
+  const items = getEstudio();
+  items.unshift({ ...sesion, id: uid('est') });
+  savePerUser('estudio', items);
+  return items[0];
+}
+
+export function deleteEstudio(id) {
+  savePerUser('estudio', getEstudio().filter((s) => s.id !== id));
+}
+
+export function totalEstudioMs() {
+  return getEstudio().reduce((s, e) => s + (Number(e.ms) || 0), 0);
+}
+
 /* --- Evaluaciones --- */
 
 export function getEvaluaciones() {
@@ -474,4 +512,75 @@ export function promedioNotas() {
     .filter((n) => Number.isFinite(n));
   if (!notas.length) return null;
   return notas.reduce((a, b) => a + b, 0) / notas.length;
+}
+
+/* ============================================
+   Inicialización y migración desde localStorage
+   ============================================ */
+
+/* Migra los datos del antiguo localStorage a IndexedDB
+   (una sola vez). Devuelve la sesión inicial si existe. */
+async function migrateLegacy() {
+  const migrated = getCache('__migrated');
+  if (migrated) return;
+  if (typeof localStorage !== 'undefined') {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      let v;
+      try {
+        v = JSON.parse(localStorage.getItem(k) || 'null');
+      } catch {
+        v = localStorage.getItem(k);
+      }
+      if (getCache(k) == null) {
+        setSync(k, v);
+      }
+    }
+    setSync('__migrated', true);
+  } else {
+    setSync('__migrated', true);
+  }
+}
+
+/* Hidrata el cache desde IndexedDB y, si es primera vez,
+   migra los datos previos de localStorage. Devuelve la
+   sesión inicial para que main.js pueda autenticar la
+   primera vista. */
+export async function initStorage() {
+  await hydrate();
+  await migrateLegacy();
+  const session = read(KEYS.session, null);
+  return session;
+}
+
+/* ============================================
+   Backup / exportación e importación (JSON)
+   ============================================ */
+
+export function exportAll() {
+  const data = snapshot();
+  delete data['__migrated'];
+  return {
+    app: 'nursecore',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+}
+
+export async function importAll(payload) {
+  const src = payload && payload.data ? payload.data : payload;
+  const entries = {};
+  Object.keys(src || {}).forEach((k) => {
+    if (k === '__migrated') return;
+    entries[k] = src[k];
+  });
+  entries['__migrated'] = true;
+  await restore(entries);
+  return Object.keys(src || {}).length;
+}
+
+export function resetAll() {
+  clearAll();
 }

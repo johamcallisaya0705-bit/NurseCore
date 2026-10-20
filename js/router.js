@@ -7,7 +7,7 @@
    ============================================ */
 
 import { currentUser, logout, rolLabel } from './store.js';
-import { searchLibrary, getEntry } from './library.js';
+import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
 import { applyPrefs, toggleTheme } from './theme.js';
 import { staggerCards, animateCounters } from './anim.js';
@@ -20,20 +20,19 @@ import * as sobreNosotrosView from './views/sobre-nosotros.js';
 
 import * as estDashboardView from './views/estudiante/dashboard.js';
 import * as estBibliotecaView from './views/estudiante/biblioteca.js';
-import * as estGuiasView from './views/estudiante/guias.js';
-import * as estFarmacologiaView from './views/estudiante/farmacologia.js';
 import * as estAnatomiaView from './views/estudiante/anatomia.js';
 import * as estCalculadoraView from './views/estudiante/calculadora.js';
 import * as estCasosView from './views/estudiante/casos.js';
 import * as estFlashcardsView from './views/estudiante/flashcards.js';
 import * as estEstadoView from './views/estudiante/estado.js';
+import * as estPracticasView from './views/estudiante/practicas.js';
 import * as estPerfilView from './views/estudiante/perfil.js';
 import * as estConfigView from './views/estudiante/configuracion.js';
 
 const STUDENT_ROUTES = new Set([
   '/inicio', '/biblioteca', '/biblioteca/ver',
-  '/guias', '/farmacologia', '/anatomia', '/calculadora',
-  '/casos', '/flashcards', '/estado-animo', '/perfil', '/configuracion',
+  '/anatomia', '/calculadora',
+  '/casos', '/flashcards', '/estado-animo', '/practicas', '/perfil', '/configuracion',
   '/sobre-nosotros',
 ]);
 
@@ -46,15 +45,14 @@ function allowedRoutes(user) {
 }
 
 const TITLES = {
-  '/inicio': 'Inicio',
-  '/biblioteca': 'Mi biblioteca',
-  '/guias': 'Guías',
-  '/farmacologia': 'Farmacología',
+  '/inicio': 'Panel',
+  '/biblioteca': 'Biblioteca',
   '/anatomia': 'Anatomía',
   '/calculadora': 'Calculadora',
   '/casos': 'Casos clínicos',
   '/flashcards': 'Flashcards',
   '/estado-animo': 'State of mind',
+  '/practicas': 'Prácticas y estudio',
   '/perfil': 'Mi perfil',
   '/configuracion': 'Ajustar colores',
   '/signos-vitales': 'Signos vitales',
@@ -82,13 +80,12 @@ function resolveView(route, user) {
       '/inicio': estDashboardView,
       '/biblioteca': estBibliotecaView,
       '/biblioteca/ver': estBibliotecaView,
-      '/guias': estGuiasView,
-      '/farmacologia': estFarmacologiaView,
       '/anatomia': estAnatomiaView,
       '/calculadora': estCalculadoraView,
       '/casos': estCasosView,
       '/flashcards': estFlashcardsView,
       '/estado-animo': estEstadoView,
+      '/practicas': estPracticasView,
       '/perfil': estPerfilView,
       '/configuracion': estConfigView,
     };
@@ -205,10 +202,6 @@ function icon(name) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
     nosotros:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18a4.6 4.6 0 0 1 9 0"/></svg>',
-    guias:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    farmaco:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 22h3a1.5 1.5 0 0 0 1.4-1l4.6-11a2 2 0 0 0-1.9-2.7h-9.2A2 2 0 0 0 6.5 10l4.6 11a1.5 1.5 0 0 0 1.4 1Z"/><path d="M12 2v6M9 6h6"/></svg>',
     anatomia:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V20"/><path d="M12 9c-2.5 0-4.5.8-6 2.4"/><path d="M12 9c2.5 0 4.5.8 6 2.4"/><path d="M12 15c-3 0-5.5.8-7 2.4"/><path d="M12 15c3 0 5.5.8 7 2.4"/></svg>',
     calculadora:
@@ -221,6 +214,8 @@ function icon(name) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="15.5" cy="10" r="1"/><path d="M8.5 15a4.2 4.2 0 0 0 7 0"/></svg>',
     perfil:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+    practicas:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.6 2.6"/><path d="M9.5 2.5h5M12 2.5v3.5M18.6 5.9 20.4 4.1"/></svg>',
     config:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a1.5 1.5 0 0 1 3 .1 9 9 0 0 1 4 2.3A1.5 1.5 0 0 1 19.6 8 9 9 0 0 1 21 12a9 9 0 0 1-1.4 4A1.5 1.5 0 0 1 19 19.6a9 9 0 0 1-4 2.3 1.5 1.5 0 0 1-3-3V3Z" opacity="0"/><circle cx="12" cy="12" r="3"/><path d="M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M2 12h2M20 12h2M4.9 19.1 3.5 20.5M20.5 3.5l-1.4 1.4"/></svg>',
   };
@@ -230,23 +225,22 @@ function icon(name) {
 function menuFor(user) {
   if (user && user.rol === 'estudiante') {
     return [
-      { route: '/inicio', label: 'Dashboard', icon: icon('inicio') },
-      { route: '/biblioteca', label: 'Mi biblioteca', icon: icon('biblioteca') },
-      { route: '/guias', label: 'Guías', icon: icon('guias') },
-      { route: '/farmacologia', label: 'Farmacología', icon: icon('farmaco') },
+      { route: '/inicio', label: 'Panel', icon: icon('inicio') },
+      { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca') },
       { route: '/anatomia', label: 'Anatomía', icon: icon('anatomia') },
       { route: '/calculadora', label: 'Calculadora', icon: icon('calculadora') },
       { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
       { route: '/flashcards', label: 'Flashcards', icon: icon('flashcards') },
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
+      { route: '/practicas', label: 'Prácticas y estudio', icon: icon('practicas') },
       { route: '/perfil', label: 'Mi perfil académico', icon: icon('perfil') },
       { route: '/configuracion', label: 'Ajustar colores', icon: icon('config') },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
   }
   return [
-    { route: '/inicio', label: 'Inicio', icon: icon('inicio') },
-    { route: '/biblioteca', label: 'Mi biblioteca', icon: icon('biblioteca'), em: 'EN10' },
+    { route: '/inicio', label: 'Panel', icon: icon('inicio') },
+    { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca'), em: 'EN10' },
     { route: '/signos-vitales', label: 'Signos vitales', icon: icon('signos'), em: 'EN11' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];

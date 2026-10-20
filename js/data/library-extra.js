@@ -1,0 +1,288 @@
+/* ============================================
+   data/library-extra.js
+   Entradas adicionales de la biblioteca (visibles en
+   los perfiles Estudiante y Profesional). Mismo formato
+   que data/library-data.js. Se usa type "manual" para
+   que aparezcan en el filtro "Manual" sin tocar la vista.
+
+   Fuente del esquema de vacunación: NTS N° 246-MINSA/
+   DGIESP-2026 (RM 561-2026/MINSA), sección 6.2 y 6.3.4.
+   ============================================ */
+
+const NTS = 'NTS N° 246-MINSA/DGIESP-2026';
+
+export const EXTRA = [
+  /* ---------------- Inmunizaciones ---------------- */
+  {
+    id: 'manual-esquema-inmunizaciones-2026',
+    type: 'manual',
+    code: 'Inmunizaciones · Norma vigente',
+    title: 'Esquema Nacional de Inmunizaciones 2026: qué cambió',
+    tags: ['vacunas', 'vacunación', 'inmunizaciones', 'esquema', 'minsa', 'nts 246', 'hexavalente', 'calendario', 'norma'],
+    meta: [
+      ['Norma vigente', NTS],
+      ['Aprobada por', 'RM N° 561-2026/MINSA (13 de junio de 2026)'],
+      ['Reemplaza a', 'NTS N° 196-MINSA/DGIESP-2022 y sus modificatorias'],
+    ],
+    sections: [
+      {
+        h: 'Qué cambió',
+        p: 'La NTS 246-2026 establece el nuevo Esquema Nacional de Inmunizaciones, de aplicación obligatoria a lo largo de todo el curso de vida. Reemplaza el esquema de 2022 y deja sin efecto las RM 884-2022, 099-2023, 218-2024, 474-2025, 709-2025 y 403-2026.',
+      },
+      {
+        h: 'Vacuna hexavalente',
+        p: 'Se incorpora la hexavalente (DPT-HvB-Hib-IPV): reemplaza a la pentavalente más la IPV. Su aplicación está supeditada al agotamiento de los stocks de pentavalente e IPV en el almacén nacional, regional y local. Mientras tanto se usa pentavalente + IPV.',
+      },
+      {
+        h: 'Otras vacunas descritas en la norma',
+        p: 'Neumococo conjugado PCV20, VPH nonavalente, anticuerpo monoclonal contra el virus respiratorio sincitial (VRS) en el recién nacido, y vacuna VRS en gestantes de 32 a 36 semanas.',
+      },
+      {
+        h: 'Cómo usar estas fichas',
+        p: 'El esquema está dividido por etapa de vida: gestantes y niñez, adolescentes y adultos, y personal de salud. Antes de vacunar verifica siempre el carné y confirma el esquema vigente del establecimiento.',
+      },
+      {
+        h: 'Base legal',
+        p: 'Ley N° 28010, Ley General de Vacunas: la vacunación es obligatoria para la salud pública nacional y el MINSA establece el calendario y vigila su cumplimiento.',
+      },
+    ],
+  },
+  {
+    id: 'manual-esquema-gestante-nino',
+    type: 'manual',
+    code: 'Inmunizaciones · Gestantes y niñez (0 a 11 años)',
+    title: 'Esquema de vacunación: gestantes, recién nacido y niñez',
+    tags: ['vacunas', 'esquema', 'gestante', 'embarazo', 'recién nacido', 'niño', 'bcg', 'hvb', 'penta', 'hexavalente', 'ipv', 'rotavirus', 'neumococo', 'spr', 'influenza', 'varicela', 'dpt', 'apo', 'vph', 'tdap'],
+    meta: [
+      ['Fuente', `${NTS}, sección 6.2.1 y 6.2.2`],
+      ['Aviso', 'Referencia de estudio; verifica con el carné y la norma'],
+    ],
+    sections: [
+      {
+        h: 'Gestante',
+        p: 'Tdap: 1 dosis en cada gestación, de las 20 a las 36 semanas. VRS: 1 dosis en cada gestación, de las 32 a las 36 semanas. Influenza adulta: 1 dosis anual, en cualquier edad gestacional. Hepatitis B (si no está vacunada o tiene esquema incompleto): 1.ª dosis al contacto, 2.ª al mes y 3.ª al mes de la segunda; se completa aun después del parto.',
+      },
+      {
+        h: 'Gestante sin esquema primario de dT',
+        p: '1 dosis de Tdap y 2 de dT, según la edad gestacional en que inicie: 1.ª dosis (Tdap) desde las 20 semanas, 2.ª a los 2 meses de la primera y 3.ª a los 4 meses de la segunda. Con vacunación incompleta se prioriza Tdap entre las 20 y 36 semanas. Intervalo mínimo: 4 semanas. Una vez iniciado, se completa aun después del parto.',
+      },
+      {
+        h: 'Recién nacido',
+        p: 'BCG: dosis única. Hepatitis B (HvB): dosis única. Anticuerpo monoclonal contra VRS: dosis única en la etapa neonatal.',
+      },
+      {
+        h: '2 meses',
+        p: '1.ª dosis de: pentavalente (o hexavalente), antipolio inactivada IPV, rotavirus y neumococo.',
+      },
+      {
+        h: '4 meses',
+        p: '2.ª dosis de: pentavalente (o hexavalente), IPV, rotavirus y neumococo.',
+      },
+      {
+        h: '6 meses',
+        p: '3.ª dosis de pentavalente (o hexavalente) y de IPV. Influenza pediátrica, 1.ª dosis.',
+      },
+      {
+        h: '1 a 6 meses',
+        p: 'Anticuerpo monoclonal contra VRS, dosis única, si no lo recibió en la etapa neonatal o se considera de alto riesgo.',
+      },
+      {
+        h: '7 meses',
+        p: 'Influenza pediátrica, 2.ª dosis.',
+      },
+      {
+        h: '12 meses',
+        p: 'SPR (sarampión, paperas, rubéola), 1.ª dosis. Neumococo, 3.ª dosis. Varicela, 1.ª dosis. Influenza pediátrica, dosis única.',
+      },
+      {
+        h: '15 meses',
+        p: 'Antiamarílica (AMA), dosis única. Hepatitis A, dosis única.',
+      },
+      {
+        h: '18 meses',
+        p: '1.er refuerzo de DPT con IPV (o hexavalente). SPR, 2.ª dosis.',
+      },
+      {
+        h: '2 y 3 años',
+        p: '2 años: influenza pediátrica, dosis única; varicela, 2.ª dosis (se incorporará progresivamente). 3 años: influenza adulto, dosis única.',
+      },
+      {
+        h: '4 años',
+        p: 'Influenza adulto, dosis única. DPT, 2.º refuerzo. Antipolio oral (APO), 2.º refuerzo.',
+      },
+      {
+        h: '5 a 11 años',
+        p: 'SR/SPR, dosis única según cumplimiento del esquema primario (sin dosis o esquema incompleto) en zonas de brote. De 9 a 11 años: VPH, dosis única.',
+      },
+      {
+        h: 'Notas de la norma',
+        p: 'La hexavalente se aplica al agotarse los stocks de pentavalente e IPV. Considerar la IPV cuando el niño recibe pentavalente. La segunda dosis de varicela se incorpora de forma progresiva.',
+      },
+    ],
+  },
+  {
+    id: 'manual-esquema-adolescente-adulto',
+    type: 'manual',
+    code: 'Inmunizaciones · Adolescentes, adultos y adulto mayor',
+    title: 'Esquema de vacunación: adolescentes, adultos y adulto mayor',
+    tags: ['vacunas', 'esquema', 'adolescente', 'adulto', 'adulto mayor', 'dt', 'tdap', 'hepatitis b', 'amarilica', 'spr', 'influenza', 'neumococo', 'vph'],
+    meta: [
+      ['Fuente', `${NTS}, sección 6.2.3 a 6.2.6`],
+      ['Aviso', 'Referencia de estudio; verifica con el carné y la norma'],
+    ],
+    sections: [
+      {
+        h: '12 a 17 años',
+        p: 'Influenza adulto: dosis única cada año. dT adulto: 3 dosis según esquema primario. HvB: 3 dosis según esquema primario. AMA: dosis única según esquema primario. SR/SPR: dosis única según cumplimiento del esquema primario, en zonas de brote. VPH: dosis única según esquema primario. De 14 a 17 años, Tdap: dosis única en zonas de brote de tos ferina y en gestantes.',
+      },
+      {
+        h: '18 a 29 años (joven)',
+        p: 'A los 18 años, VPH: dosis única según esquema primario. De 18 a 29 años: influenza adulto cada año; dT adulto 3 dosis; HvB 3 dosis; AMA dosis única; Tdap dosis única (zonas de brote de tos ferina y gestantes); SR/SPR dosis única en zonas de brote.',
+      },
+      {
+        h: '30 a 59 años (adulto)',
+        p: 'Influenza adulto: dosis única cada año. dT adulto: 3 dosis. HvB: 3 dosis. AMA: dosis única. Tdap: dosis única (zonas de brote de tos ferina y gestantes). SR/SPR: dosis única según cumplimiento del esquema primario, en zonas de brote.',
+      },
+      {
+        h: '60 años a más',
+        p: 'Influenza adulto: dosis única cada año. Neumococo: dosis única.',
+      },
+    ],
+  },
+  {
+    id: 'manual-esquema-personal-salud',
+    type: 'manual',
+    code: 'Inmunizaciones · Personal y estudiantes de salud',
+    title: 'Esquema de vacunación para personal de salud y estudiantes',
+    tags: ['vacunas', 'personal de salud', 'estudiantes', 'enfermería', 'hepatitis b', 'influenza', 'dt', 'tdap', 'amarilica', 'neumococo', 'sr', 'spr', 'bioseguridad'],
+    meta: [
+      ['Fuente', `${NTS}, sección 6.3.4`],
+      ['Aplica a', 'Personal asistencial y administrativo, y estudiantes de ciencias de la salud'],
+    ],
+    sections: [
+      {
+        h: 'Población objetivo',
+        p: 'Personal asistencial, administrativo y estudiantes de ciencias de la salud, priorizando áreas asistenciales de emergencia, unidad de cuidados críticos y centro quirúrgico.',
+      },
+      {
+        h: 'Hepatitis B',
+        p: '3 dosis según esquema primario: 1.ª al contacto con el establecimiento, 2.ª al mes de la primera y 3.ª al sexto mes de la primera.',
+      },
+      {
+        h: 'dT',
+        p: '3 dosis según esquema primario: 1.ª al primer contacto, 2.ª a los 2 meses de la primera y 3.ª al sexto mes de la primera.',
+      },
+      {
+        h: 'Otras vacunas',
+        p: 'Influenza: una dosis anual. Antiamarílica: dosis única al contacto con el establecimiento, según esquema primario. Neumococo: dosis única. Tdap: una dosis en zonas con brotes de tos ferina (aplicación en unidades críticas desde 2027). SR/SPR: una dosis según el riesgo epidemiológico definido en el país.',
+      },
+      {
+        h: 'Nota de la norma',
+        p: 'Todo personal de una institución de salud cumple este esquema siempre que no haya recibido su esquema primario. También se aplican otras vacunas según las apruebe la Autoridad Nacional de Salud.',
+      },
+    ],
+  },
+  {
+    id: 'manual-vacunacion-segura-esavi',
+    type: 'manual',
+    code: 'Inmunizaciones · Vacunación segura',
+    title: 'Vacunación segura: ESAVI y errores programáticos',
+    tags: ['esavi', 'vacunación segura', 'errores', 'anafilaxia', 'notificación', 'reacción adversa', 'vacunas'],
+    meta: [
+      ['Fuente', `${NTS}, anexos 9, 13, 14 y 15`],
+      ['ESAVI', 'Evento supuestamente atribuido a la vacunación o inmunización'],
+    ],
+    sections: [
+      {
+        h: 'Cuándo notificar un ESAVI',
+        p: 'Notifica aunque no tengas certeza de que la vacuna lo causó: la sospecha es razón suficiente. Los ESAVI graves se notifican dentro de las 24 horas de conocido el caso, y los leves o moderados en un plazo no mayor de 72 horas. Se usa un formato por paciente y, si falta un dato, se escribe "Desconocido".',
+      },
+      {
+        h: 'ESAVI grave',
+        p: 'Es todo evento que resulta en muerte, amenaza la vida, requiere hospitalización o la prolonga, produce discapacidad significativa o permanente, aborto o anomalía congénita.',
+      },
+      {
+        h: 'Errores operativos y su consecuencia',
+        p: 'Inyección no estéril (reutilizar jeringa o aguja, vacuna o diluyente contaminado): absceso, sepsis, infección transmitida por sangre. Error de reconstitución (diluyente incorrecto, reemplazo por un fármaco): absceso local, efecto adverso del fármaco, vacuna ineficaz. Lugar equivocado (BCG subcutánea, DPT/DT/TT muy superficial, inyección en glúteo): reacción o absceso local, daño al nervio ciático. Transporte o almacenamiento incorrecto: reacción local por vacuna congelada, vacuna ineficaz. Omisión de contraindicaciones: reacción grave previsible.',
+      },
+      {
+        h: 'En el vacunatorio',
+        p: 'Debe haber un kit de emergencia para anafilaxia (adrenalina con jeringa), termo porta vacunas con paquetes fríos y data logger, y cajas de bioseguridad para descartar jeringas y agujas. La vacunación está a cargo del profesional de enfermería y, en casos excepcionales, del técnico de enfermería capacitado.',
+      },
+    ],
+  },
+
+  /* ---------------- Proceso de Atención de Enfermería ---------------- */
+  {
+    id: 'manual-pae',
+    type: 'manual',
+    code: 'Proceso de Atención de Enfermería (PAE)',
+    title: 'PAE: las 5 etapas del Proceso de Atención de Enfermería',
+    tags: ['pae', 'proceso de atención de enfermería', 'valoración', 'diagnóstico', 'planificación', 'ejecución', 'evaluación', 'nanda', 'nic', 'noc', 'plan de cuidados', 'patrones funcionales', 'gordon'],
+    meta: [
+      ['Etapas', 'Valoración · Diagnóstico · Planificación · Ejecución · Evaluación'],
+      ['Lenguaje estandarizado', 'NANDA (diagnóstico) · NOC (resultados) · NIC (intervenciones)'],
+    ],
+    sections: [
+      {
+        h: 'Qué es',
+        p: 'Método sistemático y organizado para brindar cuidados individualizados, centrado en la respuesta de la persona a sus problemas de salud. Es cíclico: la evaluación puede llevar a una nueva valoración y a ajustar el plan.',
+      },
+      {
+        h: '1. Valoración',
+        p: 'Recolectar y organizar datos subjetivos (lo que refiere el paciente) y objetivos (examen físico, signos vitales, laboratorio) de varias fuentes: paciente, familia, historia clínica. Se organiza con un marco como los patrones funcionales de Marjory Gordon o los dominios de NANDA.',
+      },
+      {
+        h: '2. Diagnóstico',
+        p: 'Analizar los datos e identificar las respuestas humanas con un diagnóstico NANDA. Formato PES para diagnósticos reales: Problema (etiqueta NANDA), relacionado con (Etiología) y manifestado por (Signos y síntomas). Los diagnósticos de riesgo no llevan signos y síntomas: se enuncian con los factores de riesgo.',
+      },
+      {
+        h: '3. Planificación',
+        p: 'Priorizar los diagnósticos, fijar resultados esperados con NOC (con indicadores y escala de medición, por ejemplo de 1 a 5) y elegir las intervenciones y actividades de enfermería con NIC.',
+      },
+      {
+        h: '4. Ejecución',
+        p: 'Realizar las intervenciones planificadas, registrar lo realizado y la respuesta del paciente, y seguir valorando durante la atención.',
+      },
+      {
+        h: '5. Evaluación',
+        p: 'Comparar el estado actual con los resultados esperados (puntaje NOC inicial frente al actual). Si se logró, se resuelve el diagnóstico; si no, se revisa la valoración, el diagnóstico o las intervenciones y se ajusta el plan.',
+      },
+      {
+        h: 'Ejemplo guiado en la biblioteca',
+        p: 'Riesgo de infección (NANDA 00004), con la intervención Control de infecciones (NIC 6540) y el resultado Severidad de la infección (NOC 0703). Búscalos en Mi biblioteca para armar el plan completo; es un ejemplo orientativo, ajusta siempre al caso real.',
+      },
+    ],
+  },
+
+  /* ---------------- Normas MINSA ---------------- */
+  {
+    id: 'manual-normas-minsa',
+    type: 'manual',
+    code: 'Normativa · MINSA',
+    title: 'Normas del MINSA de consulta frecuente',
+    tags: ['normas', 'minsa', 'nts', 'normativa', 'resolución ministerial', 'petitorio', 'método canguro', 'ley', 'inmunizaciones'],
+    meta: [
+      ['Fuente oficial', 'gob.pe/minsa · Normas y documentos legales'],
+      ['Aviso', 'Verifica la vigencia antes de aplicarlas'],
+    ],
+    sections: [
+      {
+        h: 'Inmunizaciones',
+        p: `${NTS}, Esquema Nacional de Inmunizaciones (RM 561-2026/MINSA, 13 de junio de 2026). Reemplaza a la NTS 196-2022. Ley N° 28010, Ley General de Vacunas.`,
+      },
+      {
+        h: 'Medicamentos esenciales',
+        p: 'RM N° 633-2023/MINSA, que aprueba el Petitorio Nacional Único de Medicamentos Esenciales para el Sector Salud. Revisa si existe una versión más reciente.',
+      },
+      {
+        h: 'Atención neonatal',
+        p: 'Norma Técnica de Salud para la Atención Integral de Salud Neonatal. Directiva Sanitaria N° 108-MINSA/2020/DGIESP, Método Canguro (RM 440-2020/MINSA).',
+      },
+      {
+        h: 'Cómo usar esta ficha',
+        p: 'Es una guía de ubicación, no reemplaza el texto oficial. Las normas se actualizan; confirma siempre en la sede digital del MINSA.',
+      },
+    ],
+  },
+];

@@ -42,6 +42,11 @@ function renderList(container) {
       <p>Registra y consulta los signos vitales de tus pacientes por cama o historia clínica.</p>
     </div>
 
+    <div class="notice notice--copy">
+      <strong>Aviso:</strong> los valores aquí registrados <strong>no sustituyen el criterio clínico profesional</strong>
+      ni el seguimiento médico real del paciente.
+    </div>
+
     <div class="sv-toolbar">
       <div class="sv-goto">
         <input id="sv-goto" type="text" placeholder="Cama o historia clínica…" />

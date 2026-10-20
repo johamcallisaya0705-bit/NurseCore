@@ -1,11 +1,13 @@
 /* ============================================
    views/estudiante/anatomia.js
    Anatomía:
-   - Modelo interactivo SVG del cuerpo humano
+   - Modelo interactivo 3D del cuerpo humano
+     (WebGL / Three.js) con órganos clicables
    - Patologías frecuentes por sistema
    ============================================ */
 
 import { escapeHtml } from '../../router.js';
+import { canUseWebGL, createAnatomiaScene } from '../../anatomia-3d.js';
 
 const ORGANOS = {
   cerebro: {
@@ -72,7 +74,7 @@ const PATOLOGIAS = [
   {
     organo: 'Pulmones',
     nombre: 'EPOC',
-    desc: 'Obstrucción crónica del flujo aéreo. Cuidados: oxigenoterapia, técnica inhalatoria, cesación tabáquica y vacunación.',
+    desc: 'Obstrucción crónica del flujo aéreo. Cuidados: oxigenoterapia, técnica inhalatoria, cesación tabúquica y vacunación.',
   },
   {
     organo: 'Pulmones / vía aérea',
@@ -101,79 +103,53 @@ const PATOLOGIAS = [
   },
 ];
 
-function check(name, cx, cy, r) {
-  return `
-    <circle class="punto" cx="${cx}" cy="${cy}" r="${r}" data-organo="${name}">
-      <title>${name}</title>
-    </circle>`;
+function chipsHtml(activeKey) {
+  const ICONS = {
+    cerebro: '🧠',
+    pulmones: '🫁',
+    corazon: '❤️',
+    higado: '🟤',
+    estomago: '🟠',
+    rinones: '🫘',
+  };
+  return Object.keys(ORGANOS)
+    .map(
+      (k) => `
+      <button type="button" class="anatomia-3d__chip ${activeKey === k ? 'is-active' : ''}" data-org-chip="${k}">
+        <span aria-hidden="true">${ICONS[k] || '•'}</span>
+        ${escapeHtml(ORGANOS[k].nombre)}
+      </button>`
+    )
+    .join('');
 }
 
 export function render(container) {
   container.innerHTML = `
     <div class="view-head">
       <span class="eyebrow">Anatomía</span>
-      <h1>Modelo interactivo</h1>
-      <p>Toca un órgano para conocerlo, o revisa las patologías frecuentes.</p>
+      <h1>Modelo interactivo 3D</h1>
+      <p>Gira el cuerpo con el ratón, toca un órgano para conocerlo, o usa los atajos. Revisa también las patologías frecuentes.</p>
     </div>
 
     <div class="anatomia">
       <div class="anatomia__modelo">
-        <svg viewBox="0 0 300 640" role="img" aria-label="Modelo anatómico interactivo">
-          <!-- Silueta -->
-          <path class="sombra" d="M90 250 C 62 285 50 330 52 380 L64 560 C66 600 92 622 128 622 C118 570 120 520 118 470 L118 300 Z" />
-          <path class="sombra" d="M210 250 C 238 285 250 330 248 380 L236 560 C234 600 208 622 172 622 C182 570 180 520 182 470 L182 300 Z" />
+        <div class="anatomia-3d" id="anatomia-3d-host" aria-label="Modelo anatómico 3D del cuerpo humano"></div>
 
-          <g class="cuerpo">
-            <ellipse cx="150" cy="58" rx="40" ry="40" class="silueta cabeza" />
-            <ellipse cx="150" cy="70" rx="30" ry="30" class="silueta cabeza" />
-            <line x1="150" y1="98" x2="150" y2="150" class="silueta" />
-          </g>
+        <div class="anatomia-3d__tools">
+          <button type="button" class="btn btn--ghost btn--sm" data-3d-rotate>⟳ Girar</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-3d-reset>⊹ Centrar</button>
+          <span class="anatomia-3d__hint">Arrastra para rotar · rueda para zoom</span>
+        </div>
 
-          <!-- Torso -->
-          <path class="silueta" d="M118 150 L118 340 Q 118 380 150 380 Q 182 380 182 340 L182 150 Z" />
-
-          <!-- Brazo izquierdo -->
-          <path d="M118 150 L84 190 L84 340 L104 356 L118 260 Z" class="silueta" />
-          <!-- Brazo derecho -->
-          <path d="M182 150 L216 190 L216 340 L196 356 L182 260 Z" class="silueta" />
-
-          <!-- Piernas -->
-          <path d="M126 380 L124 470 Q 122 520 118 560 L150 590 L182 560 Q 178 520 176 470 L174 380 Z" class="silueta" />
-
-          <!-- Pulmones -->
-          <ellipse class="organo pulm-i" cx="132" cy="190" rx="26" ry="38" />
-          <ellipse class="organo pulm-d" cx="168" cy="190" rx="26" ry="38" />
-          <path class="organo organo--linea traquea" d="M150 150 L138 176 M150 150 L162 176" />
-
-          <!-- Corazón -->
-          <path class="organo corazon" d="M150 196 C146 188 132 190 132 200 C132 208 146 214 150 218 C154 214 168 208 168 200 C168 190 154 188 150 196 Z" />
-
-          <!-- Hígado -->
-          <path class="organo higado" d="M158 228 C170 224 182 230 184 240 C184 250 174 258 150 260 L142 240 Z" />
-
-          <!-- Estómago -->
-          <ellipse class="organo estomago" cx="132" cy="252" rx="18" ry="26" />
-
-          <!-- Riñones -->
-          <ellipse class="organo rinon r-izq" cx="100" cy="300" rx="14" ry="20" />
-          <ellipse class="organo rinon r-der" cx="200" cy="300" rx="14" ry="20" />
-
-          <!-- Psuntos interactivos -->
-          ${check('cerebro', 150, 52, 16)}
-          ${check('pulmones', 132, 190, 18)}
-          ${check('pulmones', 168, 190, 18)}
-          ${check('corazon', 150, 202, 14)}
-          ${check('higado', 168, 238, 15)}
-          ${check('estomago', 132, 252, 14)}
-          ${check('rinones', 100, 300, 13)}
-          ${check('rinones', 200, 300, 13)}
-        </svg>
+        <div class="anatomia-3d__chips">
+          ${chipsHtml('')}
+        </div>
       </div>
 
       <div class="anatomia__info">
         <div class="stu-panel">
           <h3 class="stu-subhead">Selecciona un órgano</h3>
-          <p class="muted" data-organo-default>Pulsa cualquiera de los puntos brillantes para ver su descripción y sistema.</p>
+          <p class="muted" data-organo-default>Pulsa sobre un órgano del cuerpo 3D o un atajo para ver su descripción y sistema.</p>
           <div data-organo-info hidden>
             <h4 data-o-nombre></h4>
             <span class="ficha__sub" data-o-sistema></span>
@@ -205,6 +181,7 @@ export function render(container) {
     </section>
   `;
 
+  const host = container.querySelector('#anatomia-3d-host');
   const defaultEl = container.querySelector('[data-organo-default]');
   const infoEl = container.querySelector('[data-organo-info]');
   const info2El = container.querySelector('[data-organo-info2]');
@@ -219,38 +196,76 @@ export function render(container) {
     container.querySelector('[data-o-info2]'),
   ];
 
-  container.querySelectorAll('[data-organo]').forEach((punto) => {
-    punto.addEventListener('click', () => {
-      container.querySelectorAll('.organo').forEach((o) => o.classList.remove('is-selected'));
-      container.querySelectorAll('.punto').forEach((p) => p.classList.remove('is-lit'));
-      punto.classList.add('is-lit');
+  let activeChip = null;
 
-      const organo = ORGANOS[punto.dataset.organo];
-      if (!organo) return;
+  function selectOrgan(key) {
+    const organo = ORGANOS[key];
+    if (!organo) return;
 
-      const sel = punto.dataset.organo;
-      if (sel === 'cerebro') container.querySelector('.silueta.cabeza').classList.add('is-selected');
-      if (sel === 'pulmones') {
-        container.querySelectorAll('.pulm-i, .pulm-d, .traquea').forEach((o) => o.classList.add('is-selected'));
-      }
-      if (sel === 'corazon') container.querySelector('.corazon').classList.add('is-selected');
-      if (sel === 'higado') container.querySelector('.higado').classList.add('is-selected');
-      if (sel === 'estomago') container.querySelector('.estomago').classList.add('is-selected');
-      if (sel === 'rinones') container.querySelectorAll('.rinon').forEach((o) => o.classList.add('is-selected'));
+    container.querySelectorAll('[data-org-chip]').forEach((c) => {
+      c.classList.toggle('is-active', c.dataset.orgChip === key);
+    });
+    activeChip = key;
 
-      defaultEl.hidden = true;
-      infoEl.hidden = false;
-      n.textContent = organo.nombre;
-      s.textContent = organo.sistema;
-      i.textContent = organo.info;
-      if (organo.nombre2) {
-        info2El.hidden = false;
-        n2.textContent = organo.nombre2;
-        s2.textContent = organo.sistema2;
-        i2.textContent = organo.info2;
-      } else {
-        info2El.hidden = true;
-      }
+    defaultEl.hidden = true;
+    infoEl.hidden = false;
+    n.textContent = organo.nombre;
+    s.textContent = organo.sistema;
+    i.textContent = organo.info;
+    if (organo.nombre2) {
+      info2El.hidden = false;
+      n2.textContent = organo.nombre2;
+      s2.textContent = organo.sistema2;
+      i2.textContent = organo.info2;
+    } else {
+      info2El.hidden = true;
+    }
+  }
+
+  /* Atajos: chips de selección rápida */
+  container.querySelectorAll('[data-org-chip]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const key = chip.dataset.orgChip;
+      selectOrgan(key);
+      if (scene) scene.select(key);
     });
   });
+
+  const rotateBtn = container.querySelector('[data-3d-rotate]');
+  const resetBtn = container.querySelector('[data-3d-reset]');
+
+  let scene = null;
+
+  if (canUseWebGL()) {
+    scene = createAnatomiaScene(host, { onSelect: selectOrgan });
+  }
+
+  if (scene) {
+    rotateBtn.addEventListener('click', () => {
+      const willRotate = !rotateBtn.classList.contains('is-active');
+      rotateBtn.classList.toggle('is-active', willRotate);
+      scene.setAutoRotate(willRotate);
+    });
+    resetBtn.addEventListener('click', () => {
+      scene.resetView();
+      rotateBtn.classList.remove('is-active');
+    });
+    /* Selección inicial amigable: pulmones */
+    selectOrgan('pulmones');
+    scene.select('pulmones');
+  } else {
+    host.innerHTML = `
+      <div class="anatomia-3d__fallback">
+        <p>Tu navegador o dispositivo no puede mostrar el modelo 3D (WebGL no disponible).</p>
+        <p class="muted">Puedes explorar los órganos con los atajos de la derecha.</p>
+      </div>
+    `;
+    rotateBtn.hidden = true;
+    resetBtn.hidden = true;
+  }
+
+  return function cleanup() {
+    if (scene) scene.dispose();
+    scene = null;
+  };
 }

@@ -4,7 +4,7 @@
    cuenta con rol Estudiante/Profesional.
    ============================================ */
 
-import { login, register, seedUsers } from '../store.js';
+import { login, register } from '../store.js';
 import { navigate } from '../router.js';
 import { notify } from '../toast.js';
 
@@ -156,5 +156,3 @@ function formToData(form) {
   const rol = String(fd.get('rol') || 'estudiante');
   return { email, password, nombre, rol };
 }
-
-seedUsers();
