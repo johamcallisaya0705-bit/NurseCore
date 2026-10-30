@@ -4,7 +4,7 @@
    cuenta con rol Estudiante/Profesional.
    ============================================ */
 
-import { login, register } from '../store.js';
+import { iniciarSesion, crearCuenta } from '../sync.js';
 import { navigate } from '../router.js';
 import { notify } from '../toast.js';
 
@@ -114,7 +114,7 @@ export function render(container) {
     return null;
   }
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errorEl = form.querySelector('[data-err]');
     const err = validate();
@@ -124,27 +124,26 @@ export function render(container) {
       return;
     }
 
+    const enviar = form.querySelector('button[type="submit"]');
+    const texto = enviar.textContent;
+    enviar.disabled = true;
+    enviar.textContent = currentMode === 'login' ? 'Entrando…' : 'Creando cuenta…';
+
     const data = formToData(form);
-    if (currentMode === 'login') {
-      const res = login(data.email, data.password);
-      if (!res.ok) {
-        errorEl.textContent = res.error;
-        errorEl.hidden = false;
-        return;
-      }
-      notify(`Hola, ${res.user.nombre}!`, 'ok');
-      navigate('/inicio');
-    } else {
-      const res = register({ ...data, rol: data.rol || 'estudiante' });
-      if (!res.ok) {
-        errorEl.textContent = res.error;
-        errorEl.hidden = false;
-        return;
-      }
-      login(data.email, data.password);
-      notify(`Cuenta creada. Bienvenido, ${res.user.nombre}!`, 'ok');
-      navigate('/inicio');
+    const res = currentMode === 'login'
+      ? await iniciarSesion(data.email, data.password)
+      : await crearCuenta({ ...data, rol: data.rol || 'estudiante' });
+
+    enviar.disabled = false;
+    enviar.textContent = texto;
+
+    if (!res.ok) {
+      errorEl.textContent = res.error;
+      errorEl.hidden = false;
+      return;
     }
+    notify(currentMode === 'login' ? `Hola, ${res.user.nombre}!` : `Cuenta creada. Bienvenido, ${res.user.nombre}!`, 'ok');
+    navigate('/inicio');
   });
 }
 

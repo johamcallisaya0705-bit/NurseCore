@@ -8,8 +8,9 @@
    asíncrona.
    - Usuarios y sesión (roles Estudiante/Profesional)
    - Estado por usuario: favoritos, recientes, descargas
-   - Pacientes y registros de signos vitales
-   - Entradas personalizadas de la biblioteca
+   - Pacientes, signos vitales y contenido propio
+   - Sincronía con el servidor (sync.js) mediante
+     `suscribirCambios`, sin romper la API sincrónica.
    ============================================ */
 
 import {
@@ -25,10 +26,41 @@ import {
 const KEYS = {
   users: 'nc_users',
   session: 'nc_session',
-  patients: 'nc_patients',
-  vitals: 'nc_vitals',
-  customLib: 'nc_library_custom',
 };
+
+/* Colecciones que viven por cuenta. El nombre es el que entiende
+   el servidor (server/sincronizar.mjs), así que sync.js no traduce nada. */
+export const COLECCIONES = [
+  'perfil',
+  'lib',
+  'practicas',
+  'estudio',
+  'evalua',
+  'events',
+  'flashcards',
+  'mood',
+  'casos',
+  'pacientes',
+  'vitals',
+  'customLib',
+];
+
+/* Avisos de escritura hacia sync.js: `notar(nombre)` dispara el
+   empujado hacia la API. Sin oyente (modo sin servidor) no pasa nada. */
+let oyenteCambios = null;
+
+export function suscribirCambios(fn) {
+  oyenteCambios = typeof fn === 'function' ? fn : null;
+}
+
+function notar(nombre) {
+  if (!oyenteCambios) return;
+  try {
+    oyenteCambios(nombre);
+  } catch (e) {
+    console.warn('suscriptor de cambios:', e);
+  }
+}
 
 function read(key, fallback) {
   const v = getCache(key, undefined);
@@ -136,6 +168,7 @@ function libState() {
 
 function saveLibState(key, state) {
   write(key, state);
+  notar('lib');
 }
 
 export function isFav(id) {
@@ -189,11 +222,11 @@ export function isDownloaded(id) {
 /* --------------- Pacientes y signos ---------------- */
 
 export function getPatients() {
-  return read(KEYS.patients, []);
+  return perUser('pacientes', []);
 }
 
 function savePatients(patients) {
-  write(KEYS.patients, patients);
+  savePerUser('pacientes', patients);
 }
 
 export function upsertPatient(patient) {
@@ -220,11 +253,11 @@ export function findPatientByHc(hc) {
 }
 
 export function getVitals() {
-  return read(KEYS.vitals, []);
+  return perUser('vitals', []);
 }
 
 function saveVitals(vitals) {
-  write(KEYS.vitals, vitals);
+  savePerUser('vitals', vitals);
 }
 
 export function getVitalsForPatient(patientId) {
@@ -256,19 +289,19 @@ export function lastVital(patientId) {
 /* --------------- Biblioteca personalizada --------------- */
 
 export function getCustomEntries() {
-  return read(KEYS.customLib, []);
+  return perUser('customLib', []);
 }
 
 export function addCustomEntry(entry) {
   const list = getCustomEntries();
   list.unshift({ ...entry, id: `custom-${uid('e')}`, custom: true });
-  write(KEYS.customLib, list);
+  savePerUser('customLib', list);
   return list[0];
 }
 
 export function deleteCustomEntry(id) {
   const list = getCustomEntries().filter((c) => c.id !== id);
-  write(KEYS.customLib, list);
+  savePerUser('customLib', list);
   return list;
 }
 
@@ -296,7 +329,9 @@ function perUser(name, fallback) {
 
 function savePerUser(name, value) {
   const id = userKey();
-  if (id) write(`nc_${name}_${id}`, value);
+  if (!id) return;
+  write(`nc_${name}_${id}`, value);
+  notar(name);
 }
 
 function todayIso() {
@@ -515,6 +550,40 @@ export function promedioNotas() {
 }
 
 /* ============================================
+   Idioma servidor ↔ cache
+   ============================================ */
+
+/* La cuenta llega de la API: se guarda sin contraseña porque la
+   verificación la hace el servidor. */
+export function aplicarSesion(cuenta) {
+  write(KEYS.users, [{ id: cuenta.id, nombre: cuenta.nombre, email: cuenta.email, rol: cuenta.rol }]);
+  write(KEYS.session, { userId: cuenta.id });
+}
+
+/* Escribe lo que devolvió GET /api/datos sin disparar el empujado
+   (sería un bucle: el servidor ya tiene esos datos). */
+export function aplicarDesdeServidor(datos = {}) {
+  const id = userKey();
+  if (!id) return;
+  for (const nombre of COLECCIONES) {
+    if (nombre === 'lib') continue;
+    if (!Object.prototype.hasOwnProperty.call(datos, nombre)) continue;
+    setSync(`nc_${nombre}_${id}`, nombre === 'perfil' ? datos[nombre] || {} : datos[nombre]);
+  }
+  if (datos.lib) setSync(libKey(id), { ...defaultLibState(), ...datos.lib });
+}
+
+/* Valor actual de una colección, listo para POST /api/datos. */
+export function coleccionParaSync(nombre) {
+  if (nombre === 'lib') {
+    const s = libState();
+    return s ? s.state : defaultLibState();
+  }
+  if (nombre === 'perfil') return getProfile();
+  return perUser(nombre, []);
+}
+
+/* ============================================
    Inicialización y migración desde localStorage
    ============================================ */
 
@@ -543,6 +612,30 @@ async function migrateLegacy() {
   }
 }
 
+/* Pacientes, signos y contenido propio eran compartidos por el
+   dispositivo; con la base de datos son por cuenta, así que el
+   listado viejo se adopta una sola vez desde la cuenta activa. */
+function migrarGlobalesAPorUsuario() {
+  if (getCache('__porCuenta')) return;
+  const id = userKey();
+  if (!id) return;
+  const traspasar = [
+    ['nc_patients', 'pacientes'],
+    ['nc_vitals', 'vitals'],
+    ['nc_library_custom', 'customLib'],
+  ];
+  for (const [claveVieja, nombre] of traspasar) {
+    /* getCache devuelve null tanto si falta la clave como si el valor
+       era null, así que esa es la señal de "todavía no migrado". */
+    const valor = getCache(claveVieja);
+    if (valor === null || valor === undefined) continue;
+    const destino = `nc_${nombre}_${id}`;
+    if (getCache(destino) === null) setSync(destino, valor);
+    delSync(claveVieja);
+  }
+  setSync('__porCuenta', true);
+}
+
 /* Hidrata el cache desde IndexedDB y, si es primera vez,
    migra los datos previos de localStorage. Devuelve la
    sesión inicial para que main.js pueda autenticar la
@@ -550,6 +643,7 @@ async function migrateLegacy() {
 export async function initStorage() {
   await hydrate();
   await migrateLegacy();
+  migrarGlobalesAPorUsuario();
   const session = read(KEYS.session, null);
   return session;
 }
@@ -560,7 +654,9 @@ export async function initStorage() {
 
 export function exportAll() {
   const data = snapshot();
-  delete data['__migrated'];
+  Object.keys(data).forEach((k) => {
+    if (k.startsWith('__')) delete data[k];
+  });
   return {
     app: 'nursecore',
     version: 1,
@@ -573,10 +669,11 @@ export async function importAll(payload) {
   const src = payload && payload.data ? payload.data : payload;
   const entries = {};
   Object.keys(src || {}).forEach((k) => {
-    if (k === '__migrated') return;
+    if (k.startsWith('__')) return;
     entries[k] = src[k];
   });
   entries['__migrated'] = true;
+  entries['__porCuenta'] = true;
   await restore(entries);
   return Object.keys(src || {}).length;
 }

@@ -7,9 +7,10 @@
    - Cerrar sesión
    ============================================ */
 
-import { logout } from '../../store.js';
 import { getPrefs } from '../../store.js';
 import { exportAll, importAll, resetAll } from '../../store.js';
+import { cerrarSesion, borrarDatosServidor, empujarTodo } from '../../sync.js';
+import { conServidor } from '../../api.js';
 import { setTheme, setLang, PALETTES, getAccentState, setAccent, resetAccent, applyAccentVars } from '../../theme.js';
 import { escapeHtml } from '../../router.js';
 import { notify } from '../../toast.js';
@@ -110,7 +111,11 @@ export function render(container) {
 
     <div class="stu-panel">
       <h2 class="h2-inline">Datos y respaldo</h2>
-      <p class="muted">Tus datos se guardan en este navegador (IndexedDB). Descarga una copia de seguridad o restaura un respaldo anterior en JSON.</p>
+      <p class="muted">${
+        conServidor()
+          ? 'Tus datos se guardan en la base de datos de NurseCore y este navegador guarda una copia de trabajo. Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
+          : 'Tus datos se guardan en este navegador (IndexedDB). Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
+      }</p>
       <div class="cfg-data-actions">
         <button type="button" class="btn btn--primary btn--sm" data-export>↧ Exportar mis datos</button>
         <label class="btn btn--ghost btn--sm">
@@ -188,7 +193,7 @@ export function render(container) {
   });
 
   container.querySelector('#cfg-logout').addEventListener('click', () => {
-    logout();
+    cerrarSesion();
     notify('Sesión cerrada. ¡Hasta pronto!', 'info');
     window.location.hash = '/login';
   });
@@ -217,6 +222,7 @@ export function render(container) {
       const text = await file.text();
       const payload = JSON.parse(text);
       const n = await importAll(payload);
+      await empujarTodo();
       notify(`Respaldo restaurado (${n} secciones).`, 'ok');
       render(container);
     } catch (e) {
@@ -226,8 +232,12 @@ export function render(container) {
     }
   });
 
-  container.querySelector('[data-import-clear]').addEventListener('click', () => {
-    if (!window.confirm('Esto borrará todos tus datos en este navegador y no se puede deshacer. ¿Continuar?')) return;
+  container.querySelector('[data-import-clear]').addEventListener('click', async () => {
+    const aviso = conServidor()
+      ? 'Esto borrará todos tus datos en el servidor y en este navegador, y no se puede deshacer. ¿Continuar?'
+      : 'Esto borrará todos tus datos en este navegador y no se puede deshacer. ¿Continuar?';
+    if (!window.confirm(aviso)) return;
+    await borrarDatosServidor();
     resetAll();
     window.location.hash = '/login';
     window.location.reload();

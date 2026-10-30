@@ -6,7 +6,8 @@
    Profesional), el tema y la búsqueda rápida.
    ============================================ */
 
-import { currentUser, logout, rolLabel } from './store.js';
+import { currentUser, rolLabel } from './store.js';
+import { cerrarSesion } from './sync.js';
 import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
 import { applyPrefs, toggleTheme } from './theme.js';
@@ -312,7 +313,7 @@ function renderShell(user) {
   const logoutBtn = app.querySelector('[data-action="logout"]');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
-      logout();
+      cerrarSesion();
       currentShell = false;
       notify('Sesión cerrada. ¡Hasta pronto!', 'info');
       window.location.hash = '/login';

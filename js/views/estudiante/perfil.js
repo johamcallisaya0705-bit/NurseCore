@@ -5,7 +5,8 @@
    - Foto de perfil (carga local)
    ============================================ */
 
-import { currentUser, getProfile, saveProfile, updateUserName } from '../../store.js';
+import { currentUser, getProfile, saveProfile } from '../../store.js';
+import { renombrarCuenta } from '../../sync.js';
 import { escapeHtml } from '../../router.js';
 import { notify } from '../../toast.js';
 
@@ -110,7 +111,7 @@ export function render(container) {
       codigo: String(data.get('codigo') || '').trim(),
       foto: fotoData,
     });
-    if (nombre && nombre !== user.nombre) updateUserName(nombre);
+    if (nombre && nombre !== user.nombre) renombrarCuenta(nombre);
     notify('Perfil actualizado.', 'ok');
     render(container);
   });

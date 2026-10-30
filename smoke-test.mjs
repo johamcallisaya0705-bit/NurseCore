@@ -3,7 +3,8 @@
    Suite de pruebas de humo sobre la lógica de
    NurseCore (login, sesión, KPIs, biblioteca,
    signos vitales, eventos, paleta, guardia de rol,
-   prácticas + cronómetro de estudio, exportar/importar).
+   prácticas + cronómetro de estudio, exportar/importar,
+   sincronía con la API).
 
    Ejecutar con:  npm test
    ============================================ */
@@ -39,13 +40,22 @@ await new Promise((resolve) => {
 dom.window.localStorage.clear();
 
 function assert(cond, label) {
-  if (cond) {
+  /* Acepta valor o función: si la función lanza, la prueba falla
+     en vez de abortar la suite a la mitad. */
+  let ok = false;
+  let texto = label;
+  try {
+    ok = typeof cond === 'function' ? !!cond() : !!cond;
+  } catch (e) {
+    texto = `${label} (lanzó: ${e.message})`;
+  }
+  if (ok) {
     pass += 1;
-    console.log(`  \u2713 ${label}`);
+    console.log(`  \u2713 ${texto}`);
   } else {
     fail += 1;
-    failures.push(label);
-    console.log(`  \u2717 ${label}`);
+    failures.push(texto);
+    console.log(`  \u2717 ${texto}`);
   }
 }
 
@@ -318,6 +328,165 @@ logBlock('Vista Prácticas y estudio');
   cleanup3();
   container.remove();
 }
+
+/* ==========================================================
+   9. Sincronía con el servidor (fetch simulado)
+   ========================================================== */
+logBlock('Sincronía con la base de datos (fetch simulado)');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+{
+  const cuenta = { id: 'c-1', nombre: 'Estudiante Demo', email: 'estudiante@nursecore.pe', rol: 'estudiante' };
+  const datosServidor = {
+    perfil: { universidad: 'UNFV', semestre: '7.º', docente: '', codigo: '', foto: '' },
+    practicas: [{ id: 'pra-s', lugar: 'Hospital Rebagliati', area: 'Medicina', fecha: '2026-10-01', horas: 6, docente: '', notas: '' }],
+    estudio: [],
+    evalua: [],
+    events: [],
+    flashcards: [],
+    mood: [],
+    casos: [],
+    pacientes: [],
+    vitals: [],
+    customLib: [],
+    lib: { favs: ['NANDA-001'], recents: [], downloads: [], downloadedTs: {} },
+  };
+
+  const llamadas = [];
+  const respuestaMed = { estado: 401, cuerpo: { error: 'Sin sesión' } };
+  const enServidor = datosServidor;
+
+  globalThis.fetch = async (url, opts = {}) => {
+    const metodo = opts.method || 'GET';
+    const cuerpo = opts.body ? JSON.parse(opts.body) : undefined;
+    llamadas.push({ url: String(url), metodo, cuerpo });
+    const responder = (estado, obj) => ({ ok: estado < 400, status: estado, json: async () => obj });
+    if (url === '/api/auth/med') return responder(respuestaMed.estado, respuestaMed.cuerpo);
+    if (url === '/api/datos' && metodo === 'GET') return responder(200, enServidor);
+    if (url === '/api/datos' && metodo === 'POST') {
+      Object.assign(enServidor, cuerpo);
+      return responder(200, { sincronizado: Object.keys(cuerpo || {}) });
+    }
+    if (url === '/api/auth/login') return responder(200, { cuenta });
+    if (url === '/api/auth/salir') return responder(200, { ok: true });
+    return responder(404, { error: 'no existe' });
+  };
+
+  const s = await freshCleanStore();
+  const sync = await import('./js/sync.js');
+
+  assert((await sync.arrancarSincronia()) === false, 'sin sesión local el arranque no baja datos');
+  assert(!llamadas.some((l) => l.url === '/api/auth/med'), 'arrancar sin sesión no prueba la red');
+  assert(s.currentUser() === null, 'sin cookie no hay sesión local');
+
+  const inicio = await sync.iniciarSesion('estudiante@nursecore.pe', '1234');
+  assert(llamadas.some((l) => l.url === '/api/auth/med'), 'el primer intento de acceso sí averigua si hay servidor');
+  assert(inicio.ok === true && s.currentUser().id === 'c-1', 'iniciar sesión usa la API y no la lista local');
+  assert(s.getPracticas().length === 1 && s.getPracticas()[0].lugar === 'Hospital Rebagliati', 'el arranque baja los datos del servidor');
+  assert(s.isFav('NANDA-001') && s.getProfile().universidad === 'UNFV', 'favoritos y perfil llegan desde la base de datos');
+  assert(!llamadas.some((l) => l.metodo === 'POST' && l.url === '/api/datos'), 'bajar datos no los vuelve a subir');
+
+  s.addPractica({ lugar: 'CPS Santa Anita', area: 'Atención primaria', fecha: '2026-10-03', horas: 4 });
+  s.addPractica({ lugar: 'Hospital Arzobispo', area: 'Emergencia', fecha: '2026-10-04', horas: 3 });
+  await sleep(1400);
+  const envios = llamadas.filter((l) => l.url === '/api/datos' && l.metodo === 'POST' && l.cuerpo.practicas);
+  assert(envios.length === 1, 'dos escrituras seguidas se agrupan en un solo envío');
+  assert(() => envios[0].cuerpo.practicas.length === 3, 'el envío lleva la colección completa, no el parche');
+
+  s.toggleFav('NOC-005');
+  await sleep(1400);
+  assert(
+    llamadas.some((l) => l.url === '/api/datos' && l.metodo === 'POST' && l.cuerpo.lib && l.cuerpo.lib.favs.includes('NOC-005')),
+    'los favoritos se empujan aparte'
+  );
+
+  /* Regresión: al cerrar sesión lo pendiente debe viajar ANTES de vaciar la sesión.
+     Si se enviara después, cada colección saldría vacía y el servidor borraría todo. */
+  const antes = JSON.stringify(enServidor.practicas);
+  s.addPractica({ lugar: 'Hospital Cayetano Heredia', area: 'Medicina', fecha: '2026-10-05', horas: 2 });
+  sync.cerrarSesion();
+  await sleep(30);
+  assert(s.currentUser() === null, 'cerrar sesión deja la app sin cuenta');
+  assert(llamadas.some((l) => l.url === '/api/auth/salir'), 'se avisa al servidor al salir');
+  const ultimoEnvio = [...llamadas].reverse().find((l) => l.url === '/api/datos' && l.metodo === 'POST');
+  assert(() => ultimoEnvio.cuerpo.practicas.length === 4, 'lo pendiente se envía con la sesión aún viva');
+  assert(() => JSON.stringify(enServidor.practicas) !== antes, 'la práctica del último minuto no se pierde al salir');
+
+  /* Recarga con sesión local: ahí sí conviene probar la red al arrancar. */
+  await sync.iniciarSesion('estudiante@nursecore.pe', '1234');
+  respuestaMed.estado = 200;
+  respuestaMed.cuerpo = { cuenta };
+  const antesDelArranque = llamadas.filter((l) => l.url === '/api/auth/med').length;
+  const recarga = await import('./js/sync.js?recarga=1');
+  assert((await recarga.arrancarSincronia()) === true, 'con sesión local el arranque restituye la cuenta');
+  assert(
+    llamadas.filter((l) => l.url === '/api/auth/med').length === antesDelArranque + 1,
+    'arrancar con sesión hace una sola prueba de red'
+  );
+  sync.cerrarSesion();
+
+  /* Sin servidor (doble clic en index.html) todo sigue siendo local.
+     Se importa una instancia nueva de api.js para que olvide que antes
+     hubo backend, como ocurriría en una carga fresca. */
+  s.suscribirCambios(null);
+  globalThis.fetch = async () => {
+    throw new Error('no hay red');
+  };
+  const apiFresco = await import('./js/api.js?sinfines=1');
+  assert((await apiFresco.detectarServidor()) === false, 'sin respuesta del servidor la app trabaja offline');
+  const s2 = await freshCleanStore();
+  seedAndLogin(s2);
+  s2.addPractica({ lugar: 'Hospital Dos', area: 'Medicina', fecha: '2026-10-06', horas: 1 });
+  await sleep(1300);
+  assert(s2.getPracticas().length === 1 && s2.totalHoras() === 1, 'en modo offline las prácticas se guardan en el navegador');
+}
+
+/* ==========================================================
+   10. Migración de los listados que antes eran del dispositivo
+   ========================================================== */
+logBlock('Pacientes y signos pasan a ser por cuenta');
+
+{
+  localStorage.clear();
+  store.resetAll();
+  await resetDB();
+
+  /* Así se ve un navegador con datos del esquema anterior. */
+  localStorage.setItem('nc_users', JSON.stringify([
+    { id: 'lg2', nombre: 'Legacy', email: 'legacy2@nursecore.pe', rol: 'estudiante' },
+  ]));
+  localStorage.setItem('nc_session', JSON.stringify({ userId: 'lg2' }));
+  localStorage.setItem('nc_patients', JSON.stringify([
+    { id: 'pac-viejo', hc: 'HC-9', cama: '301', nombres: 'Ana', apellidoPaterno: 'Rojas', apellidoMaterno: 'Paz' },
+  ]));
+  localStorage.setItem('nc_vitals', JSON.stringify([
+    { id: 'sv-viejo', patientId: 'pac-viejo', fecha: '2026-09-01', hora: '08:00', temperatura: 36.5, paSistolica: 110, paDiastolica: 70, fc: 80, fr: 18, spo2: 97 },
+  ]));
+  localStorage.setItem('nc_library_custom', JSON.stringify([
+    { id: 'custom-viejo', type: 'manual', code: 'OLD-1', title: 'Procedimiento guardado', tags: [], sections: [] },
+  ]));
+
+  await store.initStorage();
+
+  assert(store.currentUser().id === 'lg2', 'la sesión migrada sigue vigente');
+  assert(store.getPatients().some((p) => p.id === 'pac-viejo'), 'los pacientes del esquema anterior se adoptan en la cuenta activa');
+  assert(store.getVitalsForPatient('pac-viejo').length === 1, 'los signos vitales viajan con su paciente');
+  assert(store.getCustomEntries().some((c) => c.id === 'custom-viejo'), 'el contenido propio de biblioteca también se adopta');
+
+  const respaldo = store.exportAll().data;
+  assert(!('nc_patients' in respaldo) && !('nc_vitals' in respaldo) && !('nc_library_custom' in respaldo), 'las claves compartidas del dispositivo desaparecen');
+  assert(Object.keys(respaldo).some((k) => k === 'nc_pacientes_lg2'), 'el listado vive ahora bajo la clave por cuenta');
+
+  /* Otra cuenta en el mismo navegador empieza de cero */
+  store.logout();
+  store.register({ nombre: 'Segunda', email: 'segunda@nursecore.pe', password: '1234', rol: 'estudiante' });
+  store.login('segunda@nursecore.pe', '1234');
+  assert(store.getPatients().length === 0 && store.getVitals().length === 0, 'otra cuenta no hereda los pacientes ajenos');
+  assert(store.getCustomEntries().length === 0, 'ni el contenido propio de otra cuenta');
+}
+
+await resetDB();
 
 /* ============================================================
    Resultado

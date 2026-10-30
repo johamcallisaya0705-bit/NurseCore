@@ -1,13 +1,14 @@
 /* ============================================
    main.js
    Punto de entrada de la aplicación.
-   Hidrata el almacenamiento (IndexedDB) antes de
-   renderizar, y escucha los cambios de hash
-   delegando en el router.
+   Hidrata el almacenamiento (IndexedDB), baja la
+   sesión y los datos desde el servidor si hay backend,
+   y escucha los cambios de hash delegando en el router.
    ============================================ */
 
 import { render } from './router.js';
 import { seedUsers, initStorage, currentUser } from './store.js';
+import { arrancarSincronia } from './sync.js';
 import { applyPrefs } from './theme.js';
 
 async function boot() {
@@ -18,10 +19,17 @@ async function boot() {
   }
 
   try {
-    seedUsers();
     applyPrefs();
   } catch (e) {
-    console.error('seed/applyPrefs error:', e);
+    console.error('applyPrefs error:', e);
+  }
+
+  try {
+    /* Con servidor, las cuentas y los datos viven en MySQL; las cuentas
+       demo locales solo se siembran cuando la app va sin backend. */
+    if (!(await arrancarSincronia())) seedUsers();
+  } catch (e) {
+    console.error('arranque de datos:', e);
   }
 
   window.addEventListener('hashchange', render);
