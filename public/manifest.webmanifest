@@ -1,0 +1,14 @@
+{
+  "name": "NurseCore — Enfermería",
+  "short_name": "NurseCore",
+  "description": "Herramientas académicas y de apoyo para enfermería.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#6d45a5",
+  "icons": [
+    { "src": "/assets/nursecore-icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

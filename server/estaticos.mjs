@@ -31,11 +31,13 @@ const MIME = {
 
 /* Solo estas rutas son públicas: el resto del proyecto
    (.env, server/, scripts/) queda fuera del alcance. */
-const PERMITIDO = new Set(['/', '/index.html', '/dev.html', '/favicon.ico', '/manifest.webmanifest']);
+const PERMITIDO = new Set(['/', '/index.html', '/dev.html', '/favicon.ico', '/manifest.webmanifest', '/sw.js']);
 const CARPETAS = new Set(['assets', 'css', 'js']);
 
 function rutaSegura(pathname) {
   if (pathname === '/favicon.ico') return 'assets/nursecore-icon.png';
+  if (pathname === '/sw.js') return 'public/sw.js';
+  if (pathname === '/manifest.webmanifest') return 'public/manifest.webmanifest';
   const decodificada = decodeURIComponent(pathname);
   if (PERMITIDO.has(decodificada)) return decodificada === '/' ? 'index.html' : decodificada.slice(1);
   const partes = decodificada.slice(1).split('/');

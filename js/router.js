@@ -6,7 +6,7 @@
    Profesional), el tema y la búsqueda rápida.
    ============================================ */
 
-import { currentUser, rolLabel } from './store.js';
+import { currentUser, rolLabel, addSearchHistory } from './store.js';
 import { cerrarSesion } from './sync.js';
 import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
@@ -24,21 +24,41 @@ import * as estBibliotecaView from './views/estudiante/biblioteca.js';
 import * as estAnatomiaView from './views/estudiante/anatomia.js';
 import * as estCalculadoraView from './views/estudiante/calculadora.js';
 import * as estCasosView from './views/estudiante/casos.js';
+import * as estSimuladorView from './views/estudiante/simulador.js';
 import * as estFlashcardsView from './views/estudiante/flashcards.js';
 import * as estEstadoView from './views/estudiante/estado.js';
 import * as estPracticasView from './views/estudiante/practicas.js';
+import * as estEstudioView from './views/estudiante/estudio.js';
 import * as estPerfilView from './views/estudiante/perfil.js';
 import * as estConfigView from './views/estudiante/configuracion.js';
+import * as profGuiasView from './views/profesional/guias.js';
+import * as profPaeView from './views/profesional/pae.js';
+import * as profSignosEtapasView from './views/profesional/signos-etapas.js';
+import * as profDocumentacionView from './views/profesional/documentacion.js';
+import * as profFarmacologiaView from './views/profesional/farmacologia.js';
+import * as profTerminologiaView from './views/profesional/terminologia.js';
+import * as profCalculadorasView from './views/profesional/calculadoras.js';
+import * as profActualizacionView from './views/profesional/actualizacion.js';
+import * as profCredView from './views/profesional/cred.js';
+import * as profPreferenciasView from './views/profesional/preferencias.js';
+import * as profKardexView from './views/profesional/kardex.js';
+import * as profVacunacionView from './views/profesional/vacunacion.js';
+import * as profRecordatoriosView from './views/profesional/recordatorios.js';
+import * as profAiView from './views/profesional/ai.js';
+import * as profInventarioView from './views/profesional/inventario.js';
 
 const STUDENT_ROUTES = new Set([
   '/inicio', '/biblioteca', '/biblioteca/ver',
-  '/anatomia', '/calculadora',
-  '/casos', '/flashcards', '/estado-animo', '/practicas', '/perfil', '/configuracion',
-  '/sobre-nosotros',
+  '/anatomia', '/calculadora', '/calculadoras-clinicas',
+  '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/configuracion',
+  '/sobre-nosotros', '/nursecore-ai',
 ]);
 
 const PROFESSIONAL_ROUTES = new Set([
-  '/inicio', '/biblioteca', '/biblioteca/ver', '/signos-vitales', '/sobre-nosotros',
+  '/inicio', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
+  '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
+  '/calculadoras-clinicas', '/actualizacion', '/cred', '/preferencias', '/sobre-nosotros',
+  '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario',
 ]);
 
 function allowedRoutes(user) {
@@ -51,12 +71,28 @@ const TITLES = {
   '/anatomia': 'Anatomía',
   '/calculadora': 'Calculadora',
   '/casos': 'Casos clínicos',
-  '/flashcards': 'Flashcards',
+  '/simulador-casos': 'Simulador de casos clínicos',
+  '/estudio': 'Prácticas y estudio',
   '/estado-animo': 'State of mind',
-  '/practicas': 'Prácticas y estudio',
+
   '/perfil': 'Mi perfil',
   '/configuracion': 'Ajustar colores',
   '/signos-vitales': 'Signos vitales',
+  '/guias': 'Guías de procedimientos',
+  '/pae': 'Proceso de Atención de Enfermería',
+  '/signos-etapas': 'Signos vitales por etapa',
+  '/documentacion': 'Documentación de enfermería',
+  '/farmacologia': 'Farmacología',
+  '/terminologia': 'Terminología médica',
+  '/calculadoras-clinicas': 'Calculadoras clínicas',
+  '/actualizacion': 'Actualización científica',
+  '/cred': 'Control CRED',
+  '/kardex': 'Kardex de enfermería',
+  '/vacunacion': 'Vacunación',
+  '/recordatorios': 'Recordatorios',
+  '/nursecore-ai': 'NurseCore AI',
+  '/inventario': 'Inventario de medicamentos',
+  '/preferencias': 'Personalización',
   '/sobre-nosotros': 'Sobre nosotros',
 };
 
@@ -72,6 +108,9 @@ function parseHash() {
   if (first === '/biblioteca' && segs[1] === 'ver') {
     return { path: '/biblioteca/ver', params: { id: segs[2] || '' } };
   }
+  if (first === '/estudio') return { path: '/estudio', params: { tab: segs[1] || 'practicas' } };
+  if (first === '/practicas') return { path: '/estudio', params: { tab: 'practicas' } };
+  if (first === '/flashcards') return { path: '/estudio', params: { tab: 'flashcards' } };
   return { path: first, params: {} };
 }
 
@@ -84,9 +123,11 @@ function resolveView(route, user) {
       '/anatomia': estAnatomiaView,
       '/calculadora': estCalculadoraView,
       '/casos': estCasosView,
-      '/flashcards': estFlashcardsView,
+      '/simulador-casos': estSimuladorView,
+      '/calculadoras-clinicas': profCalculadorasView,
+      '/estudio': estEstudioView,
       '/estado-animo': estEstadoView,
-      '/practicas': estPracticasView,
+
       '/perfil': estPerfilView,
       '/configuracion': estConfigView,
     };
@@ -98,6 +139,21 @@ function resolveView(route, user) {
     '/biblioteca': bibliotecaView,
     '/biblioteca/ver': bibliotecaView,
     '/signos-vitales': signosVitalesView,
+    '/guias': profGuiasView,
+    '/pae': profPaeView,
+    '/signos-etapas': profSignosEtapasView,
+    '/documentacion': profDocumentacionView,
+    '/farmacologia': profFarmacologiaView,
+    '/terminologia': profTerminologiaView,
+    '/calculadoras-clinicas': profCalculadorasView,
+    '/actualizacion': profActualizacionView,
+    '/cred': profCredView,
+    '/kardex': profKardexView,
+    '/inventario': profInventarioView,
+    '/vacunacion': profVacunacionView,
+    '/recordatorios': profRecordatoriosView,
+    '/nursecore-ai': profAiView,
+    '/preferencias': profPreferenciasView,
     '/sobre-nosotros': sobreNosotrosView,
     '/login': loginView,
   };
@@ -226,37 +282,72 @@ function icon(name) {
 function menuFor(user) {
   if (user && user.rol === 'estudiante') {
     return [
+      { section: 'Aprendizaje' },
       { route: '/inicio', label: 'Panel', icon: icon('inicio') },
-      { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca') },
-      { route: '/anatomia', label: 'Anatomía', icon: icon('anatomia') },
-      { route: '/calculadora', label: 'Calculadora', icon: icon('calculadora') },
+      { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
       { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
-      { route: '/flashcards', label: 'Flashcards', icon: icon('flashcards') },
+      { route: '/simulador-casos', label: 'Simulador de casos', icon: icon('casos') },
+      { route: '/calculadora', label: 'Calculadoras básicas', icon: icon('calculadora') },
+      { route: '/calculadoras-clinicas', label: 'Calculadoras clínicas', icon: icon('calculadora') },
+      { section: 'Exploración' },
+      { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
+      { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca') },
+      { section: 'Bienestar' },
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
-      { route: '/practicas', label: 'Prácticas y estudio', icon: icon('practicas') },
+      { section: 'Inteligencia artificial' },
+      { route: '/nursecore-ai', label: 'NurseCore AI', icon: icon('casos') },
+      { section: 'Cuenta' },
       { route: '/perfil', label: 'Mi perfil académico', icon: icon('perfil') },
       { route: '/configuracion', label: 'Ajustar colores', icon: icon('config') },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
   }
   return [
+    { section: 'Atención clínica' },
     { route: '/inicio', label: 'Panel', icon: icon('inicio') },
-    { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca'), em: 'EN10' },
-    { route: '/signos-vitales', label: 'Signos vitales', icon: icon('signos'), em: 'EN11' },
+    { route: '/signos-vitales', label: 'Pacientes y controles', icon: icon('signos'), em: 'EN11' },
+    { route: '/kardex', label: 'Kardex de enfermería', icon: icon('practicas') },
+    { route: '/pae', label: 'PAE · NANDA/NOC/NIC', icon: icon('casos') },
+    { route: '/documentacion', label: 'Documentación clínica', icon: icon('biblioteca') },
+    { section: 'Medicamentos' },
+    { route: '/farmacologia', label: 'Vademécum', icon: icon('biblioteca') },
+    { route: '/inventario', label: 'Inventario', icon: icon('biblioteca') },
+    { section: 'Organización' },
+    { route: '/recordatorios', label: 'Recordatorios', icon: icon('practicas') },
+    { route: '/actualizacion', label: 'Actualización científica', icon: icon('biblioteca') },
+    { section: 'Salud infantil' },
+    { route: '/cred', label: 'Control CRED', icon: icon('casos') },
+    { route: '/vacunacion', label: 'Vacunación', icon: icon('signos') },
+    { section: 'Herramientas clínicas' },
+    { route: '/calculadoras-clinicas', label: 'Calculadoras', icon: icon('calculadora') },
+    { route: '/signos-etapas', label: 'Signos por etapa', icon: icon('signos') },
+    { route: '/terminologia', label: 'Terminología', icon: icon('anatomia') },
+    { section: 'Biblioteca' },
+    { route: '/guias', label: 'Guías clínicas', icon: icon('biblioteca') },
+    { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca'), em: 'EN10' },
+    { section: 'Inteligencia artificial' },
+    { route: '/nursecore-ai', label: 'NurseCore AI', icon: icon('casos') },
+    { section: 'Bienestar y configuración' },
+    { route: '/preferencias', label: 'Personalización', icon: icon('config') },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];
 }
 
 function navHtml(menu) {
+  let currentSection = '';
   return menu
-    .map(
-      (item) => `
+    .map((item) => {
+      if (item.section) {
+        currentSection = item.section;
+        return `<div class="app-nav__section">${escapeHtml(item.section)}</div>`;
+      }
+      return `
       <a href="#${item.route}" class="app-nav__link" data-route="${item.route}">
         ${item.icon}
         <span>${item.label}</span>
         ${item.em ? `<em>${item.em}</em>` : ''}
-      </a>`
-    )
+      </a>`;
+    })
     .join('');
 }
 
@@ -291,6 +382,7 @@ function renderShell(user) {
       <div class="app-main">
         <header class="app-topbar">
           <span class="app-topbar__title" id="topbar-title">${TITLES['/inicio']}</span>
+          <span class="network-state" id="network-state" aria-live="polite"></span>
 
           <div class="app-consult">
             <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -333,6 +425,20 @@ function renderShell(user) {
   }
 
   bindQuickSearch(app);
+  updateNetworkState();
+  if (!window.__nursecoreNetworkBound) {
+    window.addEventListener('online', updateNetworkState);
+    window.addEventListener('offline', updateNetworkState);
+    window.__nursecoreNetworkBound = true;
+  }
+}
+
+function updateNetworkState() {
+  const badge = document.getElementById('network-state');
+  if (!badge) return;
+  const online = typeof navigator === 'undefined' || navigator.onLine;
+  badge.textContent = online ? 'En línea' : 'Sin internet · modo local';
+  badge.classList.toggle('is-offline', !online);
 }
 
 function bindQuickSearch(app) {
@@ -365,6 +471,7 @@ function bindQuickSearch(app) {
           <span class="app-consult__title">${escapeHtml(entry.title)}</span>
         `;
         row.addEventListener('click', () => {
+          addSearchHistory(q);
           input.value = '';
           closeResults();
           window.location.hash = `#/biblioteca/ver/${entry.id}`;
@@ -376,6 +483,7 @@ function bindQuickSearch(app) {
     const google = document.createElement('a');
     google.className = 'app-consult__google';
     google.href = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    google.addEventListener('click', () => addSearchHistory(q));
     google.target = '_blank';
     google.rel = 'noopener';
     google.innerHTML = `
@@ -403,6 +511,7 @@ function bindQuickSearch(app) {
 
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeResults();
+    if (e.key === 'Enter' && input.value.trim()) addSearchHistory(input.value.trim());
   });
 }
 

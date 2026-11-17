@@ -42,15 +42,9 @@ export function render(container) {
               <input id="pf-semestre" name="semestre" type="text" value="${escapeHtml(perfil.semestre)}" placeholder="Ej. 5.º" />
             </div>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="pf-docente">Docente supervisor</label>
-              <input id="pf-docente" name="docente" type="text" value="${escapeHtml(perfil.docente)}" placeholder="Nombre de tu docente" />
-            </div>
-            <div class="field">
-              <label for="pf-codigo">Identificador / código</label>
-              <input id="pf-codigo" name="codigo" type="text" value="${escapeHtml(perfil.codigo)}" placeholder="Ej. 2024-12345" />
-            </div>
+          <div class="field">
+            <label for="pf-codigo">Identificador / código</label>
+            <input id="pf-codigo" name="codigo" type="text" value="${escapeHtml(perfil.codigo)}" placeholder="Ej. 2024-12345" />
           </div>
           <div class="field">
             <label for="pf-email">Correo (cuenta)</label>
@@ -107,7 +101,6 @@ export function render(container) {
     saveProfile({
       universidad: String(data.get('universidad') || '').trim(),
       semestre: String(data.get('semestre') || '').trim(),
-      docente: String(data.get('docente') || '').trim(),
       codigo: String(data.get('codigo') || '').trim(),
       foto: fotoData,
     });

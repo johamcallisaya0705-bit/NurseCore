@@ -31,19 +31,31 @@ import {
 
 const ESPIERA_MS = 1200;
 const esperas = new Map();
+const pendientes = new Set();
 let escuchando = false;
 
 /* ---------------- Empujado ---------------- */
 
 async function empujar(nombre) {
+  if (!api.conServidor() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    pendientes.add(nombre);
+    return false;
+  }
   try {
     await api.guardarDatos({ [nombre]: coleccionParaSync(nombre) });
+    pendientes.delete(nombre);
+    return true;
   } catch (e) {
-    notify(`No se pudo guardar "${nombre}" en el servidor: ${e.message}`, 'error');
+    pendientes.add(nombre);
+    /* La copia local ya está guardada en IndexedDB. No interrumpir el trabajo
+       clínico con toasts repetidos; el envío se reintentará al recuperar red. */
+    if (typeof navigator === 'undefined' || navigator.onLine) notify(`La copia local de "${nombre}" está segura; queda pendiente de sincronizar.`, 'info');
+    return false;
   }
 }
 
 function encolar(nombre) {
+  pendientes.add(nombre);
   if (!api.conServidor()) return;
   clearTimeout(esperas.get(nombre));
   esperas.set(
@@ -82,6 +94,39 @@ async function preparar() {
   }
   if (!api.yaDetectado()) await api.detectarServidor();
   return api.conServidor();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', async () => {
+    /* Si el backend estaba temporalmente inaccesible, volver a comprobarlo.
+       Nunca se enlaza automáticamente una cuenta local con otra remota. */
+    if (!api.conServidor()) {
+      api.olvidarDeteccionServidor();
+      if (!(await api.detectarServidor())) return;
+      const localUser = currentUser();
+      try {
+        const { cuenta } = await api.med();
+        if (!localUser || String(localUser.id) !== String(cuenta.id)) {
+          notify('Conexión recuperada. Tus datos locales siguen disponibles; inicia sesión con tu cuenta del servidor para sincronizarlos.', 'info');
+          return;
+        }
+        const localPending = Object.fromEntries([...pendientes].map((name) => [name, coleccionParaSync(name)]));
+        aplicarSesion(cuenta);
+        await jalarYAplicar();
+        if (Object.keys(localPending).length) {
+          aplicarDesdeServidor(localPending);
+          for (const name of Object.keys(localPending)) await empujar(name);
+          notify('Conexión recuperada: cambios locales sincronizados.', 'ok');
+        }
+      } catch {
+        notify('Conexión recuperada. Inicia sesión de nuevo para continuar sincronizando con el servidor.', 'info');
+      }
+      return;
+    }
+    const names = [...pendientes];
+    for (const nombre of names) await empujar(nombre);
+    if (names.length) notify('Conexión recuperada: se han reintentado los cambios pendientes.', 'ok');
+  });
 }
 
 export async function arrancarSincronia() {

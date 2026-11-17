@@ -142,8 +142,6 @@ export function render(container) {
         <div class="stu-panel">
           <div class="stu-panel__head"><h2 class="h2-inline">Información Académica</h2></div>
           <dl class="stu-academic">
-            <dt>Docente supervisor</dt>
-            <dd>${perfil.docente ? escapeHtml(perfil.docente) : '—'}</dd>
             <dt>Identificador</dt>
             <dd>${perfil.codigo ? escapeHtml(perfil.codigo) : '—'}</dd>
             <dt>Universidad</dt>
@@ -217,6 +215,7 @@ export function render(container) {
   const body = container.querySelector('[data-agenda-body]');
   let eventos = getEvents();
   let agenda = 'mes';
+  let fechaSeleccionada = todayIso();
 
   const byDay = (iso) =>
     eventos.filter((e) => e.fecha === iso).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
@@ -225,6 +224,7 @@ export function render(container) {
     return `
       ${back ? '<button type="button" class="stu-inline-link" data-back-agenda>← Volver al mes</button>' : ''}
       ${evs.length ? `<ul class="stu-event-list">${evs.map(eventItem).join('')}</ul>` : '<p class="stu-hint">Sin eventos para este día.</p>'}
+      <div class="lib-form__actions"><button type="button" class="btn btn--primary btn--sm" data-add-selected-day="${iso}">+ Agregar evento este día</button></div>
       <p class="stu-hint">${prettyDate(iso)}</p>
     `;
   }
@@ -258,9 +258,11 @@ export function render(container) {
     body.querySelectorAll('.calc-day[data-day]').forEach((node) => {
       node.addEventListener('click', () => {
         const iso = node.dataset.day;
+        fechaSeleccionada = iso;
         body.innerHTML = renderList(byDay(iso), iso, true);
         bindListActions(body);
         body.querySelector('[data-back-agenda]')?.addEventListener('click', renderMes);
+        body.querySelector('[data-add-selected-day]')?.addEventListener('click', () => openModal(iso));
       });
     });
   }
@@ -330,16 +332,16 @@ export function render(container) {
 
   /* ---------- Modal de eventos ---------- */
   const backdrop = container.querySelector('#stu-modal-backdrop');
-  const openModal = () => {
+  const openModal = (iso = fechaSeleccionada || todayIso()) => {
     const fecha = container.querySelector('#stu-event-fecha');
-    if (!fecha.value) fecha.value = todayIso();
+    fecha.value = iso;
     backdrop.hidden = false;
   };
   const closeModal = () => {
     backdrop.hidden = true;
   };
 
-  container.querySelector('[data-add-event]').addEventListener('click', openModal);
+  container.querySelector('[data-add-event]').addEventListener('click', () => openModal(fechaSeleccionada || todayIso()));
   backdrop.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', closeModal));
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) closeModal();
@@ -357,6 +359,7 @@ export function render(container) {
       lugar: String(data.get('lugar') || '').trim(),
     });
     eventos = getEvents();
+    fechaSeleccionada = String(data.get('fecha') || todayIso());
     closeModal();
     form.reset();
     notify('Evento agregado a tu agenda.', 'ok');

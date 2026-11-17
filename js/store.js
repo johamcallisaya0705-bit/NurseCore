@@ -43,6 +43,7 @@ export const COLECCIONES = [
   'pacientes',
   'vitals',
   'customLib',
+  'clinica',
 ];
 
 /* Avisos de escritura hacia sync.js: `notar(nombre)` dispara el
@@ -305,6 +306,68 @@ export function deleteCustomEntry(id) {
   return list;
 }
 
+/* ---------------- Registros clínicos y herramientas ---------------- */
+
+export function getClinicalRecords() {
+  return perUser('clinica', []);
+}
+
+export function addClinicalRecord(record) {
+  const records = getClinicalRecords();
+  const item = {
+    ...record,
+    id: record.id || uid('clin'),
+    creado: record.creado || Date.now(),
+  };
+  records.unshift(item);
+  savePerUser('clinica', records);
+  return item;
+}
+
+export function updateClinicalRecord(id, patch) {
+  savePerUser('clinica', getClinicalRecords().map((item) => item.id === id ? { ...item, ...patch, actualizado: Date.now() } : item));
+}
+
+export function deleteClinicalRecord(id) {
+  savePerUser('clinica', getClinicalRecords().filter((item) => item.id !== id));
+}
+
+const CLINICAL_PREFS_ID = 'nc-professional-preferences';
+const SEARCH_HISTORY_ID = 'nc-search-history';
+
+export function getClinicalPrefs() {
+  const record = getClinicalRecords().find((item) => item.id === CLINICAL_PREFS_ID);
+  return { areas: [], area: '', frequentProcedures: [], notifications: false, ...((record && record.datos) || {}) };
+}
+
+export function saveClinicalPrefs(prefs) {
+  const records = getClinicalRecords();
+  const existing = records.find((item) => item.id === CLINICAL_PREFS_ID);
+  const record = { id: CLINICAL_PREFS_ID, tipo: 'preferencias-profesional', titulo: 'Preferencias profesionales', fecha: todayIso(), datos: { ...getClinicalPrefs(), ...prefs }, creado: existing?.creado || Date.now(), actualizado: Date.now() };
+  savePerUser('clinica', [record, ...records.filter((item) => item.id !== CLINICAL_PREFS_ID)]);
+  return record.datos;
+}
+
+export function getSearchHistory() {
+  const record = getClinicalRecords().find((item) => item.id === SEARCH_HISTORY_ID);
+  return Array.isArray(record?.datos?.items) ? record.datos.items : [];
+}
+
+export function addSearchHistory(query) {
+  const value = String(query || '').trim();
+  if (!value) return getSearchHistory();
+  const items = [{ query: value, fecha: Date.now() }, ...getSearchHistory().filter((item) => item.query.toLowerCase() !== value.toLowerCase())].slice(0, 30);
+  const records = getClinicalRecords();
+  const existing = records.find((item) => item.id === SEARCH_HISTORY_ID);
+  const record = { id: SEARCH_HISTORY_ID, tipo: 'historial-busquedas', titulo: 'Historial de búsquedas', fecha: todayIso(), datos: { items }, creado: existing?.creado || Date.now(), actualizado: Date.now() };
+  savePerUser('clinica', [record, ...records.filter((item) => item.id !== SEARCH_HISTORY_ID)]);
+  return items;
+}
+
+export function clearSearchHistory() {
+  savePerUser('clinica', getClinicalRecords().filter((item) => item.id !== SEARCH_HISTORY_ID));
+}
+
 /* ---------------- Preferencias globales ---------------- */
 
 export function getPrefs() {
@@ -342,7 +405,7 @@ function todayIso() {
 
 /* --- Perfil académico --- */
 
-const DEFAULT_PROFILE = { universidad: '', semestre: '', docente: '', codigo: '', foto: '' };
+const DEFAULT_PROFILE = { universidad: '', semestre: '', codigo: '', foto: '' };
 
 export function getProfile() {
   return { ...DEFAULT_PROFILE, ...perUser('perfil', {}) };

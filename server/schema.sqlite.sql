@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS casos (
   situacion   TEXT NULL,
   preguntas   TEXT NULL,
   respuesta   TEXT NULL,
+  signos_json TEXT NULL,
   creado_ms   INTEGER NULL,
   UNIQUE (cuenta_id, cliente_id),
   FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
@@ -158,6 +159,7 @@ CREATE TABLE IF NOT EXISTS pacientes (
   nombres           TEXT NOT NULL DEFAULT '',
   apellido_paterno  TEXT NOT NULL DEFAULT '',
   apellido_materno  TEXT NOT NULL DEFAULT '',
+  datos_json        TEXT NULL,
   UNIQUE (cuenta_id, cliente_id),
   FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
 );
@@ -228,6 +230,23 @@ CREATE TABLE IF NOT EXISTS libro_entradas (
 );
 
 CREATE INDEX IF NOT EXISTS idx_entradas_tipo ON libro_entradas (cuenta_id, tipo);
+
+-- Registros creados por las herramientas profesionales (SOAPIE, PAE, CRED, etc.).
+-- El contenido variable se guarda como JSON para mantener el modelo extensible.
+CREATE TABLE IF NOT EXISTS registros_clinicos (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  cuenta_id   INTEGER NOT NULL,
+  cliente_id  TEXT NOT NULL,
+  tipo        TEXT NOT NULL DEFAULT '',
+  titulo      TEXT NOT NULL DEFAULT '',
+  fecha       TEXT NULL,
+  datos_json  TEXT NULL,
+  creado_ms   INTEGER NULL,
+  UNIQUE (cuenta_id, cliente_id),
+  FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_registros_tipo_fecha ON registros_clinicos (cuenta_id, tipo, fecha);
 
 -- Control de versiones del esquema. Una sola fila (id = 1): npm run db:init
 -- la compara con VERSION_ESQUEMA (server/esquema.mjs) antes de tocar nada.

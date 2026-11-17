@@ -119,7 +119,7 @@ bloque('El esquema sabe qué versión tiene');
 assert((await versionEnBase()) === 0, 'sin la tabla esquema se lee versión 0');
 for (const sentencia of sentenciasDelEsquema()) await ejecutar(sentencia);
 const tablas = (await todos("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).map((r) => r.name);
-assert(tablas.length === 17 && tablas.includes('esquema'), `las 17 tablas existen (${tablas.length})`);
+assert(tablas.length === 18 && tablas.includes('esquema'), `las 18 tablas existen (${tablas.length})`);
 await registrarVersion();
 assert((await versionEnBase()) === VERSION_ESQUEMA, `la versión queda anotada (v${VERSION_ESQUEMA})`);
 await registrarVersion();
@@ -152,7 +152,7 @@ assert(/ya aplicado/.test(repite.texto) && !/✓ CREATE/.test(repite.texto), 'la
 
 await consultar(OTRA, 'UPDATE esquema SET version = 99');
 const desajuste = correr('scripts/init-db.mjs', [], OTRA);
-assert(desajuste.codigo !== 0 && /migración/.test(desajuste.texto), 'si la base está más atrasada, se detiene sin tocar nada');
+assert(desajuste.codigo !== 0 && /esquema v99/.test(desajuste.texto), 'si la base tiene una versión incompatible, se detiene sin tocar nada');
 assert(Number((await consultar(OTRA, 'SELECT COUNT(*) n FROM esquema')).n) === 1, 'la base desajustada sigue intacta');
 
 /* ---------------- npm run db:backup ---------------- */
@@ -161,7 +161,7 @@ bloque('npm run db:backup');
 await initPool();
 const copiaA = await respaldar();
 assert(existsSync(copiaA.destino), 'la copia existe junto a la base de prueba');
-assert(copiaA.tablas === 17, `la copia trae las 17 tablas (${copiaA.tablas})`);
+assert(copiaA.tablas === 18, `la copia trae las 18 tablas (${copiaA.tablas})`);
 assert((await revisarCopia(copiaA.destino)).sana, 'la copia pasa integrity_check');
 assert(ultimoRespaldo().archivo === copiaA.destino, 'la copia más nueva es la última hecha');
 assert(tocaRespaldo() === false, 'con una copia recién hecha no toca otra');

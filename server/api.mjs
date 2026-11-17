@@ -177,6 +177,33 @@ async function borrarDatos(req, res) {
   return json(res, 200, { ok: true });
 }
 
+async function ia(req, res, cuerpo) {
+  const prompt = String(cuerpo?.prompt || '').trim();
+  if (!prompt) return json(res, 400, { error: 'Consulta vacía.' });
+  const key = process.env.OPENAI_API_KEY || process.env.AI_API_KEY;
+  if (!key) return json(res, 503, { error: 'Servicio de IA no configurado. Define OPENAI_API_KEY en el servidor.' });
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.AI_MODEL || 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: 'Eres NurseCore AI, asistente de enfermería. No inventes referencias, no diagnostiques con certeza, no prescribas. Responde en español, con fuentes cuando sea posible.' },
+          { role: 'user', content: prompt },
+        ],
+        temperature: 0.3,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) return json(res, 502, { error: data?.error?.message || 'Error del proveedor de IA.' });
+    const answer = data?.choices?.[0]?.message?.content || '';
+    return json(res, 200, { answer, source: 'OpenAI' });
+  } catch (e) {
+    return json(res, 502, { error: 'No se pudo contactar al proveedor de IA.' });
+  }
+}
+
 /* ---------------- Router ---------------- */
 
 const RUTAS = [
@@ -189,6 +216,7 @@ const RUTAS = [
   { metodo: 'GET', ruta: '/api/datos', handler: obtenerDatos },
   { metodo: 'POST', ruta: '/api/datos', handler: guardarDatos },
   { metodo: 'DELETE', ruta: '/api/datos', handler: borrarDatos },
+  { metodo: 'POST', ruta: '/api/ai', handler: ia },
 ];
 
 export async function manejarApi(req, res, pathname) {

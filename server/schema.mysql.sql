@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS casos (
   situacion   TEXT NULL,
   preguntas   TEXT NULL,
   respuesta   TEXT NULL,
+  signos_json JSON NULL,
   creado_ms   BIGINT UNSIGNED NULL,
   UNIQUE KEY uq_casos (cuenta_id, cliente_id),
   CONSTRAINT fk_casos_cuenta FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
@@ -144,6 +145,7 @@ CREATE TABLE IF NOT EXISTS pacientes (
   nombres           VARCHAR(120) NOT NULL DEFAULT '',
   apellido_paterno  VARCHAR(120) NOT NULL DEFAULT '',
   apellido_materno  VARCHAR(120) NOT NULL DEFAULT '',
+  datos_json        JSON NULL,
   UNIQUE KEY uq_pacientes (cuenta_id, cliente_id),
   KEY idx_pacientes_hc (cuenta_id, hc),
   CONSTRAINT fk_pacientes_cuenta FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
@@ -213,6 +215,20 @@ CREATE TABLE IF NOT EXISTS libro_entradas (
 
 -- Control de versiones del esquema. Una sola fila (id = 1): npm run db:init
 -- la compara con VERSION_ESQUEMA (server/esquema.mjs) antes de tocar nada.
+CREATE TABLE IF NOT EXISTS registros_clinicos (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  cuenta_id   INT UNSIGNED NOT NULL,
+  cliente_id  VARCHAR(64) NOT NULL,
+  tipo        VARCHAR(60) NOT NULL DEFAULT '',
+  titulo      VARCHAR(220) NOT NULL DEFAULT '',
+  fecha       DATE NULL,
+  datos_json  JSON NULL,
+  creado_ms   BIGINT UNSIGNED NULL,
+  UNIQUE KEY uq_registros_clinicos (cuenta_id, cliente_id),
+  KEY idx_registros_tipo_fecha (cuenta_id, tipo, fecha),
+  CONSTRAINT fk_registros_clinicos_cuenta FOREIGN KEY (cuenta_id) REFERENCES cuentas (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS esquema (
   id             TINYINT UNSIGNED NOT NULL PRIMARY KEY,
   version        SMALLINT UNSIGNED NOT NULL,

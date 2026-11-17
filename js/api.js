@@ -55,6 +55,11 @@ export const conServidor = () => estado === true;
 /* ¿Ya se hizo la prueba? Así el resto del código evita una petición extra. */
 export const yaDetectado = () => estado !== null;
 
+/* Permite volver a probar el backend cuando cambia el estado de red. */
+export function olvidarDeteccionServidor() {
+  estado = null;
+}
+
 export const med = () => pedir('/auth/med');
 export const login = (email, contrasena) => pedir('/auth/login', { metodo: 'POST', cuerpo: { email, contrasena } });
 export const registro = ({ nombre, email, contrasena, rol }) =>

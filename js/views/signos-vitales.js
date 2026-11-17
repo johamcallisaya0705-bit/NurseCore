@@ -343,15 +343,79 @@ function openModal({ title, body, okLabel = 'Guardar' }) {
 /* ---------------- Paciente: alta / edición ---------------- */
 
 function patientFormBody(p = null) {
+  const v = (key, fallback = '') => escapeHtml(p?.[key] ?? fallback);
   return `
-    <div class="field"><label for="p-hc">N.º Historia clínica *</label><input id="p-hc" name="hc" type="text" value="${escapeHtml(p?.hc || '')}" placeholder="Ej. 123456" /></div>
-    <div class="field"><label for="p-cama">N.º Cama</label><input id="p-cama" name="cama" type="text" value="${escapeHtml(p?.cama || '')}" placeholder="Ej. 203-A" /></div>
-    <div class="field"><label for="p-nombres">Nombres completos *</label><input id="p-nombres" name="nombres" type="text" value="${escapeHtml(p?.nombres || '')}" placeholder="Ej. María Fernanda" /></div>
     <div class="field-row">
-      <div class="field"><label for="p-apat">Apellido paterno</label><input id="p-apat" name="apellidoPaterno" type="text" value="${escapeHtml(p?.apellidoPaterno || '')}" /></div>
-      <div class="field"><label for="p-amat">Apellido materno</label><input id="p-amat" name="apellidoMaterno" type="text" value="${escapeHtml(p?.apellidoMaterno || '')}" /></div>
+      <div class="field"><label for="p-dni">DNI</label><input id="p-dni" name="dni" type="text" value="${v('dni')}" placeholder="Ej. 12345678" /></div>
+      <div class="field"><label for="p-hc">N.º Historia clínica *</label><input id="p-hc" name="hc" type="text" value="${v('hc')}" placeholder="Ej. 123456" /></div>
     </div>
+    <div class="field"><label for="p-nombres">Nombres completos *</label><input id="p-nombres" name="nombres" type="text" value="${v('nombres')}" placeholder="Ej. María Fernanda" /></div>
+    <div class="field-row">
+      <div class="field"><label for="p-apat">Apellido paterno</label><input id="p-apat" name="apellidoPaterno" type="text" value="${v('apellidoPaterno')}" /></div>
+      <div class="field"><label for="p-amat">Apellido materno</label><input id="p-amat" name="apellidoMaterno" type="text" value="${v('apellidoMaterno')}" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="p-sexo">Sexo</label><select id="p-sexo" name="sexo"><option value="">—</option><option value="F" ${p?.sexo === 'F' ? 'selected' : ''}>Femenino</option><option value="M" ${p?.sexo === 'M' ? 'selected' : ''}>Masculino</option><option value="O" ${p?.sexo === 'O' ? 'selected' : ''}>Otro</option></select></div>
+      <div class="field"><label for="p-fnac">Fecha de nacimiento</label><input id="p-fnac" name="fechaNacimiento" type="date" value="${v('fechaNacimiento')}" /></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="p-cel">Celular</label><input id="p-cel" name="celular" type="tel" value="${v('celular')}" /></div>
+      <div class="field"><label for="p-seguro">Tipo de seguro</label><input id="p-seguro" name="seguro" type="text" value="${v('seguro')}" placeholder="Ej. SIS, EsSalud" /></div>
+    </div>
+    <div class="field"><label for="p-estab">Establecimiento de salud</label><input id="p-estab" name="establecimiento" type="text" value="${v('establecimiento')}" /></div>
+    <div class="field-row">
+      <div class="field"><label for="p-cama">N.º Cama</label><input id="p-cama" name="cama" type="text" value="${v('cama')}" placeholder="Ej. 203-A" /></div>
+      <div class="field"><label for="p-servicio">Servicio de hospitalización</label><input id="p-servicio" name="servicio" type="text" value="${v('servicio')}" /></div>
+    </div>
+    <div class="field"><label for="p-diagmed">Diagnóstico médico</label><textarea id="p-diagmed" name="diagnosticoMedico" rows="2">${escapeHtml(p?.diagnosticoMedico || '')}</textarea></div>
+    <div class="field"><label for="p-diagenf">Diagnóstico de enfermería</label><textarea id="p-diagenf" name="diagnosticoEnfermeria" rows="2">${escapeHtml(p?.diagnosticoEnfermeria || '')}</textarea></div>
+    <div class="field"><label for="p-alergias">Alergias</label><textarea id="p-alergias" name="alergias" rows="2">${escapeHtml(p?.alergias || '')}</textarea></div>
+    <div class="field"><label for="p-antec">Antecedentes relevantes</label><textarea id="p-antec" name="antecedentes" rows="2">${escapeHtml(p?.antecedentes || '')}</textarea></div>
+    <div class="field-row">
+      <div class="field"><label for="p-peso">Peso (kg)</label><input id="p-peso" name="peso" type="number" step="0.1" value="${v('peso')}" /></div>
+      <div class="field"><label for="p-talla">Talla (cm)</label><input id="p-talla" name="talla" type="number" step="0.1" value="${v('talla')}" /></div>
+    </div>
+    <div class="field"><label for="p-religion">Religión (si corresponde)</label><input id="p-religion" name="religion" type="text" value="${v('religion')}" /></div>
+    <div class="field-row">
+      <div class="field"><label for="p-ingreso">Fecha y hora de ingreso</label><input id="p-ingreso" name="fechaIngreso" type="datetime-local" value="${v('fechaIngreso')}" /></div>
+      <div class="field"><label for="p-egreso">Fecha y hora de egreso</label><input id="p-egreso" name="fechaEgreso" type="datetime-local" value="${v('fechaEgreso')}" /></div>
+    </div>
+    <div class="field"><label for="p-obs">Observaciones</label><textarea id="p-obs" name="observaciones" rows="2">${escapeHtml(p?.observaciones || '')}</textarea></div>
   `;
+}
+
+function collectPatient(fd) {
+  const get = (name) => String(fd.get(name) || '').trim();
+  const num = (name) => {
+    const v = fd.get(name);
+    if (v === null || v === '' || v === undefined) return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    dni: get('dni'),
+    hc: get('hc'),
+    cama: get('cama'),
+    nombres: get('nombres'),
+    apellidoPaterno: get('apellidoPaterno'),
+    apellidoMaterno: get('apellidoMaterno'),
+    sexo: get('sexo'),
+    fechaNacimiento: get('fechaNacimiento'),
+    celular: get('celular'),
+    seguro: get('seguro'),
+    establecimiento: get('establecimiento'),
+    servicio: get('servicio'),
+    diagnosticoMedico: get('diagnosticoMedico'),
+    diagnosticoEnfermeria: get('diagnosticoEnfermeria'),
+    alergias: get('alergias'),
+    antecedentes: get('antecedentes'),
+    peso: num('peso'),
+    talla: num('talla'),
+    religion: get('religion'),
+    fechaIngreso: get('fechaIngreso'),
+    fechaEgreso: get('fechaEgreso'),
+    observaciones: get('observaciones'),
+  };
 }
 
 async function newPatient(container) {
@@ -373,13 +437,7 @@ async function newPatient(container) {
     notify(`Ya existe un paciente con la historia clínica ${hc}.`, 'error');
     return;
   }
-  upsertPatient({
-    hc,
-    cama: String(fd.get('cama') || '').trim(),
-    nombres,
-    apellidoPaterno: String(fd.get('apellidoPaterno') || '').trim(),
-    apellidoMaterno: String(fd.get('apellidoMaterno') || '').trim(),
-  });
+  upsertPatient(collectPatient(fd));
   notify('Paciente registrado.', 'ok');
   renderList(container);
 }
@@ -399,14 +457,7 @@ async function editPatient(container, id) {
     notify('Los nombres son obligatorios.', 'error');
     return;
   }
-  upsertPatient({
-    id,
-    hc: String(fd.get('hc') || '').trim(),
-    cama: String(fd.get('cama') || '').trim(),
-    nombres,
-    apellidoPaterno: String(fd.get('apellidoPaterno') || '').trim(),
-    apellidoMaterno: String(fd.get('apellidoMaterno') || '').trim(),
-  });
+  upsertPatient({ id, ...collectPatient(fd) });
   notify('Paciente actualizado.', 'ok');
   if (selectedPatientId === id) renderDetail(container);
   else renderList(container);

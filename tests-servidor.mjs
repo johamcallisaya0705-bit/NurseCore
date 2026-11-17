@@ -65,6 +65,7 @@ const UNICAS = {
   favoritos: ['cuenta_id', 'entrada_id'],
   recientes: ['cuenta_id', 'entrada_id'],
   descargas: ['cuenta_id', 'entrada_id'],
+  registros_clinicos: ['cuenta_id', 'cliente_id'],
   cuentas: ['email'],
   sesiones: ['token'],
 };
@@ -327,13 +328,14 @@ setPool(pool);
     { id: 'sv-1', patientId: 'pac-1', fecha: '2026-09-21', hora: '10:00', temperatura: 36.5, paSistolica: 120, paDiastolica: 80, fc: 72, fr: 16, spo2: 98, peso: null, observaciones: '' },
   ];
   const customLib = [{ id: 'custom-1', type: 'manual', code: 'X-1', title: 'Procedido propio', tags: ['a'], sections: [{ h: 'p', c: 'x' }] }];
+  const clinica = [{ id: 'clin-1', tipo: 'pae', titulo: 'PAE · HC-1', fecha: '2026-09-21', datos: { noc: { codigo: '0703' } }, creado: 1727000000000 }];
   const evalua = [{ id: 'eva-1', materia: 'Farmacología', nota: 14, fecha: '2026-10-05', detalle: 'Parcial 2' }];
   const events = [{ id: 'eve-1', titulo: 'Turno', fecha: '2026-10-02', hora: '08:00', tipo: 'Clase', lugar: 'Hospital' }];
-  const casos = [{ id: 'cas-1', titulo: 'Shock séptico', area: 'UCI', paciente: 'Ana R.', situacion: 'Hipotensión', preguntas: '¿Prioridad?', respuesta: 'Bolo', creado: 1727000000000 }];
+  const casos = [{ id: 'cas-1', titulo: 'Shock séptico', area: 'UCI', paciente: 'Ana R.', situacion: 'Hipotensión', preguntas: '¿Prioridad?', respuesta: 'Bolo', signosVitales: { fc: 122, fr: 28, paSistolica: 82, paDiastolica: 50, spo2: 91, temperatura: 38.7 }, creado: 1727000000000 }];
   const perfil = { universidad: 'UNFV', semestre: '7.º', docente: 'LP', codigo: '201912345', foto: '' };
   const lib = { favs: ['NANDA-001', 'NOC-005'], recents: ['NIC-002'], downloads: ['NANDA-001'], downloadedTs: { 'NANDA-001': 1727000000000 } };
 
-  const payload = { perfil, lib, practicas, estudio, evalua, events, flashcards, mood: animos, casos, pacientes, vitals, customLib };
+  const payload = { perfil, lib, practicas, estudio, evalua, events, flashcards, mood: animos, casos, pacientes, vitals, customLib, clinica };
   const r = await sincronizar(11, payload);
 
   assert(r.sincronizado.length === Object.keys(payload).length, 'sincronizar responde qué colecciones procesó');
@@ -360,6 +362,8 @@ setPool(pool);
   assert(leido.evalua[0].nota === 14 && leido.evalua[0].materia === 'Farmacología', 'la evaluación conserva su nota numérica');
   assert(leido.events[0].titulo === 'Turno' && leido.events[0].tipo === 'Clase', 'el evento de la agenda vuelve con su tipo');
   assert(leido.casos[0].creado === 1727000000000 && leido.casos[0].area === 'UCI', 'el caso clínico conserva creado_ms');
+  assert(leido.casos[0].signosVitales.fc === 122 && leido.casos[0].signosVitales.paDiastolica === 50, 'el caso clínico conserva sus signos vitales estructurados');
+  assert(leido.clinica[0].tipo === 'pae' && leido.clinica[0].datos.noc.codigo === '0703', 'los registros clínicos JSON se sincronizan y reconstruyen');
 
   /* Idempotencia: reenviar lo mismo no duplica ni pierde */
   await sincronizar(11, payload);

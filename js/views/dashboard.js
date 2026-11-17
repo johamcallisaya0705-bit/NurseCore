@@ -4,7 +4,7 @@
    consulta rápida.
    ============================================ */
 
-import { currentUser, rolLabel, getPatients, getVitals, getRecents } from '../store.js';
+import { currentUser, rolLabel, getPatients, getVitals, getRecents, getClinicalRecords } from '../store.js';
 import { getEntry, allEntries } from '../library.js';
 import { escapeHtml } from '../router.js';
 
@@ -16,71 +16,48 @@ export function render(container) {
   const vitals = getVitals();
   const entries = allEntries();
   const recents = getRecents().map(getEntry).filter(Boolean).slice(0, 5);
+  const clinical = getClinicalRecords();
 
   container.innerHTML = `
     <div class="view-head">
-      <span class="eyebrow">Panel de la app</span>
+      <span class="eyebrow">Panel profesional</span>
       <h1>Hola, ${escapeHtml(user.nombre.split(' ')[0])}</h1>
-      <p>Perfil: <strong>${rolLabel(user.rol)}</strong>. ¿Con qué vamos hoy?</p>
+      <p>Tu espacio de consulta, documentación y apoyo al cuidado.</p>
     </div>
 
     <div class="dash-quick">
       <h2 class="h2-inline">Consulta rápida</h2>
       <div class="app-consult app-consult--box">
         <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="dash-search" type="search" placeholder="Busca en la biblioteca (NANDA, NIC, NOC, fármacos, manual)…" />
+        <input id="dash-search" type="search" placeholder="Busca NANDA, NIC, NOC, fármacos o procedimientos…" />
         <button id="dash-goog" type="button" class="btn btn--ghost btn--sm">Buscar en Google</button>
         <div id="dash-results" class="dash-results" hidden></div>
       </div>
     </div>
 
-    <div class="dash-grid">
-      <a href="#/biblioteca" class="dash-card">
-        <span class="dash-card__tag">EN10</span>
-        <h3>Mi biblioteca</h3>
-        <p>Diagnósticos NANDA, intervenciones NIC, resultados NOC, vademécum y manual de procedimientos. Con favoritos, recientes y descargas.</p>
-        <span class="dash-card__cta">Abrir biblioteca →</span>
-      </a>
-
-      <a href="#/signos-vitales" class="dash-card">
-        <span class="dash-card__tag">EN11</span>
-        <h3>Signos vitales</h3>
-        <p>Registra pacientes por cama o historia clínica y lleva el control de temperatura, presión, frecuencia y saturación.</p>
-        <span class="dash-card__cta">Abrir signos vitales →</span>
-      </a>
-
-      <a href="#/sobre-nosotros" class="dash-card dash-card--subtle">
-        <span class="dash-card__tag">Acerca de</span>
-        <h3>Sobre nosotros</h3>
-        <p>Qué es NurseCore, sus objetivos, diferencias y el equipo que lo hace posible.</p>
-        <span class="dash-card__cta">Conocer el proyecto →</span>
-      </a>
+    <div class="clinical-grid clinical-grid--dashboard">
+      <a href="#/guias" class="clinical-card clinical-card--link"><span class="eyebrow">Procedimientos</span><h2>Guías clínicas</h2><p>Consulta procedimientos organizados por etapa de vida.</p><span class="dash-card__cta">Abrir guías →</span></a>
+      <a href="#/pae" class="clinical-card clinical-card--link"><span class="eyebrow">Planificación</span><h2>Proceso de Atención</h2><p>Relaciona valoración, diagnósticos NANDA, resultados NOC e intervenciones NIC.</p><span class="dash-card__cta">Crear PAE →</span></a>
+      <a href="#/signos-etapas" class="clinical-card clinical-card--link"><span class="eyebrow">Valoración</span><h2>Signos por etapa</h2><p>Consulta criterios para documentar signos según etapa de vida.</p><span class="dash-card__cta">Ver referencia →</span></a>
+      <a href="#/documentacion" class="clinical-card clinical-card--link"><span class="eyebrow">Registro</span><h2>Documentación</h2><p>SOAPIE, balance hídrico, notas, evoluciones y entrega de turno.</p><span class="dash-card__cta">Abrir formatos →</span></a>
+      <a href="#/farmacologia" class="clinical-card clinical-card--link"><span class="eyebrow">Medicamentos</span><h2>Farmacología</h2><p>Clasificación por grupos terapéuticos y fichas disponibles.</p><span class="dash-card__cta">Consultar →</span></a>
+      <a href="#/calculadoras-clinicas" class="clinical-card clinical-card--link"><span class="eyebrow">Herramientas</span><h2>Calculadoras clínicas</h2><p>Glucosa, presión, IMC, goteo, Glasgow y otras fórmulas.</p><span class="dash-card__cta">Calcular →</span></a>
+      <a href="#/cred" class="clinical-card clinical-card--link"><span class="eyebrow">Pediatría</span><h2>Control CRED</h2><p>Registra medidas antropométricas y seguimiento del niño.</p><span class="dash-card__cta">Abrir CRED →</span></a>
+      <a href="#/actualizacion" class="clinical-card clinical-card--link"><span class="eyebrow">Evidencia</span><h2>Actualización científica</h2><p>Accede a portales científicos y conserva tus resúmenes.</p><span class="dash-card__cta">Consultar fuentes →</span></a>
+      <a href="#/preferencias" class="clinical-card clinical-card--link"><span class="eyebrow">Configuración</span><h2>Personalización</h2><p>Áreas de interés, favoritos, notas, historial y tema morado.</p><span class="dash-card__cta">Personalizar →</span></a>
+      <a href="#/biblioteca" class="clinical-card clinical-card--link"><span class="eyebrow">Biblioteca</span><h2>Contenido completo</h2><p>Accede a las fichas disponibles de NANDA, NIC, NOC, vademécum y manuales.</p><span class="dash-card__cta">Abrir biblioteca →</span></a>
+      <a href="#/signos-vitales" class="clinical-card clinical-card--link"><span class="eyebrow">Pacientes</span><h2>Signos vitales</h2><p>Continúa utilizando el registro de pacientes y controles existente.</p><span class="dash-card__cta">Abrir registros →</span></a>
+      <a href="#/terminologia" class="clinical-card clinical-card--link"><span class="eyebrow">Consulta rápida</span><h2>Terminología</h2><p>Glosario de conceptos y abreviaturas comunes.</p><span class="dash-card__cta">Consultar términos →</span></a>
     </div>
 
     <div class="dash-stats">
-      <div class="stat"><strong data-count="${patients.length}">0</strong><span>Pacientes</span></div>
+      <div class="stat"><strong data-count="${patients.length}">0</strong><span>Pacientes registrados</span></div>
       <div class="stat"><strong data-count="${vitals.length}">0</strong><span>Controles de signos</span></div>
-      <div class="stat"><strong data-count="${entries.length}">0</strong><span>Entradas en biblioteca</span></div>
+      <div class="stat"><strong data-count="${entries.length}">0</strong><span>Fichas en biblioteca</span></div>
+      <div class="stat"><strong data-count="${clinical.length}">0</strong><span>Registros personales</span></div>
     </div>
 
-    ${
-      recents.length
-        ? `<div class="dash-recents">
-             <h2 class="h2-inline">Visto recientemente</h2>
-             <div class="chip-row">
-               ${recents
-                 .map(
-                   (e) => `
-                     <a href="#/biblioteca/ver/${e.id}" class="chip chip--${e.type}">
-                       <span>${escapeHtml(e.code || e.type)}</span>
-                       ${escapeHtml(e.title)}
-                     </a>`
-                 )
-                 .join('')}
-             </div>
-           </div>`
-        : ''
-    }
+    ${recents.length ? `<div class="dash-recents"><h2 class="h2-inline">Visto recientemente</h2><div class="chip-row">${recents.map((e) => `<a href="#/biblioteca/ver/${e.id}" class="chip chip--${e.type}"><span>${escapeHtml(e.code || e.type)}</span>${escapeHtml(e.title)}</a>`).join('')}</div></div>` : ''}
   `;
 
   const input = container.querySelector('#dash-search');

@@ -16,6 +16,7 @@ export const PALETTES = {
   verde: { nombre: 'Verde hospital', accent: '#3E7D5A', accent2: '#E3A93B' },
   ambar: { nombre: 'Ámbar', accent: '#B07818', accent2: '#7C4D3A' },
   grafito: { nombre: 'Grafito', accent: '#4C5B65', accent2: '#C98A2B' },
+  morado: { nombre: 'Morado', accent: '#6D45A5', accent2: '#D8B4FE' },
 };
 
 function systemDark() {
@@ -95,6 +96,8 @@ export function applyPrefs() {
   document.documentElement.dataset.theme = resolved;
   document.documentElement.dataset.themePreference = prefs.theme;
   document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'es';
+  const fontScale = Math.max(90, Math.min(125, Number(prefs.fontScale) || 100));
+  document.documentElement.style.fontSize = `${fontScale}%`;
   document.title =
     prefs.lang === 'en'
       ? 'NurseCore — Nursing management system'

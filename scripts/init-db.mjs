@@ -33,13 +33,45 @@ function desajuste(anterior) {
   );
 }
 
-async function aplicar(ejecutar) {
+async function migrarV1aV2(ejecutar, consultar) {
+  /* v2 añade los signos estructurados a los casos del estudiante y una tabla
+     JSON genérica para PAE, documentación, CRED y notas profesionales. */
+  const columnas = config.esSqlite
+    ? await consultar('PRAGMA table_info(casos)')
+    : await consultar("SHOW COLUMNS FROM casos LIKE 'signos_json'");
+  const existe = config.esSqlite
+    ? columnas.some((col) => col.name === 'signos_json')
+    : columnas.length > 0;
+  if (!existe) {
+    await ejecutar(config.esSqlite
+      ? 'ALTER TABLE casos ADD COLUMN signos_json TEXT NULL'
+      : 'ALTER TABLE casos ADD COLUMN signos_json JSON NULL');
+  }
+
+  const nuevas = sentenciasDelEsquema().filter((sql) => /registros_clinicos/.test(sql));
+  for (const sentencia of nuevas) await ejecutar(sentencia);
+}
+
+async function aplicar(ejecutar, consultar) {
   const anterior = await versionEnBase();
-  if (anterior > 0 && anterior !== VERSION_ESQUEMA) throw desajuste(anterior);
+  if (anterior > VERSION_ESQUEMA) {
+    throw new Error(`La base tiene el esquema v${anterior} y este código solo admite hasta v${VERSION_ESQUEMA}. Actualiza la aplicación.`);
+  }
 
   if (anterior === VERSION_ESQUEMA) {
     console.log(`  · Esquema v${VERSION_ESQUEMA} ya aplicado: no se ejecuta nada.`);
     return 0;
+  }
+
+  if (anterior === 1 && VERSION_ESQUEMA === 2) {
+    console.log('  · Migrando esquema v1 → v2…');
+    await migrarV1aV2(ejecutar, consultar);
+    await registrarVersion();
+    console.log('  · Migración terminada: esquema v2.');
+    return 2;
+  }
+  if (anterior !== 0) {
+    throw new Error(`No existe una migración automática desde el esquema v${anterior}.`);
   }
 
   const sentencias = sentenciasDelEsquema();
@@ -59,11 +91,11 @@ async function aplicar(ejecutar) {
 }
 
 async function porSqlite() {
-  const { initPool, ejecutar, cerrar, rutaBase } = await import('../server/db.mjs');
+  const { initPool, ejecutar, todos, cerrar, rutaBase } = await import('../server/db.mjs');
   const archivo = rutaBase();
   if (archivo !== ':memory:') mkdirSync(path.dirname(archivo), { recursive: true });
   await initPool();
-  const total = await aplicar((sentencia) => ejecutar(sentencia));
+  const total = await aplicar((sentencia) => ejecutar(sentencia), (sql) => todos(sql));
   await cerrar();
   console.log(`\nBase de datos «${path.relative(config.root, archivo)}» lista (v${VERSION_ESQUEMA}, ${total} sentencias).`);
 }
@@ -88,9 +120,9 @@ async function porMysql() {
 
   /* A partir de aquí la conexión se maneja con la misma interfaz que el pool
      de SQLite, así que aplicar() no necesita saber contra cuál está hablando. */
-  const { setPool, cerrar } = await import('../server/db.mjs');
+  const { setPool, cerrar, todos, ejecutar } = await import('../server/db.mjs');
   setPool(conn, 'mysql');
-  const total = await aplicar((sentencia) => conn.query(sentencia));
+  const total = await aplicar((sentencia) => conn.query(sentencia), (sql) => todos(sql));
   await cerrar();
   console.log(`\nBase de datos «${config.db.nombre}» lista (v${VERSION_ESQUEMA}, ${total} sentencias).`);
 }

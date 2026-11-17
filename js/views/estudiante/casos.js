@@ -18,6 +18,12 @@ function prettyDate(ts) {
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
 
+function numberOrNull(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 function casoHtml(c, index, total) {
   return `
     <article class="ficha ficha--caso">
@@ -77,6 +83,20 @@ export function render(container) {
               <input id="caso-paciente" name="paciente" type="text" placeholder="Ej. Mujer, 45 años" />
             </div>
           </div>
+          <div class="stu-panel stu-panel--embedded">
+            <h3 class="stu-subhead">Signos vitales</h3>
+            <p class="stu-hint">Registra los datos disponibles; deja en blanco lo que no se haya medido.</p>
+            <div class="field-row">
+              <div class="field"><label for="caso-fc">Frecuencia cardíaca (lpm)</label><input id="caso-fc" name="fc" type="number" min="0" max="300" step="1" placeholder="Ej. 82" /></div>
+              <div class="field"><label for="caso-fr">Frecuencia respiratoria (rpm)</label><input id="caso-fr" name="fr" type="number" min="0" max="100" step="1" placeholder="Ej. 18" /></div>
+              <div class="field"><label for="caso-spo2">SpO₂ (%)</label><input id="caso-spo2" name="spo2" type="number" min="0" max="100" step="1" placeholder="Ej. 98" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="caso-pas">PA sistólica (mmHg)</label><input id="caso-pas" name="paSistolica" type="number" min="0" max="300" placeholder="Ej. 120" /></div>
+              <div class="field"><label for="caso-pad">PA diastólica (mmHg)</label><input id="caso-pad" name="paDiastolica" type="number" min="0" max="200" placeholder="Ej. 80" /></div>
+              <div class="field"><label for="caso-temp">Temperatura (°C)</label><input id="caso-temp" name="temperatura" type="number" min="25" max="45" step="0.1" placeholder="Ej. 36.5" /></div>
+            </div>
+          </div>
           <div class="field">
             <label for="caso-situacion">Situación clínica</label>
             <textarea id="caso-situacion" name="situacion" rows="4" required placeholder="Motivo de consulta, antecedentes, signos y síntomas…"></textarea>
@@ -134,6 +154,14 @@ export function render(container) {
         </div>
         <div class="modal__body modal__body--caso">
           <span class="ficha__sub">${escapeHtml(caso.area || 'General')}${caso.paciente ? ` · ${escapeHtml(caso.paciente)}` : ''}</span>
+          ${caso.signosVitales && Object.values(caso.signosVitales).some((v) => v !== null && v !== undefined && v !== '') ? `
+            <h3 class="stu-subhead">Signos vitales</h3>
+            <div class="clinical-vitals-grid">
+              ${[['FC','fc','lpm'],['FR','fr','rpm'],['PA','pa','mmHg'],['SpO₂','spo2','%'],['Temperatura','temperatura','°C']].map(([label,key,unit]) => {
+                const value = key === 'pa' ? `${caso.signosVitales.paSistolica || '—'}/${caso.signosVitales.paDiastolica || '—'}` : (caso.signosVitales[key] ?? '—');
+                return `<span><small>${label}</small><strong>${escapeHtml(value)} ${unit}</strong></span>`;
+              }).join('')}
+            </div>` : ''}
           <h3 class="stu-subhead">Situación clínica</h3>
           <p class="caso-cuerpo">${escapeHtml(caso.situacion)}</p>
           ${caso.preguntas ? `<h3 class="stu-subhead">Preguntas</h3><p class="caso-cuerpo">${escapeHtml(caso.preguntas)}</p>` : ''}
@@ -171,6 +199,14 @@ export function render(container) {
       titulo: String(data.get('titulo') || '').trim(),
       area: String(data.get('area') || 'General'),
       paciente: String(data.get('paciente') || '').trim(),
+      signosVitales: {
+        fc: numberOrNull(data.get('fc')),
+        fr: numberOrNull(data.get('fr')),
+        paSistolica: numberOrNull(data.get('paSistolica')),
+        paDiastolica: numberOrNull(data.get('paDiastolica')),
+        spo2: numberOrNull(data.get('spo2')),
+        temperatura: numberOrNull(data.get('temperatura')),
+      },
       situacion: String(data.get('situacion') || '').trim(),
       preguntas: String(data.get('preguntas') || '').trim(),
       respuesta: String(data.get('respuesta') || '').trim(),

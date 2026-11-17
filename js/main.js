@@ -12,6 +12,11 @@ import { arrancarSincronia } from './sync.js';
 import { applyPrefs } from './theme.js';
 
 async function boot() {
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      console.warn('NurseCore offline: no se pudo registrar el Service Worker.', error);
+    });
+  }
   try {
     await initStorage();
   } catch (e) {

@@ -133,12 +133,13 @@ const CONTENIDO = {
     { id: 'fc-2', pregunta: 'Glasgow', respuesta: 'Ocular, verbal, motora', tema: 'Neuro', estudiada: false, repasos: 0 },
   ],
   mood: [{ fecha: '2026-10-06', emoji: '🙂', nota: 'Día largo' }],
-  casos: [{ id: 'caso-1', titulo: 'Shock séptico', area: 'Crítico', paciente: 'HC-1', situacion: 's', preguntas: 'p', respuesta: 'r', creado: 1760000000000 }],
+  casos: [{ id: 'caso-1', titulo: 'Shock séptico', area: 'Crítico', paciente: 'HC-1', situacion: 's', preguntas: 'p', respuesta: 'r', signosVitales: { fc: 118, fr: 24, paSistolica: 90, paDiastolica: 55, spo2: 93, temperatura: 38.1 }, creado: 1760000000000 }],
   pacientes: [{ id: 'pac-1', hc: 'HC-1', cama: '12', nombres: 'María', apellidoPaterno: 'Quispe', apellidoMaterno: 'Ticona' }],
   vitals: [
     { id: 'sv-1', patientId: 'pac-1', fecha: '2026-10-06', hora: '09:30', temperatura: 37.2, paSistolica: 120, paDiastolica: 78, fc: 74, fr: 16, spo2: 97, peso: 62.5, observaciones: 'Estable' },
     { id: 'sv-2', patientId: 'pac-1', fecha: '2026-10-06', hora: '15:00', temperatura: 38.4, paSistolica: 128, paDiastolica: 82, fc: 96, fr: 20, spo2: 94, peso: null, observaciones: '' },
   ],
+  clinica: [{ id: 'clin-1', tipo: 'cred-control', titulo: 'CRED · P-1', fecha: '2026-10-06', datos: { edad: '2 meses, 0 días', peso: 5.2, talla: 58.1 }, creado: 1760000000000 }],
   customLib: [
     { id: 'cus-1', type: 'manual', code: 'P-1', title: 'Curación propia', tags: ['propio', 'curación'], sections: [{ h: 'Antes', c: 'x' }, { h: 'Después', c: 'y' }] },
   ],
@@ -163,14 +164,14 @@ bloque('Esquema real de SQLite');
   });
   assert(error === null, `las ${sentencias.length} sentencias del esquema corren sin error${error ? ': ' + error.message : ''}`);
 
-  const tablas = (await todos("SELECT name FROM sqlite_master WHERE type = 'table'")).map((r) => r.name);
+  const tablas = (await todos("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")).map((r) => r.name);
   const ESPERADAS = [
     'cuentas', 'sesiones', 'perfiles', 'practicas', 'estudio_sesiones', 'evaluaciones', 'eventos', 'flashcards',
     'animos', 'casos', 'pacientes', 'signos_vitales', 'favoritos', 'recientes', 'descargas', 'libro_entradas',
-    'esquema',
+    'esquema', 'registros_clinicos',
   ];
   const faltan = ESPERADAS.filter((t) => !tablas.includes(t));
-  assert(faltan.length === 0, `las 17 tablas existen${faltan.length ? ', faltan: ' + faltan.join(', ') : ''}`);
+  assert(faltan.length === 0 && tablas.length === 18, `las 18 tablas existen${faltan.length ? ', faltan: ' + faltan.join(', ') : ''}`);
 
   const indices = (await todos("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'")).map((r) => r.name);
   assert(indices.length >= 8, `los índices del esquema mysql también existen aquí (${indices.length})`);
@@ -223,7 +224,7 @@ let cuentaId = 0;
   assert((await api('GET', '/api/auth/med')).statusCode === 401, 'sin cookie no hay sesión');
 
   const guardado = await api('POST', '/api/datos', CONTENIDO, token);
-  assert(guardado.statusCode === 200 && guardado.datos.sincronizado.length === 12, 'las 12 colecciones se sincronizan');
+  assert(guardado.statusCode === 200 && guardado.datos.sincronizado.length === 13, 'las 13 colecciones se sincronizan');
 
   const datos = await api('GET', '/api/datos', undefined, token);
   const leido = datos.datos;
@@ -239,6 +240,8 @@ let cuentaId = 0;
   assert(leido.customLib[0].tags[1] === 'curación' && leido.customLib[0].sections.length === 2, 'tags y secciones JSON se reconstruyen');
   assert(leido.vitals[1].peso === null && leido.vitals[0].temperatura === 37.2, 'los nulos y decimales de signos vitales se respetan');
   assert(leido.casos[0].creado === 1760000000000, 'el milisegundos del caso vuelve como número');
+  assert(leido.casos[0].signosVitales.fc === 118 && leido.casos[0].signosVitales.spo2 === 93, 'los signos vitales del caso se conservan en JSON');
+  assert(leido.clinica[0].tipo === 'cred-control' && leido.clinica[0].datos.peso === 5.2, 'registros clínicos se conservan en SQLite');
   assert(leido.lib.favs[1] === 'NIC-002' && leido.lib.downloads[0] === 'manual-esquema-2026', 'favoritos y descargas conservan el orden');
   assert(leido.lib.downloadedTs['manual-esquema-2026'] === 1760000000000, 'la marca de tiempo de descarga es número');
   assert(leido.events[0].tipo === 'Práctica clínica', 'los eventos traen su tipo');

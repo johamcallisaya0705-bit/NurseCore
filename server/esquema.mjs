@@ -19,7 +19,7 @@ const ARCHIVOS = { mysql: 'schema.mysql.sql', sqlite: 'schema.sqlite.sql' };
    nada, y si la base está más atrasada se detiene en vez de dejar tablas
    a medio actualizar (los CREATE IF NOT EXISTS nunca alteran una tabla que
    ya existe). */
-export const VERSION_ESQUEMA = 1;
+export const VERSION_ESQUEMA = 3;
 
 export function archivoEsquema() {
   return path.join(config.root, 'server', ARCHIVOS[config.motor]);

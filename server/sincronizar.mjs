@@ -108,7 +108,7 @@ export const COLECCIONES = {
   casos: {
     tabla: 'casos',
     orden: 'id DESC',
-    columnas: ['cuenta_id', 'cliente_id', 'titulo', 'area', 'paciente', 'situacion', 'preguntas', 'respuesta', 'creado_ms'],
+    columnas: ['cuenta_id', 'cliente_id', 'titulo', 'area', 'paciente', 'situacion', 'preguntas', 'respuesta', 'signos_json', 'creado_ms'],
     fila: (c, i) => [
       c,
       texto(i.id),
@@ -118,6 +118,7 @@ export const COLECCIONES = {
       nuloTexto(i.situacion),
       nuloTexto(i.preguntas),
       nuloTexto(i.respuesta),
+      json(i.signosVitales ?? null),
       num(i.creado),
     ],
     leer: (f) => ({
@@ -128,22 +129,22 @@ export const COLECCIONES = {
       situacion: f.situacion || '',
       preguntas: f.preguntas || '',
       respuesta: f.respuesta || '',
+      signosVitales: leerJson(f.signos_json, null),
       creado: f.creado_ms === null ? undefined : Number(f.creado_ms),
     }),
   },
   pacientes: {
     tabla: 'pacientes',
     orden: 'id ASC',
-    columnas: ['cuenta_id', 'cliente_id', 'hc', 'cama', 'nombres', 'apellido_paterno', 'apellido_materno'],
-    fila: (c, i) => [
-      c,
-      texto(i.id),
-      texto(i.hc),
-      texto(i.cama),
-      texto(i.nombres),
-      texto(i.apellidoPaterno),
-      texto(i.apellidoMaterno),
-    ],
+    columnas: ['cuenta_id', 'cliente_id', 'hc', 'cama', 'nombres', 'apellido_paterno', 'apellido_materno', 'datos_json'],
+    fila: (c, i) => {
+      const basicos = new Set(['id', 'hc', 'cama', 'nombres', 'apellidoPaterno', 'apellidoMaterno']);
+      const extras = {};
+      for (const [k, v] of Object.entries(i || {})) {
+        if (!basicos.has(k)) extras[k] = v;
+      }
+      return [c, texto(i.id), texto(i.hc), texto(i.cama), texto(i.nombres), texto(i.apellidoPaterno), texto(i.apellidoMaterno), json(Object.keys(extras).length ? extras : null)];
+    },
     leer: (f) => ({
       id: f.cliente_id,
       hc: f.hc || '',
@@ -151,6 +152,7 @@ export const COLECCIONES = {
       nombres: f.nombres || '',
       apellidoPaterno: f.apellido_paterno || '',
       apellidoMaterno: f.apellido_materno || '',
+      ...leerJson(f.datos_json, {}),
     }),
   },
   vitals: {
@@ -214,6 +216,20 @@ export const COLECCIONES = {
       tags: leerJson(f.tags, []),
       sections: leerJson(f.sections, []),
       custom: true,
+    }),
+  },
+  clinica: {
+    tabla: 'registros_clinicos',
+    orden: 'creado_ms DESC, id DESC',
+    columnas: ['cuenta_id', 'cliente_id', 'tipo', 'titulo', 'fecha', 'datos_json', 'creado_ms'],
+    fila: (c, i) => [c, texto(i.id), texto(i.tipo), texto(i.titulo), nuloTexto(i.fecha), json(i.datos ?? {}), num(i.creado)],
+    leer: (f) => ({
+      id: f.cliente_id,
+      tipo: f.tipo || '',
+      titulo: f.titulo || '',
+      fecha: f.fecha || '',
+      datos: leerJson(f.datos_json, {}),
+      creado: f.creado_ms === null ? undefined : Number(f.creado_ms),
     }),
   },
 };
