@@ -403,16 +403,66 @@ function todayIso() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/* --- Perfil académico --- */
+/* --- Perfil académico / cuenta --- */
 
-const DEFAULT_PROFILE = { universidad: '', semestre: '', codigo: '', foto: '' };
+const DEFAULT_PROFILE = {
+  universidad: '',
+  semestre: '',
+  codigo: '',
+  foto: '',
+  avatar: '',
+  telefono: '',
+  correoInstitucional: '',
+  correoPersonal: '',
+  codigoUsuario: '',
+  codigoColegio: '',
+  nombreBloqueado: false,
+  nombreEditadoAt: '',
+  institucionCambioDoc: null,
+  historialCuenta: [],
+};
+
+function genCodigoUsuario() {
+  const n = Math.floor(100000 + Math.random() * 900000);
+  return 'NC-' + n;
+}
 
 export function getProfile() {
-  return { ...DEFAULT_PROFILE, ...perUser('perfil', {}) };
+  const p = { ...DEFAULT_PROFILE, ...perUser('perfil', {}) };
+  if (!p.codigoUsuario && p.codigo) p.codigoUsuario = p.codigo;
+  if (!p.codigoUsuario) {
+    p.codigoUsuario = genCodigoUsuario();
+    if (userKey()) savePerUser('perfil', p);
+  }
+  if (!Array.isArray(p.historialCuenta)) p.historialCuenta = [];
+  return p;
 }
 
 export function saveProfile(profile) {
-  savePerUser('perfil', profile);
+  const current = getProfile();
+  const next = { ...current, ...profile };
+  if (!next.codigoUsuario) next.codigoUsuario = current.codigoUsuario || genCodigoUsuario();
+  savePerUser('perfil', next);
+}
+
+export function canEditName() {
+  const p = getProfile();
+  return !p.nombreBloqueado;
+}
+
+export function markNameEdited() {
+  const p = getProfile();
+  if (p.nombreBloqueado) return p;
+  const next = { ...p, nombreBloqueado: true, nombreEditadoAt: new Date().toISOString() };
+  savePerUser('perfil', next);
+  return next;
+}
+
+export function pushAccountHistory(entry) {
+  const p = getProfile();
+  const list = Array.isArray(p.historialCuenta) ? p.historialCuenta : [];
+  list.unshift({ id: uid('hist'), fecha: new Date().toISOString(), ...entry });
+  savePerUser('perfil', { ...p, historialCuenta: list.slice(0, 50) });
 }
 
 export function updateUserName(nombre) {

@@ -6,18 +6,21 @@
    Profesional), el tema y la búsqueda rápida.
    ============================================ */
 
-import { currentUser, rolLabel, addSearchHistory } from './store.js';
+import { currentUser, rolLabel, addSearchHistory, getProfile } from './store.js';
 import { cerrarSesion } from './sync.js';
 import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
 import { applyPrefs, toggleTheme } from './theme.js';
 import { staggerCards, animateCounters } from './anim.js';
+import { nursecoreLogoBlock } from './components/nursecore-logo.js';
 
 import * as loginView from './views/login.js';
 import * as dashboardView from './views/dashboard.js';
 import * as bibliotecaView from './views/biblioteca.js';
 import * as signosVitalesView from './views/signos-vitales.js';
 import * as sobreNosotrosView from './views/sobre-nosotros.js';
+import * as cuentaView from './views/cuenta.js';
+import * as configView from './views/configuracion.js';
 
 import * as estDashboardView from './views/estudiante/dashboard.js';
 import * as estBibliotecaView from './views/estudiante/biblioteca.js';
@@ -50,14 +53,14 @@ import * as profInventarioView from './views/profesional/inventario.js';
 const STUDENT_ROUTES = new Set([
   '/inicio', '/biblioteca', '/biblioteca/ver',
   '/anatomia', '/calculadora', '/calculadoras-clinicas',
-  '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/configuracion',
+  '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/cuenta', '/configuracion',
   '/sobre-nosotros', '/nursecore-ai',
 ]);
 
 const PROFESSIONAL_ROUTES = new Set([
   '/inicio', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
   '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
-  '/calculadoras-clinicas', '/actualizacion', '/cred', '/preferencias', '/sobre-nosotros',
+  '/calculadoras-clinicas', '/actualizacion', '/cred', '/cuenta', '/configuracion', '/preferencias', '/sobre-nosotros',
   '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario',
 ]);
 
@@ -76,7 +79,8 @@ const TITLES = {
   '/estado-animo': 'State of mind',
 
   '/perfil': 'Mi perfil',
-  '/configuracion': 'Ajustar colores',
+  '/cuenta': 'Mi cuenta',
+  '/configuracion': 'Configuración',
   '/signos-vitales': 'Signos vitales',
   '/guias': 'Guías de procedimientos',
   '/pae': 'Proceso de Atención de Enfermería',
@@ -129,7 +133,8 @@ function resolveView(route, user) {
       '/estado-animo': estEstadoView,
 
       '/perfil': estPerfilView,
-      '/configuracion': estConfigView,
+      '/configuracion': configView,
+  '/cuenta': cuentaView,
     };
     if (studentMap[route.path]) return studentMap[route.path];
   }
@@ -153,11 +158,17 @@ function resolveView(route, user) {
     '/vacunacion': profVacunacionView,
     '/recordatorios': profRecordatoriosView,
     '/nursecore-ai': profAiView,
-    '/preferencias': profPreferenciasView,
+    '/cuenta': cuentaView,
+    '/configuracion': configView,
+    '/preferencias': configView,
     '/sobre-nosotros': sobreNosotrosView,
     '/login': loginView,
   };
   return map[route.path] || null;
+}
+
+export function forceShellRefresh() {
+  currentShell = false;
 }
 
 export function navigate(hash) {
@@ -225,7 +236,8 @@ export function render() {
     container.classList.add('route-in');
   } else {
     app.className = 'app';
-    if (!currentShell) renderShell(user);
+    if (!currentShell) { renderShell(user); bindUserMenu(); }
+    else { refreshUserShell(user); }
     const viewEl = document.getElementById('view');
     currentShell = true;
     currentCleanup = view.render(viewEl, params);
@@ -358,9 +370,9 @@ function renderShell(user) {
   app.innerHTML = `
     <div class="app-shell">
       <aside class="app-sidebar">
-        <a href="#/inicio" class="app-brand">
-          <img src="assets/nursecore-icon.png" alt="" />
-          <span>NurseCore</span>
+        <a href="#/inicio" class="app-brand" aria-label="NurseCore inicio">
+          <span class="app-brand__mark" aria-hidden="true">${nursecoreLogoBlock({ animate: false, showWordmark: false })}</span>
+          <span class="app-brand__name">NurseCore</span>
         </a>
 
         <nav class="app-nav">
@@ -390,10 +402,27 @@ function renderShell(user) {
             <div class="app-consult__results" hidden></div>
           </div>
 
-          <div class="app-user">
-            <span class="app-user__rol">${rolLabel(user.rol)}</span>
-            <span class="app-user__name">${user.nombre}</span>
-            <span class="app-user__avatar" aria-hidden="true">${(user.nombre || '?').trim().charAt(0).toUpperCase()}</span>
+          <div class="app-user-menu" id="user-menu">
+            <button type="button" class="app-user app-user--trigger" id="user-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Abrir menú de cuenta">
+              <span class="app-user__rol">${rolLabel(user.rol)}</span>
+              <span class="app-user__name">${escapeHtml(user.nombre)}</span>
+              <span class="app-user__avatar" aria-hidden="true">${(() => { const p = getProfile(); const foto = p && p.foto; if (foto) return '<img src="' + escapeHtml(foto) + '" alt="" class="app-user__avatar-img" />'; return escapeHtml((user.nombre || '?').trim().charAt(0).toUpperCase()); })()}</span>
+            </button>
+            <div class="app-user-menu__dropdown" id="user-menu-dropdown" role="menu" hidden>
+              <button type="button" class="app-user-menu__item" role="menuitem" data-user-menu="cuenta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span>Mi cuenta</span>
+              </button>
+              <button type="button" class="app-user-menu__item" role="menuitem" data-user-menu="configuracion">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8-.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a1 1 0 0 0 1-.6 1 1 0 0 0-.2-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.8-.2 1 1 0 0 0 .2-.6V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1 1 1 1 0 0 0 1.8.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0 .2 1.8 1 1 0 0 0 .6.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-1 .6Z"/></svg>
+                <span>Configuración</span>
+              </button>
+              <div class="app-user-menu__sep"></div>
+              <button type="button" class="app-user-menu__item app-user-menu__item--danger" role="menuitem" data-user-menu="logout">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -439,6 +468,86 @@ function updateNetworkState() {
   const online = typeof navigator === 'undefined' || navigator.onLine;
   badge.textContent = online ? 'En línea' : 'Sin internet · modo local';
   badge.classList.toggle('is-offline', !online);
+}
+
+export function refreshUserShell(user = currentUser()) {
+  if (!user) return;
+  const nameEl = document.querySelector('.app-user__name');
+  const avatarEl = document.querySelector('.app-user__avatar');
+  const rolEl = document.querySelector('.app-user__rol');
+  if (nameEl) nameEl.textContent = user.nombre || '';
+  if (rolEl) rolEl.textContent = rolLabel(user.rol);
+  if (avatarEl) {
+    const p = getProfile();
+    if (p && p.foto) {
+      avatarEl.innerHTML = '<img src="' + escapeHtml(p.foto) + '" alt="" class="app-user__avatar-img" />';
+    } else {
+      avatarEl.textContent = (user.nombre || '?').trim().charAt(0).toUpperCase();
+    }
+  }
+}
+
+function bindUserMenu() {
+  const trigger = document.getElementById('user-menu-trigger');
+  const dropdown = document.getElementById('user-menu-dropdown');
+  const wrap = document.getElementById('user-menu');
+  if (!trigger || !dropdown || !wrap) return;
+
+  const close = () => {
+    dropdown.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    wrap.classList.remove('is-open');
+  };
+  const open = () => {
+    dropdown.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    wrap.classList.add('is-open');
+  };
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (dropdown.hidden) open(); else close();
+  });
+
+  dropdown.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-user-menu]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-user-menu');
+    close();
+    if (action === 'cuenta') { navigate('/cuenta'); return; }
+    if (action === 'configuracion') { navigate('/configuracion'); return; }
+    if (action === 'logout') {
+      cerrarSesion();
+      currentShell = false;
+      notify('Sesión cerrada. ¡Hasta pronto!', 'info');
+      window.location.hash = '/login';
+    }
+  });
+
+  if (!window.__ncUserMenuBound) {
+    window.__ncUserMenuBound = true;
+    document.addEventListener('click', (e) => {
+      const w = document.getElementById('user-menu');
+      const d = document.getElementById('user-menu-dropdown');
+      const t = document.getElementById('user-menu-trigger');
+      if (!w || !d || !t) return;
+      if (w.contains(e.target)) return;
+      d.hidden = true;
+      t.setAttribute('aria-expanded', 'false');
+      w.classList.remove('is-open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const w = document.getElementById('user-menu');
+      const d = document.getElementById('user-menu-dropdown');
+      const t = document.getElementById('user-menu-trigger');
+      if (!d || d.hidden) return;
+      d.hidden = true;
+      t?.setAttribute('aria-expanded', 'false');
+      w?.classList.remove('is-open');
+      t?.focus();
+    });
+  }
 }
 
 function bindQuickSearch(app) {

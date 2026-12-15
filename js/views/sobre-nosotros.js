@@ -8,6 +8,7 @@
 
 import { initHero } from '../hero-particles.js';
 import { initScrollAnimations } from '../scroll-animations.js';
+import { nursecoreLogoBlock, initNurseCoreLogo } from '../components/nursecore-logo.js';
 
 export function render(container) {
   const tpl = document.getElementById('tpl-sobre-nosotros');
@@ -18,6 +19,12 @@ export function render(container) {
 
   container.innerHTML = '';
   container.appendChild(tpl.content.cloneNode(true));
+
+  const logoSlot = container.querySelector('[data-sobre-logo]');
+  if (logoSlot) {
+    logoSlot.innerHTML = nursecoreLogoBlock({ animate: true, showWordmark: true, size: 'lg', showReplay: false });
+    initNurseCoreLogo(logoSlot);
+  }
 
   const back = document.createElement('a');
   back.className = 'back-to-app';

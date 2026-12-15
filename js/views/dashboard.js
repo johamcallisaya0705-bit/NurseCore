@@ -7,6 +7,7 @@
 import { currentUser, rolLabel, getPatients, getVitals, getRecents, getClinicalRecords } from '../store.js';
 import { getEntry, allEntries } from '../library.js';
 import { escapeHtml } from '../router.js';
+import { academicAgendaMarkup, mountAcademicAgenda } from '../components/academic-agenda.js';
 
 export function render(container) {
   const user = currentUser();
@@ -34,6 +35,8 @@ export function render(container) {
         <div id="dash-results" class="dash-results" hidden></div>
       </div>
     </div>
+
+    ${academicAgendaMarkup({ title: 'Mi Agenda Académica', addLabel: '+ Agregar evento' })}
 
     <div class="clinical-grid clinical-grid--dashboard">
       <a href="#/guias" class="clinical-card clinical-card--link"><span class="eyebrow">Procedimientos</span><h2>Guías clínicas</h2><p>Consulta procedimientos organizados por etapa de vida.</p><span class="dash-card__cta">Abrir guías →</span></a>
@@ -130,4 +133,6 @@ export function render(container) {
     results.innerHTML = '<p class="dash-result--empty">Escribe algo para buscar.</p>';
     results.hidden = false;
   }
+
+  mountAcademicAgenda(container);
 }

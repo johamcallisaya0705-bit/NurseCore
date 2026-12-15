@@ -1,0 +1,153 @@
+/* ============================================
+   nursecore-logo.css
+   Logo animado de NurseCore.
+   Variables conectadas al tema de la app.
+   ============================================ */
+
+.nc-logo {
+  --logo-teal: #167d82;
+  --logo-teal-soft: #eaf4f3;
+  --logo-ink: #1f3a40;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Tema oscuro de la app */
+html[data-theme='dark'] .nc-logo {
+  --logo-teal: #3fb5ba;
+  --logo-teal-soft: #183533;
+  --logo-ink: #e6f2f2;
+}
+
+.nc-logo__svg {
+  width: min(100%, 360px);
+  height: auto;
+  display: block;
+}
+
+/* Tamaños opcionales */
+.nc-logo--sm .nc-logo__svg { width: min(100%, 180px); }
+.nc-logo--md .nc-logo__svg { width: min(100%, 280px); }
+.nc-logo--lg .nc-logo__svg { width: min(100%, 420px); }
+
+/* Elementos */
+.nc-logo__ring {
+  fill: none;
+  stroke: var(--logo-teal);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 440;
+  stroke-dashoffset: 440;
+  transform: rotate(-90deg);
+  transform-origin: 159px 104px;
+}
+
+.nc-logo__disc {
+  fill: var(--logo-teal-soft);
+  opacity: 0;
+}
+
+.nc-logo__cross {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nc-logo__bar {
+  fill: var(--logo-teal);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nc-logo__bar--v { transform: scaleY(0); }
+.nc-logo__bar--h { transform: scaleX(0); }
+
+.nc-logo__word {
+  fill: var(--logo-ink);
+  font-family: var(--font-display, 'Fraunces'), Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 56px;
+  opacity: 0;
+  transform: translateX(-14px);
+}
+
+/* Animación (se activa con .is-playing) */
+.nc-logo__svg.is-playing .nc-logo__ring {
+  animation: nc-logo-draw 1s ease-out forwards;
+}
+.nc-logo__svg.is-playing .nc-logo__disc {
+  animation: nc-logo-fade .6s .4s ease-out forwards;
+}
+.nc-logo__svg.is-playing .nc-logo__cross {
+  animation: nc-logo-spin 1.1s .6s cubic-bezier(.22, 1, .36, 1) both;
+}
+.nc-logo__svg.is-playing .nc-logo__bar--v {
+  animation: nc-logo-grow-y .6s .6s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+.nc-logo__svg.is-playing .nc-logo__bar--h {
+  animation: nc-logo-grow-x .6s .95s cubic-bezier(.34, 1.56, .64, 1) forwards;
+}
+.nc-logo__svg.is-playing .nc-logo__word {
+  animation: nc-logo-slide .7s 1.5s ease-out forwards;
+}
+
+@keyframes nc-logo-draw { to { stroke-dashoffset: 0; } }
+@keyframes nc-logo-fade { to { opacity: 1; } }
+@keyframes nc-logo-spin { from { transform: rotate(-90deg); } to { transform: rotate(0); } }
+@keyframes nc-logo-grow-y { to { transform: scaleY(1); } }
+@keyframes nc-logo-grow-x { to { transform: scaleX(1); } }
+@keyframes nc-logo-slide { to { opacity: 1; transform: translateX(0); } }
+
+/* Estado final estático (sin clase is-playing) */
+.nc-logo__svg:not(.is-playing) .nc-logo__ring { stroke-dashoffset: 0; }
+.nc-logo__svg:not(.is-playing) .nc-logo__disc { opacity: 1; }
+.nc-logo__svg:not(.is-playing) .nc-logo__bar--v { transform: scaleY(1); }
+.nc-logo__svg:not(.is-playing) .nc-logo__bar--h { transform: scaleX(1); }
+.nc-logo__svg:not(.is-playing) .nc-logo__word { opacity: 1; transform: none; }
+
+/* Accesibilidad: sin movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .nc-logo__svg .nc-logo__ring { stroke-dashoffset: 0; }
+  .nc-logo__svg .nc-logo__disc { opacity: 1; }
+  .nc-logo__svg .nc-logo__bar--v { transform: scaleY(1); }
+  .nc-logo__svg .nc-logo__bar--h { transform: scaleX(1); }
+  .nc-logo__svg .nc-logo__word { opacity: 1; transform: none; }
+  .nc-logo__svg.is-playing .nc-logo__ring,
+  .nc-logo__svg.is-playing .nc-logo__disc,
+  .nc-logo__svg.is-playing .nc-logo__cross,
+  .nc-logo__svg.is-playing .nc-logo__bar--v,
+  .nc-logo__svg.is-playing .nc-logo__bar--h,
+  .nc-logo__svg.is-playing .nc-logo__word {
+    animation: none !important;
+  }
+}
+
+/* Botón de replay (discreto) */
+.nc-logo__replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--logo-teal);
+  font: inherit;
+  font-size: 0.72rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  opacity: 0.82;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.nc-logo__replay:hover {
+  background: var(--logo-teal-soft);
+  opacity: 1;
+}
+
+.nc-logo__replay:focus-visible {
+  outline: 2px solid var(--logo-teal);
+  outline-offset: 2px;
+}

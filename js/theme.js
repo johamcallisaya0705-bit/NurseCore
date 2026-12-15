@@ -90,16 +90,26 @@ export function resetAccent() {
 
 /* ---------- Tema e idioma ---------- */
 
+const FONT_FAMILIES = {
+  sans: '"IBM Plex Sans", "Segoe UI", sans-serif',
+  serif: 'Georgia, "Times New Roman", serif',
+  mono: '"IBM Plex Mono", "SFMono-Regular", monospace',
+};
+
 export function applyPrefs() {
   const prefs = getPrefs();
   const resolved = resolveTheme(prefs.theme);
+  const lang = prefs.langApp || prefs.lang || 'es';
   document.documentElement.dataset.theme = resolved;
   document.documentElement.dataset.themePreference = prefs.theme;
-  document.documentElement.lang = prefs.lang === 'en' ? 'en' : 'es';
+  document.documentElement.lang = lang === 'en' ? 'en' : 'es';
   const fontScale = Math.max(90, Math.min(125, Number(prefs.fontScale) || 100));
   document.documentElement.style.fontSize = `${fontScale}%`;
+  const customFont = FONT_FAMILIES[prefs.fontFamily];
+  if (customFont) document.documentElement.style.setProperty('--font-body', customFont);
+  else document.documentElement.style.removeProperty('--font-body');
   document.title =
-    prefs.lang === 'en'
+    lang === 'en'
       ? 'NurseCore — Nursing management system'
       : 'NurseCore — Sistema de gestión para enfermería';
   const accent = getAccentState();
@@ -115,7 +125,7 @@ export function setTheme(mode) {
 
 export function setLang(lang) {
   if (!['es', 'en'].includes(lang)) lang = 'es';
-  savePrefs({ ...getPrefs(), lang });
+  savePrefs({ ...getPrefs(), lang, langApp: lang });
   applyPrefs();
 }
 
@@ -126,5 +136,7 @@ export function toggleTheme() {
 }
 
 export function t(es, en) {
-  return getPrefs().lang === 'en' ? en : es;
+  const prefs = getPrefs();
+  const lang = prefs.langApp || prefs.lang || 'es';
+  return lang === 'en' ? en : es;
 }

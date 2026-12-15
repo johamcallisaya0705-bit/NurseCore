@@ -14,7 +14,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const SKIN_COLOR = 0xa8cfc8;
 const SELECTED = 0xff9d1c;
 const HOVER = 0xffc24d;
 
@@ -29,13 +28,15 @@ export function canUseWebGL() {
 
 function skinMat() {
   return new THREE.MeshStandardMaterial({
-    color: SKIN_COLOR,
+    color: 0x7fb0a9,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.34,
     depthWrite: false,
     side: THREE.DoubleSide,
-    roughness: 0.6,
-    metalness: 0.05,
+    roughness: 0.55,
+    metalness: 0.04,
+    emissive: 0x0e7f79,
+    emissiveIntensity: 0.06,
   });
 }
 
@@ -49,55 +50,67 @@ function organMat(hex) {
   });
 }
 
-/* Torso con silueta anatómica (perfil en lathe). Ocupa y: 0 -> 1.5. */
+/* Torso con silueta anatómica (perfil en lathe).
+   Hombros anchos, cintura estrecha y caderas: y = 0 (cadera) -> 1.5 (cuello). */
 function buildTorso() {
   const pts = [
-    [0.3, 0], [0.32, 0.15], [0.31, 0.3], [0.27, 0.5], [0.29, 0.7],
-    [0.31, 0.9], [0.27, 1.1], [0.2, 1.25], [0.13, 1.4], [0.11, 1.5],
+    [0.02, 0], [0.2, 0.02], [0.27, 0.1], [0.28, 0.22], [0.265, 0.38],
+    [0.245, 0.55], [0.26, 0.72], [0.29, 0.88], [0.325, 1.02], [0.345, 1.12],
+    [0.33, 1.2], [0.28, 1.26], [0.185, 1.32], [0.12, 1.4], [0.105, 1.5],
   ].map(([r, y]) => new THREE.Vector2(r, y));
-  const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), skinMat());
-  mesh.scale.set(1, 1, 0.72);
+  const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), skinMat());
+  mesh.scale.set(1, 1, 0.7);
   return mesh;
 }
 
 function buildLimbs() {
   const meshes = [];
 
-  /* Brazos colgando a los lados del torso */
-  const armGeo = new THREE.CapsuleGeometry(0.09, 0.72, 6, 16);
+  /* Brazos: del hombro a la mano. La esfera del hombro tapa la unión. */
+  const armGeo = new THREE.CapsuleGeometry(0.082, 0.62, 8, 18);
   for (const side of [-1, 1]) {
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 16), skinMat());
+    shoulder.position.set(side * 0.3, 1.13, 0);
+    meshes.push(shoulder);
+
     const arm = new THREE.Mesh(armGeo, skinMat());
-    arm.position.set(side * 0.4, 0.92, 0);
-    arm.rotation.z = side * -0.09;
+    arm.position.set(side * 0.36, 0.86, 0);
+    arm.rotation.z = side * -0.1;
     meshes.push(arm);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), skinMat());
+
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 18, 14), skinMat());
     hand.scale.set(1, 1.25, 1);
-    hand.position.set(side * 0.45, 0.42, 0);
+    hand.position.set(side * 0.39, 0.45, 0);
     meshes.push(hand);
   }
 
-  /* Piernas y pies */
-  const legGeo = new THREE.CapsuleGeometry(0.12, 1.05, 6, 16);
+  /* Piernas y pies, con la cadera redondeada para cerrar la unión */
+  const legGeo = new THREE.CapsuleGeometry(0.115, 1.0, 8, 18);
   for (const side of [-1, 1]) {
+    const hip = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 16), skinMat());
+    hip.position.set(side * 0.11, 0.04, 0);
+    meshes.push(hip);
+
     const leg = new THREE.Mesh(legGeo, skinMat());
-    leg.position.set(side * 0.14, -0.66, 0);
+    leg.position.set(side * 0.135, -0.62, 0);
     meshes.push(leg);
+
     const foot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), skinMat());
-    foot.scale.set(1.3, 0.5, 2.0);
-    foot.position.set(side * 0.14, -1.34, 0.12);
+    foot.scale.set(1.25, 0.48, 1.9);
+    foot.position.set(side * 0.14, -1.2, 0.1);
     meshes.push(foot);
   }
 
-  /* Cabeza (centro y=1.92) */
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 24), skinMat());
-  head.scale.set(1, 0.92, 0.96);
-  head.position.y = 1.92;
-  meshes.push(head);
-
-  /* Cuello */
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 20), skinMat());
+  /* Cuello y cabeza (se solapan para que no quede costura) */
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.24, 20), skinMat());
   neck.position.y = 1.52;
   meshes.push(neck);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 32, 24), skinMat());
+  head.scale.set(1, 0.95, 0.96);
+  head.position.y = 1.82;
+  meshes.push(head);
+
   return meshes;
 }
 
@@ -110,68 +123,68 @@ function buildOrgans() {
     return mesh;
   };
 
-  /* Cerebro (dos hemisferios dentro de la cabeza) */
-  const brainHemi = new THREE.SphereGeometry(0.17, 20, 16);
+  /* Cerebro: dos hemisferios dentro de la cabeza */
+  const brainHemi = new THREE.SphereGeometry(0.15, 24, 18);
   const brainL = new THREE.Mesh(brainHemi, organMat(0xd98b8b));
-  brainL.position.set(0, 1.95, -0.02);
+  brainL.position.set(0, 1.9, -0.03);
   const brainR = brainL.clone();
-  brainR.position.set(0, 1.95, 0.1);
-  brainR.scale.set(1, 0.98, 0.85);
+  brainR.position.set(0, 1.9, 0.08);
+  brainR.scale.set(1, 0.96, 0.84);
   add(brainL, 'cerebro');
   add(brainR, 'cerebro');
 
-  /* Tráquea + bronquios */
-  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.22, 12), organMat(0xc9a06a));
-  trachea.position.y = 1.18;
+  /* Tráquea y bronquios */
+  const trachea = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.042, 0.2, 14), organMat(0xc9a06a));
+  trachea.position.y = 1.36;
   add(trachea, 'pulmones');
   for (const side of [-1, 1]) {
-    const bronchio = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.22, 10), organMat(0xc9a06a));
-    bronchio.position.set(side * 0.12, 1.0, 0);
-    bronchio.rotation.z = side * 0.85;
-    add(bronchio, 'pulmones');
+    const bronquio = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.16, 10), organMat(0xc9a06a));
+    bronquio.position.set(side * 0.08, 1.24, 0);
+    bronquio.rotation.z = side * 0.7;
+    add(bronquio, 'pulmones');
   }
 
   /* Pulmones */
   for (const side of [-1, 1]) {
-    const lung = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), organMat(0xd97a8b));
-    lung.scale.set(1, 1.5, 0.8);
-    lung.position.set(side * 0.16, 0.62, -0.02);
+    const lung = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 18), organMat(0xd97a8b));
+    lung.scale.set(1, 1.3, 0.72);
+    lung.position.set(side * 0.12, 1.05, -0.02);
     add(lung, 'pulmones');
   }
 
-  /* Corazón (extrusión de forma de corazón, apex abajo-izquierda) */
+  /* Corazón: forma plana de frente, delante de los pulmones.
+     (Antes se acostaba en el plano horizontal y solo se veía de canto.) */
   const heartGeo = new THREE.ExtrudeGeometry(heartShape(), {
-    depth: 0.05,
+    depth: 0.06,
     bevelEnabled: true,
     bevelThickness: 0.02,
     bevelSize: 0.02,
     bevelSegments: 3,
   });
-  heartGeo.translate(0, 0, -0.025);
+  heartGeo.center();
   const heart = new THREE.Mesh(heartGeo, organMat(0xd64550));
-  heart.rotation.x = -Math.PI / 2;
-  heart.rotation.z = -0.45;
-  heart.scale.setScalar(0.16);
-  heart.position.set(0, 0.62, 0.09);
+  heart.rotation.z = -0.35;
+  heart.scale.setScalar(0.14);
+  heart.position.set(0.01, 1.0, 0.16);
   add(heart, 'corazon');
 
   /* Hígado */
-  const liver = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), organMat(0xb06a3a));
-  liver.scale.set(1.2, 0.55, 0.8);
-  liver.position.set(0.2, 0.3, 0.05);
+  const liver = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 18), organMat(0xb06a3a));
+  liver.scale.set(1.15, 0.5, 0.75);
+  liver.position.set(0.13, 0.72, 0.03);
   add(liver, 'higado');
 
   /* Estómago */
-  const stomach = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), organMat(0xd9a05b));
-  stomach.scale.set(1, 1.3, 0.8);
-  stomach.position.set(-0.2, 0.22, 0.03);
+  const stomach = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), organMat(0xd9a05b));
+  stomach.scale.set(0.95, 1.15, 0.7);
+  stomach.position.set(-0.12, 0.66, 0.02);
   add(stomach, 'estomago');
 
-  /* Riñones */
+  /* Riñones (dorsales, algo ocultos bajo el hígado y el estómago) */
   for (const side of [-1, 1]) {
-    const kidney = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 14), organMat(0xb05a52));
-    kidney.scale.set(0.9, 1.3, 0.8);
-    kidney.position.set(side * 0.29, 0.38, 0.12);
+    const kidney = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 16), organMat(0xb05a52));
+    kidney.scale.set(0.85, 1.3, 0.75);
+    kidney.position.set(side * 0.2, 0.62, -0.07);
     add(kidney, 'rinones');
   }
 
@@ -187,7 +200,7 @@ function heartShape() {
   return s;
 }
 
-export function createAnatomiaScene(host, { onSelect } = {}) {
+export function createAnatomiaScene(host, { onSelect, onRotateChange, autoRotate = true } = {}) {
   if (!host) throw new Error('Host vacío para la escena 3D');
 
   let renderer;
@@ -198,14 +211,14 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(host.clientWidth || 1, host.clientHeight || 1);
-  renderer.domElement.className = 'anatomia-3d__canvas';
+  renderer.domElement.className = 'anat-canvas';
   host.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 30);
-  const HOME_CAM = new THREE.Vector3(2.2, 1.5, 6.0);
-  const HOME_TARGET = new THREE.Vector3(0, 0.75, 0);
+  const HOME_CAM = new THREE.Vector3(1.4, 1.1, 4.6);
+  const HOME_TARGET = new THREE.Vector3(0, 0.45, 0);
   camera.position.copy(HOME_CAM);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.9));
@@ -224,8 +237,19 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
   controls.maxDistance = 12;
   controls.minPolarAngle = 0.3;
   controls.maxPolarAngle = 1.5;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 1.1;
+  controls.autoRotateSpeed = 0.7;
+
+  /* El giro automático puede venir apagado por accesibilidad
+     (prefers-reduced-motion); el estado se avisa a la vista. */
+  let autoRotando = false;
+
+  function setAutoRotate(v) {
+    autoRotando = !!v;
+    controls.autoRotate = autoRotando;
+    if (typeof onRotateChange === 'function') onRotateChange(autoRotando);
+  }
+
+  setAutoRotate(autoRotate);
 
   const body = new THREE.Group();
   body.add(buildTorso());
@@ -268,20 +292,24 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
 
   function glow(mesh) {
     hovered = mesh;
-    applyEmissive(mesh, HOVER, 0.45);
+    applyEmissive(mesh, HOVER, 0.32);
   }
 
   renderer.domElement.addEventListener('pointermove', (e) => {
     const hits = cast(e.clientX, e.clientY);
     const picked = hits.length ? hits[0].object : null;
-    if (picked && picked !== hovered && picked.userData.key && picked.userData.key !== selectedKey) {
-      clearGlow();
-      glow(picked);
-      renderer.domElement.style.cursor = 'pointer';
-    } else if (!picked) {
-      clearGlow();
-      renderer.domElement.style.cursor = 'grab';
-    }
+    const key = picked && picked.userData.key;
+
+    renderer.domElement.style.cursor = key ? 'pointer' : 'grab';
+
+    if (picked === hovered) return;
+    clearGlow();
+    if (key && key !== selectedKey) glow(picked);
+  });
+
+  renderer.domElement.addEventListener('pointerleave', () => {
+    clearGlow();
+    renderer.domElement.style.cursor = 'grab';
   });
 
   renderer.domElement.addEventListener('click', (e) => {
@@ -293,7 +321,8 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
   });
 
   controls.addEventListener('start', () => {
-    controls.autoRotate = false;
+    /* Al interactuar con el modelo el giro se detiene y la vista lo refleja. */
+    if (autoRotando) setAutoRotate(false);
     renderer.domElement.style.cursor = 'grabbing';
   });
   controls.addEventListener('end', () => {
@@ -305,7 +334,7 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
     selectedKey = key;
     for (const m of organs.children) {
       const on = m.userData.key === key;
-      applyEmissive(m, on ? SELECTED : 0x000000, on ? 0.55 : 0);
+      applyEmissive(m, on ? SELECTED : 0x000000, on ? 0.4 : 0);
     }
   }
 
@@ -348,10 +377,10 @@ export function createAnatomiaScene(host, { onSelect } = {}) {
       renderer.dispose();
     },
     setAutoRotate(v) {
-      controls.autoRotate = !!v;
+      setAutoRotate(v);
     },
     resetView() {
-      controls.autoRotate = false;
+      setAutoRotate(false);
       controls.target.copy(HOME_TARGET);
       camera.position.copy(HOME_CAM);
       controls.update();

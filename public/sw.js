@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nursecore-shell-v3';
+const CACHE_NAME = 'nursecore-shell-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -8,9 +8,12 @@ const APP_SHELL = [
   '/assets/nursecore-icon.png',
   '/css/app.css',
   '/css/landing.css',
+  '/css/nursecore-logo.css',
   '/js/anatomia-3d.js',
   '/js/anim.js',
   '/js/api.js',
+  '/js/components/academic-agenda.js',
+  '/js/components/nursecore-logo.js',
   '/js/data/library-data.js',
   '/js/data/library-extra.js',
   '/js/db.js',
@@ -24,6 +27,8 @@ const APP_SHELL = [
   '/js/theme.js',
   '/js/toast.js',
   '/js/views/biblioteca.js',
+  '/js/views/configuracion.js',
+  '/js/views/cuenta.js',
   '/js/views/dashboard.js',
   '/js/views/estudiante/anatomia.js',
   '/js/views/estudiante/biblioteca.js',
@@ -55,7 +60,16 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    /* cache: 'reload' evita que una copia vieja del caché HTTP quede
+       guardada como si fuera la nueva versión del shell. */
+    await cache.addAll(
+      APP_SHELL.map((url) =>
+        new Request(url, {
+          cache: 'reload',
+          headers: url.endsWith('.css') ? { Accept: 'text/css,*/*;q=0.1' } : undefined,
+        })
+      )
+    );
     await self.skipWaiting();
   })());
 });

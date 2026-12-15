@@ -10,13 +10,44 @@ import { render } from './router.js';
 import { seedUsers, initStorage, currentUser } from './store.js';
 import { arrancarSincronia } from './sync.js';
 import { applyPrefs } from './theme.js';
+import { nursecoreLogoBlock, initNurseCoreLogo } from './components/nursecore-logo.js';
+
+function showSplash() {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div');
+  el.className = 'nc-splash';
+  el.setAttribute('aria-label', 'Cargando NurseCore');
+  el.innerHTML = `<div class="nc-splash__inner">${nursecoreLogoBlock({ animate: !reduce, showWordmark: true, size: 'lg', showReplay: false })}</div>`;
+  document.body.appendChild(el);
+  initNurseCoreLogo(el);
+
+  const duration = reduce ? 350 : 2400;
+  return new Promise((resolve) => {
+    window.setTimeout(() => {
+      el.classList.add('is-hiding');
+      window.setTimeout(() => {
+        el.remove();
+        resolve();
+      }, 460);
+    }, duration);
+  });
+}
 
 async function boot() {
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
-      console.warn('NurseCore offline: no se pudo registrar el Service Worker.', error);
-    });
+    const isViteDev = typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV;
+    if (isViteDev) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister().catch(() => {}));
+      }).catch(() => {});
+    } else {
+      navigator.serviceWorker.register('/sw.js').catch((error) => {
+        console.warn('NurseCore offline: no se pudo registrar el Service Worker.', error);
+      });
+    }
   }
+  const splash = showSplash();
+
   try {
     await initStorage();
   } catch (e) {
@@ -38,6 +69,9 @@ async function boot() {
   }
 
   window.addEventListener('hashchange', render);
+
+  // Espera a que termine la animación de intro antes de mostrar la app.
+  await splash;
 
   if (!window.location.hash) {
     try {
