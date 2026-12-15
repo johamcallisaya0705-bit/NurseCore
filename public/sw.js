@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nursecore-shell-v6';
+const CACHE_NAME = 'nursecore-shell-v8';
 const APP_SHELL = [
   '/',
   '/index.html',

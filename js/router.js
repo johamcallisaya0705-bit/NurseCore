@@ -308,9 +308,7 @@ function menuFor(user) {
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
       { section: 'Inteligencia artificial' },
       { route: '/nursecore-ai', label: 'NurseCore AI', icon: icon('casos') },
-      { section: 'Cuenta' },
-      { route: '/perfil', label: 'Mi perfil académico', icon: icon('perfil') },
-      { route: '/configuracion', label: 'Ajustar colores', icon: icon('config') },
+      { section: 'Información' },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
   }
@@ -339,8 +337,7 @@ function menuFor(user) {
     { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca'), em: 'EN10' },
     { section: 'Inteligencia artificial' },
     { route: '/nursecore-ai', label: 'NurseCore AI', icon: icon('casos') },
-    { section: 'Bienestar y configuración' },
-    { route: '/preferencias', label: 'Personalización', icon: icon('config') },
+    { section: 'Información' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];
 }
@@ -380,10 +377,6 @@ function renderShell(user) {
         </nav>
 
         <div class="app-sidebar__foot">
-          <button class="app-logout" data-tool="ajustar" title="Ajustar colores">
-            ${icon('config')}
-            <span>Tema: ${rolLabel(user.rol) === 'Profesional' ? 'Oscuro/Claro' : 'Ajustar colores'}</span>
-          </button>
           <button class="app-logout" data-action="logout">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
             <span>Cerrar sesión</span>
@@ -438,18 +431,6 @@ function renderShell(user) {
       currentShell = false;
       notify('Sesión cerrada. ¡Hasta pronto!', 'info');
       window.location.hash = '/login';
-    });
-  }
-
-  const themeBtn = app.querySelector('[data-tool="ajustar"]');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      if (user && user.rol === 'estudiante') {
-        window.location.hash = '/configuracion';
-      } else {
-        toggleTheme();
-        notify('Tema actualizado.', 'ok');
-      }
     });
   }
 
