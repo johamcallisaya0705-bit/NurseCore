@@ -4241,3 +4241,192 @@ html[data-theme='dark'] .cfg-history-item { background: rgba(255,255,255,0.04); 
   .config-nav__list { flex-direction: row; flex-wrap: wrap; }
   .config-nav__item { width: auto; }
 }
+
+
+/* ===== Calculadoras (tabs básicas/clínicas) ===== */
+.calc-tabs-wrap { margin: 0 0 16px; }
+.calc-tabs { display: inline-flex; gap: 6px; padding: 4px; background: var(--paper-mint); border: 1px solid var(--line); border-radius: 12px; }
+.calc-tab { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 0.9rem; padding: 10px 16px; border-radius: 9px; cursor: pointer; }
+.calc-tab:hover { color: var(--ink); }
+.calc-tab.is-active { background: #fff; color: var(--petrol); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+html[data-theme='dark'] .calc-tabs { background: rgba(255,255,255,0.04); }
+html[data-theme='dark'] .calc-tab.is-active { background: rgba(255,255,255,0.08); color: #e6f2f2; }
+
+.calc-divider { height: 1px; background: var(--line); margin: 28px 0; }
+
+
+/* ===== Dashboard estudiante v2 ===== */
+.stu-dash-head__actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.stu-dash-grid {
+  display:grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-areas:
+    "estudios problem"
+    "agenda culture"
+    "agenda mood"
+    "news profile";
+  gap: var(--space-lg);
+  align-items:start;
+}
+.stu-card-estudios { grid-area: estudios; }
+.stu-card-problem { grid-area: problem; }
+.stu-card-agenda-wrap { grid-area: agenda; }
+.stu-card-culture { grid-area: culture; }
+.stu-card-mood { grid-area: mood; }
+.stu-card-news { grid-area: news; }
+.stu-card-profile { grid-area: profile; }
+.stu-card-agenda-wrap .stu-agenda { margin:0; }
+
+/* Estudios */
+.study-progress { display:flex; flex-direction:column; gap:14px; }
+.study-progress__meta { display:flex; justify-content:space-between; gap:12px; font-size:0.9rem; margin-bottom:6px; }
+.study-progress__meta span { color:var(--ink); }
+.study-progress__meta strong { color:var(--petrol); }
+.study-progress__bar { height:10px; background:rgba(20,108,112,0.10); border-radius:999px; overflow:hidden; }
+.study-progress__fill { display:block; height:100%; background:linear-gradient(90deg,var(--petrol), #5ab7b2); border-radius:999px; }
+.study-progress__detail { display:block; margin-top:4px; color:var(--ink-soft); font-size:0.75rem; }
+
+/* Agenda priority */
+.stu-event { cursor:pointer; }
+.stu-event__prio { margin-left:auto; margin-right:8px; font-size:0.68rem; font-weight:700; padding:4px 8px; border-radius:999px; white-space:nowrap; }
+.stu-event__prio--alta { background:#fde8e8; color:#b04a5a; }
+.stu-event__prio--media { background:#eef4f3; color:var(--ink-soft); }
+.stu-event__prio--baja { background:#f3f3f3; color:#777; }
+html[data-theme='dark'] .stu-event__prio--alta { background:rgba(176,74,90,0.2); color:#f2b8c2; }
+html[data-theme='dark'] .stu-event__prio--media { background:rgba(255,255,255,0.06); color:#d6e2df; }
+.agenda-group { margin-bottom:12px; }
+.agenda-group__label { font-size:0.78rem; font-weight:700; color:var(--ink-soft); margin:0 0 8px; text-transform:uppercase; letter-spacing:0.04em; }
+.agenda-group__label--prio { color:#b04a5a; }
+.agenda-group--secondary > summary { cursor:pointer; list-style:none; }
+.agenda-group--secondary > summary::-webkit-details-marker { display:none; }
+.calc-day--prio .calc-day__num { color:#b04a5a; font-weight:800; }
+
+/* Reto diario / créditos */
+.credits-pill { background:rgba(230,184,92,0.18); color:#8a5a00; padding:6px 10px; border-radius:999px; font-size:0.78rem; font-weight:700; }
+html[data-theme='dark'] .credits-pill { color:#f0d48a; }
+.daily-challenge__q { font-weight:600; color:var(--ink); margin:8px 0 12px; line-height:1.5; }
+.daily-challenge__opts { display:flex; flex-direction:column; gap:8px; }
+.daily-challenge__opt { text-align:left; padding:10px 12px; border:1px solid var(--line); background:#fff; border-radius:10px; cursor:pointer; font:inherit; color:var(--ink); }
+.daily-challenge__opt:hover:not(:disabled) { border-color:var(--petrol); background:var(--paper-mint); }
+.daily-challenge__opt.is-correct { border-color:#5a9a72; background:#eef8f1; }
+.daily-challenge__opt.is-wrong { border-color:#d08a96; background:#fff5f6; }
+.daily-challenge__opt:disabled { cursor:default; opacity:0.95; }
+html[data-theme='dark'] .daily-challenge__opt { background:#162421; }
+.daily-challenge__feedback { margin-top:12px; font-size:0.86rem; color:var(--ink-soft); line-height:1.5; }
+.reward-box { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+.reward-box > summary { cursor:pointer; margin-bottom:10px; }
+.reward-list { display:flex; flex-direction:column; gap:10px; }
+.reward-item { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
+.reward-item:last-child { border-bottom:0; }
+.reward-item strong { display:block; font-size:0.88rem; color:var(--ink); }
+.reward-item small { display:block; color:var(--ink-soft); font-size:0.76rem; margin-top:3px; }
+
+/* Cultura */
+.culture-card { padding:14px; background:var(--paper-mint); border-radius:12px; border:1px solid var(--line); }
+.culture-card strong { display:block; margin-bottom:6px; color:var(--petrol); }
+.culture-card p { margin:0; color:var(--ink); line-height:1.6; font-size:0.9rem; }
+html[data-theme='dark'] .culture-card { background:rgba(255,255,255,0.04); }
+
+/* Mood mini */
+.mood-mini__state { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+.mood-mini__emoji { font-size:2rem; line-height:1; }
+.mood-mini__state strong { display:block; color:var(--ink); }
+.mood-mini__state small { color:var(--ink-soft); font-size:0.8rem; }
+.mood-mini__quote { margin:0 0 14px; padding:12px 14px; background:rgba(20,108,112,0.06); border-left:3px solid var(--petrol); border-radius:0 10px 10px 0; color:var(--ink); line-height:1.6; font-size:0.9rem; }
+
+/* Noticias */
+.news-list { display:flex; flex-direction:column; gap:12px; }
+.news-item { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:start; padding-bottom:12px; border-bottom:1px solid var(--line); }
+.news-item:last-child { border-bottom:0; padding-bottom:0; }
+.news-item__tag { font-size:0.68rem; font-weight:700; padding:5px 8px; border-radius:999px; background:rgba(20,108,112,0.10); color:var(--petrol); white-space:nowrap; }
+.news-item strong { display:block; font-size:0.9rem; color:var(--ink); margin-bottom:3px; }
+.news-item p { margin:0; font-size:0.8rem; color:var(--ink-soft); line-height:1.5; }
+.news-item small { font-size:0.72rem; color:var(--ink-soft); white-space:nowrap; }
+
+/* Perfil */
+.profile-pct { color:var(--petrol); font-size:1rem; }
+.profile-missing { margin:10px 0; padding-left:18px; color:var(--ink-soft); font-size:0.84rem; line-height:1.7; }
+.profile-done { color:var(--petrol); font-weight:600; margin:10px 0; }
+.promo-note { margin:12px 0; padding:10px 12px; background:rgba(230,184,92,0.12); border-radius:10px; font-size:0.82rem; color:var(--ink); line-height:1.5; }
+
+@media (max-width: 1100px) {
+  .stu-dash-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "estudios" "agenda" "problem" "culture" "mood" "news" "profile";
+  }
+}
+
+
+/* ===== Dashboard estudiante v2 (3 filas) ===== */
+.stu-dash-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-areas:
+    "estudios estudios estudios agenda agenda agenda"
+    "problem problem culture culture mood mood"
+    "news news news news profile profile";
+  gap: 18px;
+  align-items: stretch;
+}
+.stu-dash-grid-v2 > .stu-panel { min-width: 0; display: flex; flex-direction: column; }
+.stu-dash-grid-v2 .stu-card-estudios { grid-area: estudios; }
+.stu-dash-grid-v2 .stu-card-agenda { grid-area: agenda; }
+.stu-dash-grid-v2 .stu-card-problem { grid-area: problem; }
+.stu-dash-grid-v2 .stu-card-culture { grid-area: culture; }
+.stu-dash-grid-v2 .stu-card-mood { grid-area: mood; }
+.stu-dash-grid-v2 .stu-card-news { grid-area: news; }
+.stu-dash-grid-v2 .stu-card-profile { grid-area: profile; }
+
+/* Agenda compacta (hoy) */
+.agenda-compact__date { margin: 0 0 10px; color: var(--ink-soft); font-size: 0.85rem; }
+.agenda-compact__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.agenda-compact__item { display: grid; grid-template-columns: 92px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+.agenda-compact__item:hover { border-color: rgba(20,108,112,0.25); background: var(--paper-mint); }
+.agenda-compact__item.is-prio { border-left: 4px solid #d06a7a; }
+.agenda-compact__time strong { display:block; font-size:0.84rem; color:var(--ink); }
+.agenda-compact__time span { display:block; font-size:0.72rem; color:var(--ink-soft); margin-top:2px; }
+.agenda-compact__body strong { display:block; font-size:0.9rem; color:var(--ink); }
+.agenda-compact__body span { display:block; font-size:0.76rem; color:var(--ink-soft); margin-top:2px; }
+html[data-theme='dark'] .agenda-compact__item { background: #162421; }
+
+/* Comunidad */
+.community__compose textarea { width:100%; min-height:68px; resize:vertical; }
+.community__compose-actions { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-top:8px; }
+.community__list { display:flex; flex-direction:column; gap:12px; margin-top:14px; max-height:420px; overflow:auto; padding-right:4px; }
+.community-post { padding:12px 0; border-bottom:1px solid var(--line); }
+.community-post:last-child { border-bottom:0; padding-bottom:0; }
+.community-post__head { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:6px; }
+.community-post__head strong { font-size:0.9rem; color:var(--ink); }
+.community-post__head small { font-size:0.74rem; color:var(--ink-soft); }
+.community-post__text { margin:0; color:var(--ink); line-height:1.55; font-size:0.88rem; }
+.community-post__actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+.community-action { border:1px solid var(--line); background:#fff; color:var(--ink-soft); padding:7px 10px; border-radius:999px; font:inherit; font-size:0.76rem; cursor:pointer; }
+.community-action:hover { border-color:rgba(20,108,112,0.25); color:var(--petrol); }
+.community-action.is-active { background:rgba(20,108,112,0.10); color:var(--petrol); border-color:rgba(20,108,112,0.2); font-weight:600; }
+html[data-theme='dark'] .community-action { background:#162421; }
+.community-comments { margin-top:10px; padding:10px 12px; background:var(--paper-mint); border-radius:10px; }
+html[data-theme='dark'] .community-comments { background:rgba(255,255,255,0.04); }
+.community-comment { font-size:0.8rem; color:var(--ink); padding:4px 0; line-height:1.45; }
+.community-comment-form { display:flex; gap:8px; margin-top:10px; }
+.community-comment-form input { flex:1; }
+
+@media (max-width: 1100px) {
+  .stu-dash-grid-v2 {
+    grid-template-columns: 1fr;
+    grid-template-areas: "estudios" "agenda" "problem" "culture" "mood" "news" "profile";
+  }
+  .agenda-compact__item { grid-template-columns: 1fr; gap:4px; }
+}
+
+.community__nav { display:flex; justify-content:space-between; gap:10px; align-items:center; margin: 12px 0 10px; }
+.community__nav-actions { display:flex; gap:8px; }
+.community-post--featured { padding-top: 4px; }
+
+.community__dots { display:inline-flex; gap:6px; align-items:center; }
+.community__dot { width:6px; height:6px; border-radius:999px; background: var(--line-strong, #cfd8d7); opacity:0.7; transition: transform .25s ease, opacity .25s ease, background-color .25s ease; }
+.community__dot.is-active { background: var(--petrol, #146c70); opacity:1; transform: scale(1.25); }
+.community-post--fade { animation: communityFade .35s ease; }
+@keyframes communityFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

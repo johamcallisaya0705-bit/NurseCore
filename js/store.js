@@ -794,3 +794,105 @@ export async function importAll(payload) {
 export function resetAll() {
   clearAll();
 }
+
+
+/* --- Créditos / gamificación (local) --- */
+
+export function getCredits() {
+  return perUser('credits', { saldo: 0, canjes: [] });
+}
+export function saveCredits(data) {
+  const current = getCredits();
+  savePerUser('credits', { ...current, ...data });
+}
+export function addCredits(amount, reason = '') {
+  const c = getCredits();
+  const next = { ...c, saldo: Math.max(0, (Number(c.saldo)||0) + (Number(amount)||0)) };
+  const hist = Array.isArray(c.historial) ? c.historial.slice() : [];
+  hist.unshift({ id: uid('cred'), fecha: new Date().toISOString(), delta: Number(amount)||0, reason });
+  next.historial = hist.slice(0, 50);
+  savePerUser('credits', next);
+  return next;
+}
+export function redeemCredits(cost, reward) {
+  const c = getCredits();
+  const saldo = Number(c.saldo)||0;
+  const price = Number(cost)||0;
+  if (saldo < price) return { ok:false, error:'Créditos insuficientes.' };
+  const canjes = Array.isArray(c.canjes) ? c.canjes.slice() : [];
+  canjes.unshift({ id: uid('canje'), fecha: new Date().toISOString(), reward, cost: price, estado: 'activo' });
+  const hist = Array.isArray(c.historial) ? c.historial.slice() : [];
+  hist.unshift({ id: uid('cred'), fecha: new Date().toISOString(), delta: -price, reason: 'Canje: ' + reward });
+  savePerUser('credits', { ...c, saldo: saldo - price, canjes: canjes.slice(0,30), historial: hist.slice(0,50) });
+  return { ok:true };
+}
+
+export function getDailyChallengeState() {
+  return perUser('daily_challenge', { lastDate: '', solvedDate: '', streak: 0 });
+}
+export function saveDailyChallengeState(patch) {
+  const cur = getDailyChallengeState();
+  savePerUser('daily_challenge', { ...cur, ...patch });
+}
+
+/* --- Perfil: completitud (estudiante) --- */
+export function getProfileCompletion() {
+  const user = currentUser ? currentUser() : null;
+  const p = getProfile();
+  const checks = [
+    { key: 'nombre', label: 'Nombre', ok: !!(user && String(user.nombre||'').trim()) },
+    { key: 'foto', label: 'Foto o avatar', ok: !!(p.foto || p.avatar) },
+    { key: 'correoInstitucional', label: 'Correo institucional', ok: !!String(p.correoInstitucional || (user?.rol==='estudiante'?user?.email:'') || '').trim() },
+    { key: 'telefono', label: 'Teléfono', ok: !!String(p.telefono||'').trim() },
+    { key: 'universidad', label: 'Universidad', ok: !!String(p.universidad||'').trim() },
+    { key: 'semestre', label: 'Semestre', ok: !!String(p.semestre||'').trim() },
+  ];
+  const done = checks.filter(c=>c.ok).length;
+  const total = checks.length;
+  const percent = total ? Math.round((done/total)*100) : 0;
+  return { checks, done, total, percent, missing: checks.filter(c=>!c.ok) };
+}
+
+
+/* --- Comunidad (local/demo) --- */
+const DEFAULT_COMMUNITY_POSTS = [
+  { id:'post_1', autor:'Comunidad NurseCore', fecha:'2026-12-10T10:00:00.000Z', texto:'Tip: repasen la valoración ABCDE para priorizar en urgencias. ¿Qué mnemotecnia les funciona?', apoyos: 9, apoyadoPor: [], comentarios:[{autor:'Ana', texto:'Yo uso SAMPLE para anamnesis rápida.'}] },
+  { id:'post_2', autor:'Estudiante', fecha:'2026-12-12T14:30:00.000Z', texto:'¿Alguien tiene consejos para memorizar dosis pediátricas sin confundirse?', apoyos: 6, apoyadoPor: [], comentarios:[] },
+  { id:'post_3', autor:'Comunidad NurseCore', fecha:'2026-12-14T09:00:00.000Z', texto:'Recuerden: antes de administrar medicación, verifiquen los 5 correctos y alergias.', apoyos: 12, apoyadoPor: [], comentarios:[{autor:'Luis', texto:'¡Buen recordatorio!'}] },
+];
+export function getCommunityPosts() {
+  const posts = read('nc_community_posts', null);
+  if (!Array.isArray(posts)) {
+    write('nc_community_posts', DEFAULT_COMMUNITY_POSTS);
+    return JSON.parse(JSON.stringify(DEFAULT_COMMUNITY_POSTS));
+  }
+  return posts;
+}
+export function saveCommunityPosts(posts) { write('nc_community_posts', posts); }
+export function addCommunityPost({ autor, texto }) {
+  const posts = getCommunityPosts();
+  const post = { id: uid('post'), autor: autor || 'Estudiante', fecha: new Date().toISOString(), texto: String(texto||'').trim(), apoyos: 0, apoyadoPor: [], comentarios: [] };
+  posts.unshift(post);
+  saveCommunityPosts(posts);
+  return post;
+}
+export function toggleCommunitySupport(postId, userId) {
+  const posts = getCommunityPosts();
+  const p = posts.find(x=>x.id===postId);
+  if (!p) return posts;
+  p.apoyadoPor = Array.isArray(p.apoyadoPor) ? p.apoyadoPor : [];
+  const i = p.apoyadoPor.indexOf(userId);
+  if (i >= 0) { p.apoyadoPor.splice(i,1); p.apoyos = Math.max(0,(Number(p.apoyos)||0)-1); }
+  else { p.apoyadoPor.push(userId); p.apoyos = (Number(p.apoyos)||0)+1; }
+  saveCommunityPosts(posts);
+  return posts;
+}
+export function addCommunityComment(postId, { autor, texto }) {
+  const posts = getCommunityPosts();
+  const p = posts.find(x=>x.id===postId);
+  if (!p) return posts;
+  p.comentarios = Array.isArray(p.comentarios) ? p.comentarios : [];
+  p.comentarios.push({ autor: autor || 'Estudiante', texto: String(texto||'').trim(), fecha: new Date().toISOString() });
+  saveCommunityPosts(posts);
+  return posts;
+}

@@ -26,6 +26,7 @@ import * as estDashboardView from './views/estudiante/dashboard.js';
 import * as estBibliotecaView from './views/estudiante/biblioteca.js';
 import * as estAnatomiaView from './views/estudiante/anatomia.js';
 import * as estCalculadoraView from './views/estudiante/calculadora.js';
+import * as estCalculadorasView from './views/estudiante/calculadoras.js';
 import * as estCasosView from './views/estudiante/casos.js';
 import * as estSimuladorView from './views/estudiante/simulador.js';
 import * as estFlashcardsView from './views/estudiante/flashcards.js';
@@ -72,7 +73,8 @@ const TITLES = {
   '/inicio': 'Panel',
   '/biblioteca': 'Biblioteca',
   '/anatomia': 'Anatomía',
-  '/calculadora': 'Calculadora',
+  '/calculadora': 'Calculadoras',
+  '/calculadoras': 'Calculadoras',
   '/casos': 'Casos clínicos',
   '/simulador-casos': 'Simulador de casos clínicos',
   '/estudio': 'Prácticas y estudio',
@@ -125,10 +127,11 @@ function resolveView(route, user) {
       '/biblioteca': estBibliotecaView,
       '/biblioteca/ver': estBibliotecaView,
       '/anatomia': estAnatomiaView,
-      '/calculadora': estCalculadoraView,
+      '/calculadora': estCalculadorasView,
+      '/calculadoras': estCalculadorasView,
+      '/calculadoras-clinicas': estCalculadorasView,
       '/casos': estCasosView,
       '/simulador-casos': estSimuladorView,
-      '/calculadoras-clinicas': profCalculadorasView,
       '/estudio': estEstudioView,
       '/estado-animo': estEstadoView,
 
@@ -299,8 +302,7 @@ function menuFor(user) {
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
       { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
       { route: '/simulador-casos', label: 'Simulador de casos', icon: icon('casos') },
-      { route: '/calculadora', label: 'Calculadoras básicas', icon: icon('calculadora') },
-      { route: '/calculadoras-clinicas', label: 'Calculadoras clínicas', icon: icon('calculadora') },
+            { route: '/calculadora', label: 'Calculadoras', icon: icon('calculadora') },
       { section: 'Exploración' },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
       { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca') },
