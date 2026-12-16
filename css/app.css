@@ -188,8 +188,8 @@ html[data-theme='dark'] .app-sidebar .app-brand .nc-logo {
   align-items: center;
   gap: var(--space-lg);
   padding: var(--space-md) var(--space-xl);
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  border-bottom: none;
   position: sticky;
   top: 0;
   z-index: 40;
@@ -346,8 +346,9 @@ html[data-theme='dark'] .app-sidebar .app-brand .nc-logo {
 .view {
   flex: 1;
   padding: var(--space-xl);
-  max-width: 1100px;
+  max-width: 1400px;
   width: 100%;
+  min-width: 0;
 }
 
 /* ============================================
@@ -2009,7 +2010,6 @@ html[data-theme='dark'] .app--fullscreen {
   background: var(--paper);
 }
 
-html[data-theme='dark'] .app-topbar,
 html[data-theme='dark'] .app-consult__results,
 html[data-theme='dark'] .app-consult__item,
 html[data-theme='dark'] .app-consult__google,
@@ -4410,7 +4410,17 @@ html[data-theme='dark'] .community-comments { background:rgba(255,255,255,0.04);
 .community-comment-form { display:flex; gap:8px; margin-top:10px; }
 .community-comment-form input { flex:1; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1320px) {
+  .stu-dash-grid-v2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "estudios agenda"
+      "problem culture"
+      "mood profile"
+      "news news";
+  }
+}
+@media (max-width: 700px) {
   .stu-dash-grid-v2 {
     grid-template-columns: 1fr;
     grid-template-areas: "estudios" "agenda" "problem" "culture" "mood" "news" "profile";
@@ -4430,3 +4440,18 @@ html[data-theme='dark'] .community-comments { background:rgba(255,255,255,0.04);
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+.app-consult--dash { flex: 1 1 280px; max-width: 560px; min-width: 0; width: auto; }
+.stu-dash-head__subrow { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; min-width:0; }
+.stu-dash-head__sub { margin:0; color: var(--ink-soft); line-height:1.6; flex: 1 1 240px; min-width:0; }
+.stu-dash-head { min-width: 0; }
+.stu-dash-head__title { margin-bottom: 2px; min-width:0; }
+@media (max-width: 800px) {
+  .stu-dash-head__subrow { flex-direction: column; align-items: stretch; }
+  .app-consult--dash { max-width: none; width: 100%; }
+}
+
+.agenda-add-btn { border-color: rgba(20,108,112,0.25); color: var(--petrol); background: rgba(20,108,112,0.06); font-weight: 600; white-space: nowrap; }
+.agenda-add-btn:hover { background: rgba(20,108,112,0.12); border-color: rgba(20,108,112,0.4); }
+html[data-theme='dark'] .agenda-add-btn { background: rgba(63,181,186,0.10); border-color: rgba(63,181,186,0.25); color: #8fd8dc; }
+html[data-theme='dark'] .agenda-add-btn:hover { background: rgba(63,181,186,0.18); }

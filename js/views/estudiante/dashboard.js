@@ -13,7 +13,7 @@ import {
   getEvents, upsertEvent, deleteEvent,
   getCommunityPosts, addCommunityPost, toggleCommunitySupport, addCommunityComment,
 } from '../../store.js';
-import { escapeHtml } from '../../router.js';
+import { escapeHtml, bindQuickSearch } from '../../router.js';
 import { notify } from '../../toast.js';
 
 function todayIso() { const d=new Date(); const p=(n)=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
@@ -167,18 +167,18 @@ export function render(container) {
   }
 
   container.innerHTML = `
-    <div class="view-head view-head--row stu-dash-head">
-      <div>
+    <div class="view-head stu-dash-head">
+      <div class="stu-dash-head__title">
         <span class="eyebrow">Panel estudiantil</span>
         <h1>Hola, ${escapeHtml(firstName)}</h1>
-        <p>Tu progreso, tu agenda y tu bienestar en un solo lugar.</p>
       </div>
-      <div class="stu-dash-head__actions">
-        <button type="button" class="btn btn--ghost" id="dash-focus-search" title="Ir a consulta rápida">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          Consulta rápida
-        </button>
-        <a href="#/casos" class="btn btn--warm">Nueva simulación</a>
+      <div class="stu-dash-head__subrow">
+        <p class="stu-dash-head__sub">Tu progreso, tu agenda y tu bienestar en un solo lugar.</p>
+        <div class="app-consult app-consult--dash">
+          <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="quick-search" type="search" placeholder="Consulta rápida: NANDA, NIC, fármacos, procedimientos..." autocomplete="off" />
+          <div class="app-consult__results" hidden></div>
+        </div>
       </div>
     </div>
 
@@ -201,7 +201,7 @@ export function render(container) {
       <section class="stu-panel stu-card-agenda">
         <div class="stu-panel__head">
           <h2 class="h2-inline">Agenda</h2>
-          <button type="button" class="btn btn--warm btn--sm" id="agenda-add-btn">+</button>
+          <button type="button" class="btn btn--ghost btn--sm agenda-add-btn" id="agenda-add-btn" title="Agregar evento">+ Agregar evento</button>
         </div>
         <div id="agenda-compact-wrap">${renderAgendaCompact()}</div>
       </section>
@@ -325,12 +325,7 @@ export function render(container) {
     </div>
   `;
 
-  // Consulta rápida
-  container.querySelector('#dash-focus-search')?.addEventListener('click', () => {
-    const input = document.querySelector('#quick-search');
-    if (input) { input.focus(); input.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    else notify('Usa la barra de consulta rápida en la parte superior.', 'info');
-  });
+
 
   // Agenda compacta
   const agendaWrap = container.querySelector('#agenda-compact-wrap');
@@ -533,4 +528,5 @@ export function render(container) {
     if (commentsOpen || container.__communityPaused) { pause(); } else { startCommunityAuto(); }
   }
   bindCommunity();
+  bindQuickSearch(container);
 }

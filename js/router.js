@@ -257,9 +257,6 @@ export function render() {
   document.querySelectorAll('.app-nav__link').forEach((link) => {
     link.classList.toggle('active', (link.getAttribute('data-route') || '') === activePath);
   });
-
-  const titleEl = document.getElementById('topbar-title');
-  if (titleEl && TITLES[activePath]) titleEl.textContent = TITLES[activePath];
 }
 
 /* ---------- Menús según rol ---------- */
@@ -388,14 +385,7 @@ function renderShell(user) {
 
       <div class="app-main">
         <header class="app-topbar">
-          <span class="app-topbar__title" id="topbar-title">${TITLES['/inicio']}</span>
-          <span class="network-state" id="network-state" aria-live="polite"></span>
-
-          <div class="app-consult">
-            <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="quick-search" type="search" placeholder="Consulta rápida: NANDA, NIC, fármacos, procedimientos…" autocomplete="off" />
-            <div class="app-consult__results" hidden></div>
-          </div>
+          <div class="app-topbar__spacer"></div>
 
           <div class="app-user-menu" id="user-menu">
             <button type="button" class="app-user app-user--trigger" id="user-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Abrir menú de cuenta">
@@ -437,21 +427,10 @@ function renderShell(user) {
   }
 
   bindQuickSearch(app);
-  updateNetworkState();
-  if (!window.__nursecoreNetworkBound) {
-    window.addEventListener('online', updateNetworkState);
-    window.addEventListener('offline', updateNetworkState);
-    window.__nursecoreNetworkBound = true;
-  }
+
 }
 
-function updateNetworkState() {
-  const badge = document.getElementById('network-state');
-  if (!badge) return;
-  const online = typeof navigator === 'undefined' || navigator.onLine;
-  badge.textContent = online ? 'En línea' : 'Sin internet · modo local';
-  badge.classList.toggle('is-offline', !online);
-}
+
 
 export function refreshUserShell(user = currentUser()) {
   if (!user) return;
@@ -533,7 +512,7 @@ function bindUserMenu() {
   }
 }
 
-function bindQuickSearch(app) {
+export function bindQuickSearch(app = document) {
   const input = app.querySelector('#quick-search');
   const results = app.querySelector('.app-consult__results');
   if (!input || !results) return;
