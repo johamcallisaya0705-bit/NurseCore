@@ -16,6 +16,7 @@ import { nursecoreLogoBlock } from './components/nursecore-logo.js';
 
 import * as loginView from './views/login.js';
 import * as dashboardView from './views/dashboard.js';
+import * as miAgendaView from './views/mi-agenda.js';
 import * as bibliotecaView from './views/biblioteca.js';
 import * as signosVitalesView from './views/signos-vitales.js';
 import * as sobreNosotrosView from './views/sobre-nosotros.js';
@@ -52,14 +53,14 @@ import * as profAiView from './views/profesional/ai.js';
 import * as profInventarioView from './views/profesional/inventario.js';
 
 const STUDENT_ROUTES = new Set([
-  '/inicio', '/biblioteca', '/biblioteca/ver',
+  '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver',
   '/anatomia', '/calculadora', '/calculadoras-clinicas',
   '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/cuenta', '/configuracion',
   '/sobre-nosotros', '/nursecore-ai',
 ]);
 
 const PROFESSIONAL_ROUTES = new Set([
-  '/inicio', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
+  '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
   '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
   '/calculadoras-clinicas', '/actualizacion', '/cred', '/cuenta', '/configuracion', '/preferencias', '/sobre-nosotros',
   '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario',
@@ -71,6 +72,7 @@ function allowedRoutes(user) {
 
 const TITLES = {
   '/inicio': 'Panel',
+  '/mi-agenda': 'Mi Agenda',
   '/biblioteca': 'Biblioteca',
   '/anatomia': 'Anatomía',
   '/calculadora': 'Calculadoras',
@@ -124,6 +126,7 @@ function resolveView(route, user) {
   if (user && user.rol === 'estudiante') {
     const studentMap = {
       '/inicio': estDashboardView,
+      '/mi-agenda': miAgendaView,
       '/biblioteca': estBibliotecaView,
       '/biblioteca/ver': estBibliotecaView,
       '/anatomia': estAnatomiaView,
@@ -144,6 +147,7 @@ function resolveView(route, user) {
 
   const map = {
     '/inicio': dashboardView,
+    '/mi-agenda': miAgendaView,
     '/biblioteca': bibliotecaView,
     '/biblioteca/ver': bibliotecaView,
     '/signos-vitales': signosVitalesView,
@@ -265,6 +269,8 @@ function icon(name) {
   const ICONS = {
     inicio:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+    agenda:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h3v3H8z"/></svg>',
     biblioteca:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
     signos:
@@ -296,6 +302,7 @@ function menuFor(user) {
     return [
       { section: 'Aprendizaje' },
       { route: '/inicio', label: 'Panel', icon: icon('inicio') },
+      { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
       { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
       { route: '/simulador-casos', label: 'Simulador de casos', icon: icon('casos') },
@@ -314,6 +321,7 @@ function menuFor(user) {
   return [
     { section: 'Atención clínica' },
     { route: '/inicio', label: 'Panel', icon: icon('inicio') },
+    { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
     { route: '/signos-vitales', label: 'Pacientes y controles', icon: icon('signos'), em: 'EN11' },
     { route: '/kardex', label: 'Kardex de enfermería', icon: icon('practicas') },
     { route: '/pae', label: 'PAE · NANDA/NOC/NIC', icon: icon('casos') },

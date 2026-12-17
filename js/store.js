@@ -488,13 +488,22 @@ function saveEvents(events) {
 
 export function upsertEvent(event) {
   const events = getEvents();
+  let saved;
   if (event.id) {
     const i = events.findIndex((e) => e.id === event.id);
-    if (i >= 0) events[i] = { ...events[i], ...event };
+    if (i >= 0) {
+      saved = { ...events[i], ...event };
+      events[i] = saved;
+    } else {
+      saved = { ...event };
+      events.push(saved);
+    }
   } else {
-    events.push({ ...event, id: uid('ev') });
+    saved = { ...event, id: uid('ev') };
+    events.push(saved);
   }
   saveEvents(events);
+  return saved;
 }
 
 export function deleteEvent(id) {
@@ -505,6 +514,33 @@ export function eventsOn(isoDate) {
   return getEvents()
     .filter((e) => e.fecha === isoDate)
     .sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
+}
+
+/* --- Notas de «Mi Agenda» (texto / audio) ---
+   Guardadas por cuenta en IndexedDB, fuera de las colecciones que
+   se empujan al servidor: son datos personales locales/offline. */
+export function getAgendaNotes() {
+  return perUser('agenda_notes', []);
+}
+
+export function getAgendaNotesForDate(fecha) {
+  return getAgendaNotes()
+    .filter((n) => n.fecha === fecha)
+    .sort((a, b) => (b.creado || 0) - (a.creado || 0));
+}
+
+export function saveAgendaNote(note) {
+  const notes = getAgendaNotes();
+  const item = { ...note, id: note.id || uid('note'), creado: note.creado || Date.now() };
+  const i = notes.findIndex((n) => n.id === item.id);
+  if (i >= 0) notes[i] = { ...notes[i], ...item };
+  else notes.unshift(item);
+  savePerUser('agenda_notes', notes);
+  return item;
+}
+
+export function deleteAgendaNote(id) {
+  savePerUser('agenda_notes', getAgendaNotes().filter((n) => n.id !== id));
 }
 
 /* --- Flashcards --- */
