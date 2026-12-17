@@ -280,3 +280,7 @@ Ruta `#/practicas` del rol estudiante (a ella apunta la tarjeta **Prácticas** d
   corriendo, el respaldo se vuelve a subir).
 - Es un proyecto académico: el contenido de la biblioteca es material educativo de
   referencia y puede ampliarse desde la propia app.
+
+
+  ## Parche 1.0
+  Actualizacion de los datos nuevos, nueva interfaz, ícono, distrubución del panel y otros cambios más.
