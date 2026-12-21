@@ -40,11 +40,11 @@ export function render(container) {
         </div>
         <span class="eyebrow">Asistente</span>
         <h2 class="h2-inline">Nurse IA</h2>
-        <p class="muted">Asistente de apoyo para estudio y práctica clínica. Entiende <strong>texto, documentos, fotos, audios y videos</strong>, y puede generar <strong>texto y fotos</strong> (según capacidad disponible).</p>
+        <p class="muted">Asistente de apoyo para estudio y práctica clínica. Puede entender <strong>texto, documentos, fotos, audios y videos</strong>, y generar <strong>texto y fotos</strong> (según capacidad disponible).</p>
         <div class="tool-card__chips">
-          <span class="pill">Texto</span><span class="pill">Documentos</span><span class="pill">Fotos</span><span class="pill">Audio</span><span class="pill">Video</span>
+          <span class="pill">Texto</span><span class="pill">Documentos</span><span class="pill">Fotos</span><span class="pill">Audios</span><span class="pill">Videos</span>
         </div>
-        <p class="tool-card__notice"><strong>Supervisión humana:</strong> las respuestas de la IA pueden contener errores y deben ser revisadas por un ser humano antes de usarse.</p>
+        <p class="tool-card__notice"><strong>Supervisión humana:</strong> las respuestas tienen que estar supervisadas por un ser humano antes de usarse.</p>
         <a class="btn btn--primary" href="#/nursecore-ai">Abrir Nurse IA</a>
       </article>
 
@@ -54,10 +54,10 @@ export function render(container) {
         </div>
         <span class="eyebrow">Cálculo clínico</span>
         <h2 class="h2-inline">Calculadora clínica</h2>
-        <p class="muted">Todas las calculadoras necesarias para el estudiante en un solo lugar: básicas y clínicas (IMC, goteo, dosis, balance hídrico, etc.).</p>
+        <p class="muted">Reúne todos los cálculos recolectados y necesarios para el estudiante, conectada a las calculadoras ya existentes en NurseCore.</p>
         <ul class="tool-card__list">
           <li>Calculadoras básicas y de estudio</li>
-          <li>Calculadoras clínicas (dosis, goteo, IMC, más)</li>
+          <li>Calculadoras clínicas (dosis, goteo, IMC, balance hídrico y más)</li>
           <li>Uso rápido durante prácticas y simulación</li>
         </ul>
         <a class="btn btn--primary" href="#/calculadora">Abrir calculadoras</a>
@@ -69,11 +69,12 @@ export function render(container) {
         </div>
         <span class="eyebrow">Documentación</span>
         <h2 class="h2-inline">Generar documentos</h2>
-        <p class="muted">Crea borradores y reportes para tu práctica: Kardex, reportes de audio a texto, documentos PDF y otros documentos clínicos.</p>
+        <p class="muted">Acceso y flujo para crear borradores clínicos: Kardex, reportes de audio a texto, documentos PDF y otros documentos clínicos.</p>
         <ul class="tool-card__list">
-          <li>Kardex y notas de cuidado</li>
-          <li>Reporte de audio a texto</li>
-          <li>Documento PDF / impresión</li>
+          <li>Kardex</li>
+          <li>Reportes de audio a texto</li>
+          <li>Documentos PDF / impresión</li>
+          <li>Otros documentos clínicos</li>
         </ul>
         <button class="btn btn--primary" type="button" data-open-docs>Generar documento</button>
       </article>
@@ -95,7 +96,7 @@ export function render(container) {
             <option value="Kardex">Kardex</option>
             <option value="Reporte de audio a texto">Reporte de audio a texto</option>
             <option value="Documento PDF">Documento PDF</option>
-            <option value="Nota clínica">Otro documento clínico</option>
+            <option value="Otro documento clínico">Otro documento clínico</option>
           </select>
         </div>
         <div class="field">
