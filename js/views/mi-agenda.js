@@ -1,17 +1,19 @@
 /* ============================================
    views/mi-agenda.js
-   Vista «Mi Agenda» para Estudiante y Profesional:
+   Vista «Mi Agenda» para Estudiante y Profesional.
    - Pestañas Mi Agenda / Calendario Epidemiológico
    - Calendario mensual interactivo (+ Evento)
-   - Modal completo de creación / edición
+   - Modal de creación / edición de eventos
    - Notas por fecha (texto o audio) y Reloj (Profesional)
-   Los eventos se leen/escriben en store.js, la misma
-   fuente que usan las tarjetas compactas del Panel.
+   - Calendario Epidemiológico 2026 (SE Domingo-Sábado) con
+     desglose de notificación Inmediata / Semanal / Mensual (MINSA)
+   Los eventos/notas se leen/escriben en store.js (IndexedDB).
    ============================================ */
 
 import {
   currentUser, getEvents, getAgendaNotesForDate,
   saveAgendaNote, deleteAgendaNote,
+  getPatients, getClinicalRecords, getAgendaNotes,
 } from '../store.js';
 import { bindQuickSearch } from '../router.js';
 import { notify } from '../toast.js';
@@ -19,27 +21,40 @@ import {
   eventDialogMarkup, createEventDialog,
   eventDetailMarkup, createEventDetail,
   agendaItemMarkup, todayIso, isoOf, prettyDate, pad,
-  normPriority, prioridadLabel, escapeHtml,
+  normPriority, escapeHtml,
 } from '../components/agenda.js';
+import {
+  EPI_SOURCE, EPI_YEAR, EPI_WEEKS, getEpiWeekForDate, getEpiWeeksForMonth,
+  getCurrentEpiWeek, NOTIFICATION_CATEGORIES,
+} from '../data/epi-calendar-2026.js';
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ];
-const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-
-const EPIDE_REFERENCE = [
-  { fecha: '04-07', titulo: 'Día Mundial de la Salud', texto: 'Promoción de hábitos saludables y prevención.' },
-  { fecha: '05-31', titulo: 'Día Mundial sin Tabaco', texto: 'Concienciación sobre el consumo de tabaco.' },
-  { fecha: '06-05', titulo: 'Día Mundial del Medio Ambiente', texto: 'Determinantes ambientales de la salud.' },
-  { fecha: '12-01', titulo: 'Día Mundial del SIDA', texto: 'Prevención, tamizaje y acompañamiento.' },
-];
+const WEEKDAYS_MON = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const WEEKDAYS_SUN = ['D', 'L', 'M', 'M', 'J', 'V', 'S']; // Domingo a Sábado (SE)
 
 function formatElapsed(seconds) {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
   const s = seconds % 60;
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+function parseIso(iso) {
+  const [y, m, d] = String(iso || '').split('-').map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+function prettyRange(a, b) {
+  const pa = parseIso(a); const pb = parseIso(b);
+  if (!pa || !pb) return `${a} al ${b}`;
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const sameMonth = pa.getMonth() === pb.getMonth() && pa.getFullYear() === pb.getFullYear();
+  if (sameMonth) return `${pa.getDate()}–${pb.getDate()} ${months[pb.getMonth()]} ${pb.getFullYear()}`;
+  const sameYear = pa.getFullYear() === pb.getFullYear();
+  if (sameYear) return `${pa.getDate()} ${months[pa.getMonth()]} – ${pb.getDate()} ${months[pb.getMonth()]} ${pb.getFullYear()}`;
+  return `${pa.getDate()} ${months[pa.getMonth()]} ${pa.getFullYear()} – ${pb.getDate()} ${months[pb.getMonth()]} ${pb.getFullYear()}`;
 }
 
 export function render(container) {
@@ -65,18 +80,27 @@ export function render(container) {
     baseElapsed: 0,
     startTs: 0,
     elapsed: 0,
+    // Epidemiológico
+    epiYear: 2026,
+    epiMonth: 10, // Noviembre (mockup referencia) por defecto; se ajusta a mes actual si está en 2026
+    epiNotif: 'inmediata',
+    epiQuery: '',
   };
+  // Si la fecha actual cae en 2026, mostrar el mes actual en el calendario epidemiológico.
+  if (ty === 2026) state.epiMonth = (tm || 1) - 1;
 
   const roleLabelText = isProf ? 'Panel profesional' : 'Panel estudiantil';
+  const displayName = (user.nombre || (isProf ? 'Profesional' : 'Estudiante')).trim().split(/\s+/)[0];
+  const greeting = isProf ? `Hola, Lic. ${escapeHtml(displayName)}` : `Hola, ${escapeHtml(displayName)}`;
 
   container.innerHTML = `
     <div class="view-head stu-dash-head mi-agenda-head">
       <div class="stu-dash-head__title">
         <span class="eyebrow">${roleLabelText} · Mi Agenda</span>
-        <h1>Tu día a día comienza aquí</h1>
+        <h1>${greeting}</h1>
       </div>
       <div class="stu-dash-head__subrow">
-        <p class="stu-dash-head__sub">Organiza tus eventos, notas y recordatorios en un solo lugar.</p>
+        <p class="stu-dash-head__sub">${isProf ? 'Tu espacio de consulta, documentación y apoyo al cuidado.' : 'Organiza tus eventos, notas y recordatorios en un solo lugar.'}</p>
         <div class="app-consult app-consult--dash">
           <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
           <input id="quick-search" type="search" placeholder="Consulta rápida: NANDA, NIC, fármacos, procedimientos..." autocomplete="off" />
@@ -86,35 +110,84 @@ export function render(container) {
     </div>
 
     <div class="mi-agenda-tabs" role="tablist" aria-label="Secciones de Mi Agenda">
-      <button type="button" class="mi-agenda-tab is-active" data-ag-tab="agenda" role="tab" aria-selected="true">Mi Agenda</button>
-      <button type="button" class="mi-agenda-tab" data-ag-tab="epide" role="tab" aria-selected="false">Calendario Epidemiológico</button>
+      <button type="button" class="mi-agenda-tab is-active" data-ag-tab="agenda" role="tab" aria-selected="true">MI CALENDARIO</button>
+      <button type="button" class="mi-agenda-tab" data-ag-tab="epide" role="tab" aria-selected="false">CALENDARIO EPIDEMIOLÓGICO</button>
     </div>
 
-    <div class="mi-agenda-layout">
+    <div class="mi-agenda-layout${isProf ? ' mi-agenda-layout--prof' : ''}">
       <div class="mi-agenda-main">
         <section class="stu-panel mi-cal-panel" data-ag-panel="agenda">
           <div class="stu-panel__head">
             <h2 class="h2-inline">Calendario</h2>
             <div class="mi-cal__tools">
-              ${isProf ? '<span class="mi-cal__clock" data-prof-clock aria-label="Hora local del profesional">--:--:--</span>' : ''}
+              ${isProf ? '<span class="mi-cal__clock" data-prof-clock aria-label="Hora local">--:--:--</span>' : ''}
               <button type="button" class="mi-cal__nav" data-month="-1" aria-label="Mes anterior">‹</button>
               <strong data-cal-label></strong>
               <button type="button" class="mi-cal__nav" data-month="1" aria-label="Mes siguiente">›</button>
               <button type="button" class="btn btn--warm btn--sm" data-add-event>+ Evento</button>
             </div>
           </div>
-          <div class="calc-weekdays">${WEEKDAYS.map((w) => `<span>${w}</span>`).join('')}</div>
+          <div class="calc-weekdays">${WEEKDAYS_MON.map((w) => `<span>${w}</span>`).join('')}</div>
           <div class="calc-grid" data-cal-grid></div>
           <div data-day-detail></div>
         </section>
 
         <section class="stu-panel mi-epide-panel" data-ag-panel="epide" hidden>
-          <div class="stu-panel__head">
-            <h2 class="h2-inline">Calendario Epidemiológico</h2>
-            <button type="button" class="btn btn--warm btn--sm" data-add-alerta>+ Agregar alerta</button>
+          <div class="stu-panel__head mi-epide__head">
+            <div>
+              <h2 class="h2-inline">Calendario Epidemiológico ${EPI_YEAR}</h2>
+              <p class="stu-hint mi-epide__sub">Semanas epidemiológicas (SE) — inicio domingo 00:00 / fin sábado 24:00.</p>
+            </div>
+            <div class="mi-cal__tools">
+              <button type="button" class="mi-cal__nav" data-epi-month="-1" aria-label="Mes anterior">‹</button>
+              <strong data-epi-label></strong>
+              <button type="button" class="mi-cal__nav" data-epi-month="1" aria-label="Mes siguiente">›</button>
+            </div>
           </div>
-          <p class="stu-hint">Consultar alertas, campañas y fechas epidemiológicas. También puedes crear tus propios eventos con el tipo «Epidemiológico».</p>
-          <div data-epide-list></div>
+
+          <div class="mi-epide-layout">
+            <div class="mi-epide-calendar">
+              <div class="mi-epide-weekdays">
+                <span class="mi-epide-weekdays__se">SE</span>
+                ${WEEKDAYS_SUN.map((w, i) => `<span${i === 0 ? ' class="is-sun"' : ''}>${w}</span>`).join('')}
+              </div>
+              <div data-epi-grid></div>
+              <div class="mi-epide-legend">
+                <span class="mi-epide-legend__item"><i class="mi-epide-legend__dot is-current"></i> SE actual</span>
+                <span class="mi-epide-legend__item"><i class="mi-epide-legend__dot is-selected"></i> SE seleccionada</span>
+                <span class="mi-epide-legend__item"><i class="mi-epide-legend__dot is-sun"></i> Inicio de semana (domingo)</span>
+              </div>
+              <p class="mi-epide__source">
+                Fuente: <a href="${escapeHtml(EPI_SOURCE.pdfUrl)}" target="_blank" rel="noopener noreferrer">MINSA — Calendario Epidemiológico ${EPI_YEAR} (PDF)</a>.
+                <span class="mi-epide__source-note">Cálculo por regla Domingo–Sábado; contrastar con el PDF oficial (ver aviso en código/datos).</span>
+              </p>
+            </div>
+
+            <div class="mi-epide-sidepanel">
+              <div class="mi-epide-status" data-epi-status></div>
+
+              <div class="mi-epide-notif">
+                <h3 class="mi-epide__subtitle">Notificación epidemiológica</h3>
+                <p class="stu-hint">Selecciona una categoría para ver el desglose (referencia a verificar con normativa/PDF MINSA).</p>
+                <div class="mi-notif-pills" role="tablist" aria-label="Categoría de notificación">
+                  ${NOTIFICATION_CATEGORIES.map((c) => `
+                    <button type="button" class="mi-notif-pill" data-notif="${c.id}" role="tab" aria-selected="false">
+                      <span class="mi-notif-pill__title">${escapeHtml(c.shortTitle)}</span>
+                      <small>${escapeHtml(c.schedule)}</small>
+                    </button>`).join('')}
+                </div>
+                <div class="mi-notif-detail" data-notif-detail></div>
+              </div>
+
+              <div class="mi-epide-alerts">
+                <div class="stu-panel__head mi-epide-alerts__head">
+                  <h3 class="h2-inline">Mis alertas epidemiológicas</h3>
+                  <button type="button" class="btn btn--warm btn--sm" data-add-alerta>+ Agregar alerta</button>
+                </div>
+                <div data-epide-list></div>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -166,6 +239,14 @@ export function render(container) {
       </aside>
     </div>
 
+    ${isProf ? `
+    <div class="mi-summary-bar" aria-label="Resumen rápido">
+      <div class="mi-summary-pill"><span class="mi-summary-pill__label">Pacientes registrados</span><strong data-sum-patients>0</strong></div>
+      <div class="mi-summary-pill"><span class="mi-summary-pill__label">Alertas</span><strong data-sum-alerts>0</strong></div>
+      <div class="mi-summary-pill"><span class="mi-summary-pill__label">Hora</span><strong data-sum-time>--:--</strong></div>
+      <div class="mi-summary-pill"><span class="mi-summary-pill__label">Registros personales</span><strong data-sum-records>0</strong></div>
+    </div>` : ''}
+
     ${eventDialogMarkup({ idPrefix: 'agenda-ev', role: user.rol, title: 'Nuevo evento' })}
     ${eventDetailMarkup({ idPrefix: 'agenda-detail' })}
   `;
@@ -173,11 +254,11 @@ export function render(container) {
   const $ = (sel) => container.querySelector(sel);
   const $$ = (sel, root = container) => Array.from(root.querySelectorAll(sel));
 
-  /* ---------- Diálogos ---------- */
   const refreshAgendaViews = () => {
     renderCalendar();
     renderDayDetail();
-    renderEpide();
+    renderEpideAlerts();
+    renderSummary();
   };
   const dialog = createEventDialog({
     root: container,
@@ -193,7 +274,7 @@ export function render(container) {
     onDelete: refreshAgendaViews,
   });
 
-  /* ---------- Calendario ---------- */
+  /* ---------- Calendario (Mi Agenda) ---------- */
   const grid = $('[data-cal-grid]');
   const calLabel = $('[data-cal-label]');
 
@@ -207,7 +288,7 @@ export function render(container) {
     if (!grid) return;
     calLabel.textContent = `${MONTHS[state.month]} ${state.year}`;
     const first = new Date(state.year, state.month, 1);
-    const offset = (first.getDay() + 6) % 7;
+    const offset = (first.getDay() + 6) % 7; // lunes primero
     const days = new Date(state.year, state.month + 1, 0).getDate();
     const cells = [];
     for (let i = 0; i < offset; i++) cells.push(null);
@@ -263,7 +344,7 @@ export function render(container) {
 
   $$('[data-month]').forEach((btn) => btn.addEventListener('click', () => {
     const delta = Number(btn.getAttribute('data-month'));
-    const d = new Date(state.year, state.month + 1 + delta, 1);
+    const d = new Date(state.year, state.month + delta, 1);
     state.year = d.getFullYear();
     state.month = d.getMonth();
     const lastDay = new Date(state.year, state.month + 1, 0).getDate();
@@ -275,32 +356,218 @@ export function render(container) {
   }));
   $('[data-add-event]')?.addEventListener('click', () => dialog.open({ fecha: state.selected }));
 
-  /* ---------- Calendario epidemiológico ---------- */
-  function renderEpide() {
+  /* ---------- Calendario Epidemiológico 2026 (SE Domingo-Sábado) ---------- */
+  const epiGrid = $('[data-epi-grid]');
+  const epiLabel = $('[data-epi-label]');
+  const epiStatus = $('[data-epi-status]');
+
+  function selectedEpiInfo() {
+    return getEpiWeekForDate(state.selected);
+  }
+
+  function renderEpiCalendar() {
+    if (!epiGrid) return;
+    epiLabel.textContent = `${MONTHS[state.epiMonth]} ${state.epiYear}`;
+    const year = state.epiYear;
+    const month = state.epiMonth;
+    const first = new Date(year, month, 1);
+    const last = new Date(year, month + 1, 0);
+    const daysInMonth = last.getDate();
+    // Offset para calendario que inicia en DOMINGO (D L M M J V S)
+    const offset = first.getDay(); // 0=domingo
+    const cells = [];
+    for (let i = 0; i < offset; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(year, month, d));
+    while (cells.length % 7) cells.push(null);
+
+    const rows = [];
+    for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+
+    const current = getCurrentEpiWeek(today);
+    const selectedInfo = selectedEpiInfo();
+    const selectedSe = selectedInfo.week?.se || null;
+
+    epiGrid.innerHTML = rows.map((row) => {
+      const sample = row.find(Boolean) || null;
+      let seBadge = '';
+      if (sample) {
+        const info = getEpiWeekForDate(isoOf(sample));
+        if (info.week) {
+          const seNum = info.week.se;
+          const isCurrent = current.week && current.week.se === seNum;
+          const isSelectedWeek = selectedSe && selectedSe === seNum;
+          let seClass = 'mi-epise-row__se';
+          if (isCurrent) seClass += ' is-current';
+          if (isSelectedWeek) seClass += ' is-selected';
+          seBadge = `<button type="button" class="${seClass}" data-se="${seNum}" title="SE ${seNum}: ${escapeHtml(info.week.inicio)} al ${escapeHtml(info.week.fin)}">${seNum}</button>`;
+        } else {
+          seBadge = `<span class="mi-epise-row__se mi-epise-row__se--empty" title="${escapeHtml(info.note || 'Fuera de SE 2026')}">—</span>`;
+        }
+      } else {
+        seBadge = `<span class="mi-epise-row__se mi-epise-row__se--empty">—</span>`;
+      }
+
+      const dayCells = row.map((cell, colIndex) => {
+        if (!cell) return '<div class="mi-epise-cell mi-epise-cell--empty"></div>';
+        const iso = isoOf(cell);
+        const info = getEpiWeekForDate(iso);
+        const inSe = Boolean(info.week);
+        const isToday = iso === today;
+        const isSelected = iso === state.selected;
+        const isSun = colIndex === 0;
+        const cls = ['mi-epise-cell'];
+        if (isToday) cls.push('is-today');
+        if (isSelected) cls.push('is-selected');
+        if (isSun) cls.push('is-sun');
+        if (!inSe) cls.push('is-out');
+        const seTitle = info.week ? `SE ${info.week.se} (${info.week.inicio} al ${info.week.fin})` : (info.note || '');
+        return `<button type="button" class="${cls.join(' ')}" data-epi-day="${iso}" title="${escapeHtml(seTitle)}">
+          <span class="mi-epise-cell__num">${cell.getDate()}</span>
+        </button>`;
+      }).join('');
+
+      return `<div class="mi-epise-row">${seBadge}<div class="mi-epise-row__days">${dayCells}</div></div>`;
+    }).join('');
+
+    epiGrid.querySelectorAll('[data-epi-day]').forEach((btn) => btn.addEventListener('click', () => {
+      state.selected = btn.getAttribute('data-epi-day');
+      const d = parseIso(state.selected);
+      if (d) { state.year = d.getFullYear(); state.month = d.getMonth(); }
+      renderEpiCalendar();
+      renderCalendar();
+      renderDayDetail();
+      renderNotes();
+      renderEpiStatus();
+    }));
+    epiGrid.querySelectorAll('[data-se]').forEach((btn) => btn.addEventListener('click', () => {
+      const seNum = Number(btn.getAttribute('data-se'));
+      const w = EPI_WEEKS.find((x) => x.se === seNum);
+      if (!w) return;
+      state.selected = w.inicio;
+      const d = parseIso(w.inicio);
+      if (d) { state.epiMonth = d.getMonth(); state.epiYear = d.getFullYear(); state.year = d.getFullYear(); state.month = d.getMonth(); }
+      renderEpiCalendar();
+      renderCalendar();
+      renderDayDetail();
+      renderNotes();
+      renderEpiStatus();
+    }));
+  }
+
+  function renderEpiStatus() {
+    if (!epiStatus) return;
+    const current = getCurrentEpiWeek(today);
+    const sel = getEpiWeekForDate(state.selected);
+    const currentHtml = current.week
+      ? `<div class="mi-epide-status__item"><span class="mi-epide-status__label">SE actual (hoy ${escapeHtml(today)})</span><strong>SE ${current.week.se}</strong><small>${escapeHtml(prettyRange(current.week.inicio, current.week.fin))}</small></div>`
+      : `<div class="mi-epide-status__item"><span class="mi-epide-status__label">SE actual (hoy ${escapeHtml(today)})</span><strong>—</strong><small>${escapeHtml(current.note || 'Fuera de rango 2026.')}</small></div>`;
+    const selHtml = sel.week
+      ? `<div class="mi-epide-status__item"><span class="mi-epide-status__label">SE de fecha seleccionada</span><strong>SE ${sel.week.se}</strong><small>${escapeHtml(prettyRange(sel.week.inicio, sel.week.fin))}</small></div>`
+      : `<div class="mi-epide-status__item"><span class="mi-epide-status__label">SE de fecha seleccionada</span><strong>—</strong><small>${escapeHtml(sel.note || 'Sin SE (fuera de rango).')}</small></div>`;
+    epiStatus.innerHTML = currentHtml + selHtml;
+  }
+
+  function getActiveCategory() {
+    return NOTIFICATION_CATEGORIES.find((c) => c.id === state.epiNotif) || NOTIFICATION_CATEGORIES[0];
+  }
+
+  function renderNotifDetail() {
+    const wrap = $('[data-notif-detail]');
+    if (!wrap) return;
+    const cat = getActiveCategory();
+    const q = String(state.epiQuery || '').trim().toLowerCase();
+    const items = (cat.items || []).filter((it) => {
+      if (!q) return true;
+      const hay = `${it.codigo} ${it.enfermedad} ${it.grupo || ''} ${it.nota || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    wrap.innerHTML = `
+      <div class="mi-notif-detail__head">
+        <div>
+          <strong>${escapeHtml(cat.title)}</strong>
+          <p class="stu-hint">${escapeHtml(cat.description)}</p>
+        </div>
+      </div>
+      <div class="mi-notif-toolbar">
+        <label class="sr-only" for="epi-notif-q">Filtrar enfermedades/códigos</label>
+        <input id="epi-notif-q" class="mi-notif-search" type="search" placeholder="Filtrar por código o enfermedad..." value="${escapeHtml(state.epiQuery)}" />
+        <span class="mi-notif-count">${items.length} ítem(s)</span>
+      </div>
+      <div class="mi-notif-table-wrap">
+        <table class="mi-notif-table">
+          <thead><tr><th>Código</th><th>Enfermedad / evento</th><th>Grupo</th><th>Estado</th></tr></thead>
+          <tbody>
+            ${items.length ? items.map((it) => `
+              <tr>
+                <td><code class="mi-code">${escapeHtml(it.codigo)}</code></td>
+                <td>${escapeHtml(it.enfermedad)}</td>
+                <td>${escapeHtml(it.grupo || '—')}</td>
+                <td>${it.pendienteVerificacion ? '<span class="mi-verify">Por verificar</span>' : '<span class="mi-verify mi-verify--ok">Verificado</span>'}</td>
+              </tr>`).join('') : `<tr><td colspan="4" class="mi-notif-empty">Sin resultados para “${escapeHtml(state.epiQuery)}”.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+      <p class="mi-notif-note">Referencia orientativa para vigilancia. Contrastar códigos y listado exacto con la <a href="${escapeHtml(EPI_SOURCE.pdfUrl)}" target="_blank" rel="noopener noreferrer">normativa/PDF MINSA ${EPI_YEAR}</a> antes de uso asistencial.</p>
+    `;
+
+    const qInput = wrap.querySelector('#epi-notif-q');
+    qInput?.addEventListener('input', (e) => {
+      state.epiQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      renderNotifDetail();
+      const next = $('[data-notif-detail] #epi-notif-q');
+      if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+    });
+  }
+
+  function renderNotifPills() {
+    $$('.mi-notif-pill').forEach((btn) => {
+      const active = btn.getAttribute('data-notif') === state.epiNotif;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  $$('.mi-notif-pill').forEach((btn) => btn.addEventListener('click', () => {
+    state.epiNotif = btn.getAttribute('data-notif');
+    renderNotifPills();
+    renderNotifDetail();
+  }));
+
+  $$('[data-epi-month]').forEach((btn) => btn.addEventListener('click', () => {
+    const delta = Number(btn.getAttribute('data-epi-month'));
+    const d = new Date(state.epiYear, state.epiMonth + delta, 1);
+    state.epiYear = d.getFullYear();
+    state.epiMonth = d.getMonth();
+    renderEpiCalendar();
+    renderEpiStatus();
+  }));
+
+  function renderEpideAlerts() {
     const wrap = $('[data-epide-list]');
     if (!wrap) return;
     const alerts = getEvents()
       .filter((e) => e.tipo === 'Epidemiológico')
       .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
-    wrap.innerHTML = `
-      <h3 class="mi-epide__subtitle">Alertas y campañas (referencia)</h3>
-      <div class="mi-epide__grid">
-        ${EPIDE_REFERENCE.map((r) => `<article class="mi-epide__card">
-          <span class="mi-epide__date">${escapeHtml(r.fecha)}</span>
-          <div><strong>${escapeHtml(r.titulo)}</strong><p>${escapeHtml(r.texto)}</p></div>
-        </article>`).join('')}
-      </div>
-      <h3 class="mi-epide__subtitle">Tus alertas registradas (${alerts.length})</h3>
-      ${alerts.length
-        ? `<ul class="agenda-compact__list">${alerts.map((e) => agendaItemMarkup(e, { compact: false })).join('')}</ul>`
-        : '<p class="stu-hint">Aún no registras alertas epidemiológicas. Usa «+ Agregar alerta».</p>'}
-    `;
+    wrap.innerHTML = alerts.length
+      ? `<ul class="agenda-compact__list">${alerts.map((e) => agendaItemMarkup(e, { compact: false })).join('')}</ul>`
+      : '<p class="stu-hint">Aún no registras alertas epidemiológicas. Usa «+ Agregar alerta».</p>';
     wrap.querySelectorAll('[data-open-event]').forEach((el) => el.addEventListener('click', () => {
       const ev = getEvents().find((e) => e.id === el.getAttribute('data-open-event'));
       if (ev) detail.open(ev);
     }));
   }
+
   $('[data-add-alerta]')?.addEventListener('click', () => dialog.open({ fecha: state.selected, event: { tipo: 'Epidemiológico' } }));
+
+  function renderEpide() {
+    renderEpiCalendar();
+    renderEpiStatus();
+    renderNotifPills();
+    renderNotifDetail();
+    renderEpideAlerts();
+  }
 
   $$('[data-ag-tab]').forEach((btn) => btn.addEventListener('click', () => {
     state.tab = btn.getAttribute('data-ag-tab');
@@ -327,8 +594,10 @@ export function render(container) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    $('[data-note-text]').hidden = mode !== 'texto';
-    $('[data-note-audio]').hidden = mode !== 'audio';
+    const txt = $('[data-note-text]');
+    const aud = $('[data-note-audio]');
+    if (txt) txt.hidden = mode !== 'texto';
+    if (aud) aud.hidden = mode !== 'audio';
   }
 
   function latestTextNote() {
@@ -361,6 +630,7 @@ export function render(container) {
     notesList.querySelectorAll('[data-del-note]').forEach((btn) => btn.addEventListener('click', () => {
       deleteAgendaNote(btn.getAttribute('data-del-note'));
       renderNotes();
+      renderSummary();
       notify('Nota eliminada.', 'info');
     }));
   }
@@ -388,6 +658,7 @@ export function render(container) {
       if (audioStatus) audioStatus.textContent = 'Nota de voz guardada localmente.';
     }
     renderNotes();
+    renderSummary();
     notify('Nota guardada.', 'ok');
   });
 
@@ -420,8 +691,9 @@ export function render(container) {
         state.stream = null;
       };
       state.recorder.start();
-      $('[data-audio-record]').disabled = true;
-      $('[data-audio-stop]').disabled = false;
+      const recBtn = $('[data-audio-record]'); const stopBtn = $('[data-audio-stop]');
+      if (recBtn) recBtn.disabled = true;
+      if (stopBtn) stopBtn.disabled = false;
       if (audioStatus) audioStatus.textContent = 'Grabando… pulsa «Detener» cuando termines.';
     } catch (e) {
       notify('No se pudo acceder al micrófono. Puedes simular la nota de voz.', 'info');
@@ -430,8 +702,9 @@ export function render(container) {
 
   $('[data-audio-stop]')?.addEventListener('click', () => {
     stopRecording();
-    $('[data-audio-record]').disabled = false;
-    $('[data-audio-stop]').disabled = true;
+    const recBtn = $('[data-audio-record]'); const stopBtn = $('[data-audio-stop]');
+    if (recBtn) recBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = true;
   });
 
   $('[data-audio-simular]')?.addEventListener('click', () => {
@@ -440,26 +713,47 @@ export function render(container) {
     if (audioStatus) audioStatus.textContent = 'Nota de voz simulada lista para guardar (persistencia local).';
   });
 
-  /* ---------- Reloj (Profesional) ---------- */
-  if (isProf) {
+  /* ---------- Resumen inferior (Profesional) ---------- */
+  function renderSummary() {
+    if (!isProf) return;
+    const patientsEl = $('[data-sum-patients]');
+    const alertsEl = $('[data-sum-alerts]');
+    const recordsEl = $('[data-sum-records]');
+    if (patientsEl) patientsEl.textContent = String(getPatients().length);
+    if (alertsEl) {
+      const clinicalAlerts = getClinicalRecords().filter((r) => r.tipo === 'recordatorio').length;
+      const highEvents = getEvents().filter((e) => ['alta', 'critica'].includes(normPriority(e.prioridad))).length;
+      const epiAlerts = getEvents().filter((e) => e.tipo === 'Epidemiológico').length;
+      alertsEl.textContent = String(clinicalAlerts + highEvents + epiAlerts);
+    }
+    if (recordsEl) {
+      const notesCount = getAgendaNotes().length;
+      const evCount = getEvents().length;
+      const clinCount = getClinicalRecords().length;
+      recordsEl.textContent = String(notesCount + evCount + clinCount);
+    }
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const clockText = now.toLocaleTimeString('es-PE', { hour12: false });
     const profClockEl = $('[data-prof-clock]');
     const timeEl = $('[data-clock-time]');
     const dateEl = $('[data-clock-date]');
     const elapsedEl = $('[data-clock-elapsed]');
+    const sumTime = $('[data-sum-time]');
+    if (profClockEl) profClockEl.textContent = clockText;
+    if (timeEl) timeEl.textContent = clockText;
+    if (dateEl) dateEl.textContent = prettyDate(isoOf(now));
+    if (sumTime) sumTime.textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+    if (state.running) state.elapsed = state.baseElapsed + Math.floor((Date.now() - state.startTs) / 1000);
+    if (elapsedEl) elapsedEl.textContent = formatElapsed(state.elapsed);
+  }
+
+  if (isProf) {
     const toggleBtn = $('[data-clock-toggle]');
-
-    const tick = () => {
-      const now = new Date();
-      const clockText = now.toLocaleTimeString('es-PE', { hour12: false });
-      if (profClockEl) profClockEl.textContent = clockText;
-      if (timeEl) timeEl.textContent = clockText;
-      if (dateEl) dateEl.textContent = prettyDate(isoOf(now));
-      if (state.running) state.elapsed = state.baseElapsed + Math.floor((Date.now() - state.startTs) / 1000);
-      if (elapsedEl) elapsedEl.textContent = formatElapsed(state.elapsed);
-    };
-    state.clockTimer = setInterval(tick, 1000);
-    tick();
-
+    state.clockTimer = setInterval(tickClock, 1000);
+    tickClock();
     toggleBtn?.addEventListener('click', () => {
       if (state.running) {
         state.baseElapsed = state.elapsed;
@@ -475,8 +769,9 @@ export function render(container) {
       state.running = false;
       state.baseElapsed = 0;
       state.elapsed = 0;
-      if (toggleBtn) toggleBtn.textContent = 'Iniciar';
-      tick();
+      const toggleBtn2 = $('[data-clock-toggle]');
+      if (toggleBtn2) toggleBtn2.textContent = 'Iniciar';
+      tickClock();
     });
   }
 
@@ -485,6 +780,7 @@ export function render(container) {
   renderEpide();
   loadNoteDraft();
   renderNotes();
+  renderSummary();
   bindQuickSearch(container);
 
   return () => {

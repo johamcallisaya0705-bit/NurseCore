@@ -36,6 +36,7 @@ import * as estPracticasView from './views/estudiante/practicas.js';
 import * as estEstudioView from './views/estudiante/estudio.js';
 import * as estPerfilView from './views/estudiante/perfil.js';
 import * as estConfigView from './views/estudiante/configuracion.js';
+import * as estHerramientasView from './views/estudiante/herramientas.js';
 import * as profGuiasView from './views/profesional/guias.js';
 import * as profPaeView from './views/profesional/pae.js';
 import * as profSignosEtapasView from './views/profesional/signos-etapas.js';
@@ -51,19 +52,20 @@ import * as profVacunacionView from './views/profesional/vacunacion.js';
 import * as profRecordatoriosView from './views/profesional/recordatorios.js';
 import * as profAiView from './views/profesional/ai.js';
 import * as profInventarioView from './views/profesional/inventario.js';
+import * as profHerramientasView from './views/profesional/herramientas.js';
 
 const STUDENT_ROUTES = new Set([
   '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver',
   '/anatomia', '/calculadora', '/calculadoras-clinicas',
   '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/cuenta', '/configuracion',
-  '/sobre-nosotros', '/nursecore-ai',
+  '/herramientas', '/sobre-nosotros', '/nursecore-ai',
 ]);
 
 const PROFESSIONAL_ROUTES = new Set([
   '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
   '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
   '/calculadoras-clinicas', '/actualizacion', '/cred', '/cuenta', '/configuracion', '/preferencias', '/sobre-nosotros',
-  '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario',
+  '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario', '/herramientas',
 ]);
 
 function allowedRoutes(user) {
@@ -79,7 +81,8 @@ const TITLES = {
   '/calculadoras': 'Calculadoras',
   '/casos': 'Casos clínicos',
   '/simulador-casos': 'Simulador de casos clínicos',
-  '/estudio': 'Prácticas y estudio',
+  '/estudio': 'Centro de estudio',
+  '/herramientas': 'Herramientas',
   '/estado-animo': 'State of mind',
 
   '/perfil': 'Mi perfil',
@@ -140,7 +143,9 @@ function resolveView(route, user) {
 
       '/perfil': estPerfilView,
       '/configuracion': configView,
-  '/cuenta': cuentaView,
+      '/cuenta': cuentaView,
+      '/herramientas': estHerramientasView,
+      '/nursecore-ai': profAiView,
     };
     if (studentMap[route.path]) return studentMap[route.path];
   }
@@ -165,6 +170,7 @@ function resolveView(route, user) {
     '/vacunacion': profVacunacionView,
     '/recordatorios': profRecordatoriosView,
     '/nursecore-ai': profAiView,
+    '/herramientas': profHerramientasView,
     '/cuenta': cuentaView,
     '/configuracion': configView,
     '/preferencias': configView,
@@ -304,6 +310,7 @@ function menuFor(user) {
       { route: '/inicio', label: 'Panel', icon: icon('inicio') },
       { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
+      { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
       { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
       { route: '/simulador-casos', label: 'Simulador de casos', icon: icon('casos') },
             { route: '/calculadora', label: 'Calculadoras', icon: icon('calculadora') },
@@ -336,6 +343,7 @@ function menuFor(user) {
     { route: '/cred', label: 'Control CRED', icon: icon('casos') },
     { route: '/vacunacion', label: 'Vacunación', icon: icon('signos') },
     { section: 'Herramientas clínicas' },
+    { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
     { route: '/calculadoras-clinicas', label: 'Calculadoras', icon: icon('calculadora') },
     { route: '/signos-etapas', label: 'Signos por etapa', icon: icon('signos') },
     { route: '/terminologia', label: 'Terminología', icon: icon('anatomia') },

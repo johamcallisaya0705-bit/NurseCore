@@ -194,6 +194,10 @@ export function eventDialogMarkup({ idPrefix = 'ag-event', role = 'estudiante', 
                 ${tipos.map((t) => `<option value="${t}" ${defaultTipo === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
             </div>
+            <div class="field">
+              <label for="${idPrefix}-color">Color del evento</label>
+              <input id="${idPrefix}-color" name="color" type="color" value="#4f80b6" />
+            </div>
           </div>
           <div class="field">
             <label for="${idPrefix}-contexto">Contexto</label>
@@ -247,6 +251,7 @@ export function createEventDialog({ root, idPrefix = 'ag-event', role = 'estudia
     if (field('tipo')) field('tipo').value = event?.tipo || defaultTipo || 'Clase';
     if (field('docente')) field('docente').value = event?.docente || '';
     if (field('pacienteId')) field('pacienteId').value = event?.pacienteId || '';
+    if (field('color')) field('color').value = event?.color || '#4f80b6';
     const prio = normPriority(event?.prioridad || 'media');
     const radio = form.querySelector(`input[name="${idPrefix}-prio"][value="${prio}"]`);
     if (radio) radio.checked = true;
@@ -273,6 +278,7 @@ export function createEventDialog({ root, idPrefix = 'ag-event', role = 'estudia
       prioridad: form.querySelector(`input[name="${idPrefix}-prio"]:checked`)?.value || 'media',
       docente: String(field('docente')?.value || '').trim(),
       pacienteId: String(field('pacienteId')?.value || ''),
+      color: String(field('color')?.value || '#4f80b6'),
     };
     if (!payload.titulo || !payload.fecha || !payload.lugar) {
       if (err) {
@@ -348,6 +354,7 @@ export function createEventDetail({ root, idPrefix = 'ag-detail', onEdit, onDele
           <dt>Repetición</dt><dd>${escapeHtml(({ no: 'No se repite', diario: 'Diario', semanal: 'Semanal', mensual: 'Mensual' })[event.repeticion] || 'No se repite')}</dd>
           <dt>Prioridad</dt><dd><span class="agenda-prio agenda-prio--${pr}">${escapeHtml(prioridadLabel(pr))}</span></dd>
           <dt>Vínculo</dt><dd>${escapeHtml(vinc)}</dd>
+          <dt>Color</dt><dd>${event.color ? `<span style="display:inline-flex;align-items:center;gap:8px;"><i style="width:14px;height:14px;border-radius:4px;background:${escapeHtml(event.color)};border:1px solid rgba(0,0,0,0.15);display:inline-block;"></i>${escapeHtml(event.color)}</span>` : '—'}</dd>
           <dt>Contexto</dt><dd>${event.nota ? escapeHtml(event.nota) : 'Sin notas adicionales.'}</dd>
         </dl>`;
     }
