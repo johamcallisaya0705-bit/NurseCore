@@ -31,7 +31,7 @@ export function NurseCorumLogoMarkup(opts = {}) {
     : '';
 
   /* viewBox recortado cuando no hay wordmark para que el isotipo quede centrado */
-  const viewBox = showWordmark ? '0 0 640 190' : '70 20 178 168';
+  const viewBox = showWordmark ? '0 0 680 190' : '70 20 178 168';
 
   return `
 <svg class="${classes}" viewBox="${viewBox}" role="img" aria-label="${escapeAttr(title)}" xmlns="http://www.w3.org/2000/svg">
