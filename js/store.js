@@ -84,7 +84,19 @@ function libKey(userId) {
 
 export function seedUsers() {
   const users = read(KEYS.users, []);
-  if (users.length) return users;
+  if (users.length) {
+    // Migra correos demo antiguos -> nuevos (mantiene compatibilidad)
+    const migrated = users.map((u) => {
+      if (u.email === 'estudiante@nursecore.pe') return { ...u, email: 'estudiante@NurseCorum.pe' };
+      if (u.email === 'profesional@nursecore.pe') return { ...u, email: 'profesional@NurseCorum.pe' };
+      return u;
+    });
+    if (JSON.stringify(migrated) !== JSON.stringify(users)) {
+      write(KEYS.users, migrated);
+      return migrated;
+    }
+    return users;
+  }
   const seed = [
     {
       id: 'u-estudiante',
