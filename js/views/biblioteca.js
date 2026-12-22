@@ -26,8 +26,10 @@ const TABS = [
   { id: 'todo', label: 'Todo' },
   { id: 'guias', label: 'Guías' },
   { id: 'farmacologia', label: 'Farmacología' },
+  { id: 'terminologia', label: 'Terminología' },
+  { id: 'codigo-deontologico', label: 'Código deontológico' },
   { id: 'favoritos', label: '★ Favoritos' },
-  { id: 'descargar', label: '↧ Descargar' },
+  { id: 'descargar', label: '↓ Descargar' },
 ];
 
 const TAB_TYPE = { guias: 'manual', farmacologia: 'vademecum' };
@@ -284,8 +286,6 @@ function renderList(container) {
         ${state.agregando ? '← Cerrar' : '+ Agregar contenido'}
       </button>
     </div>
-
-    <div class="lib-quick-access" style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap;"><span class="muted">Acceso rápido:</span> <a class="btn btn--ghost btn--sm" href="#/terminologia">Terminología</a></div>
     <div data-lib-add>${state.agregando ? addFormHtml() : ''}</div>
     <div data-lib-content></div>
   `;
@@ -293,7 +293,16 @@ function renderList(container) {
   const tabs = container.querySelectorAll('.lib-tabs [data-tab]');
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      state.tab = tab.dataset.tab;
+      const id = tab.dataset.tab;
+      if (id === 'terminologia') {
+        navigate('#/terminologia');
+        return;
+      }
+      if (id === 'codigo-deontologico') {
+        notify('Código deontológico: disponible próximamente.', 'info');
+        return;
+      }
+      state.tab = id;
       state.grupo = 'todos';
       tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
       renderResults(container);
@@ -539,4 +548,7 @@ function downloadEntry(entry) {
   addDownload(entry.id);
   notify('Descargado como archivo .md', 'ok');
 }
+
+
+
 
