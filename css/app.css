@@ -713,10 +713,12 @@ html[data-theme='dark'] .app-sidebar .app-brand .nc-logo {
 
 .auth__brand--logo {
   margin-bottom: var(--space-md);
+  display: flex;
+  justify-content: center;
 }
 
 .auth__brand--logo .nc-logo__svg {
-  width: min(100%, 320px);
+  width: min(100%, 420px);
 }
 
 .auth__head {

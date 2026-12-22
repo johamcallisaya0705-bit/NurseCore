@@ -181,7 +181,7 @@ function tpl() {
     <div class="auth">
       <div class="auth__card">
         <div class="auth__brand auth__brand--logo">
-          ${NurseCorumLogoBlock({ animate: true, showWordmark: true, size: 'md', showReplay: false })}
+          ${NurseCorumLogoBlock({ animate: true, showWordmark: true, size: 'lg', showReplay: false })}
         </div>
 
         ${state.mode === 'login' ? tplLogin() : tplRegister()}
