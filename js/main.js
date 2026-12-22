@@ -10,7 +10,7 @@ import { render } from './router.js';
 import { seedUsers, initStorage, currentUser } from './store.js';
 import { arrancarSincronia } from './sync.js';
 import { applyPrefs } from './theme.js';
-import { NurseCorumLogoBlock, initNurseCorumLogo } from './components/NurseCorum-logo.js';
+import { NurseCorumLogoBlock, initNurseCorumLogo } from './components/nursecorum-logo.js';
 
 function showSplash() {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

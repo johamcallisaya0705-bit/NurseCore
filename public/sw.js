@@ -8,12 +8,12 @@ const APP_SHELL = [
   '/assets/NurseCorum-icon.png',
   '/css/app.css',
   '/css/landing.css',
-  '/css/NurseCorum-logo.css',
+  '/css/nursecorum-logo.css',
   '/js/anatomia-3d.js',
   '/js/anim.js',
   '/js/api.js',
   '/js/components/academic-agenda.js',
-  '/js/components/NurseCorum-logo.js',
+  '/js/components/nursecorum-logo.js',
   '/js/data/library-data.js',
   '/js/data/library-extra.js',
   '/js/db.js',
@@ -116,3 +116,4 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
