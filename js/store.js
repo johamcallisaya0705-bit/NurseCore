@@ -131,7 +131,16 @@ export function register({ nombre, email, password, rol }) {
 export function login(email, password) {
   const users = getUsers();
   const normalized = email.trim().toLowerCase();
-  const user = users.find((u) => u.email.toLowerCase() === normalized && u.password === password);
+  const aliases = {
+    'estudiante@nursecore.pe': 'estudiante@nursecorum.pe',
+    'profesional@nursecore.pe': 'profesional@nursecorum.pe',
+  };
+  const canonical = aliases[normalized] || normalized;
+  const user = users.find((u) => {
+    const ue = (u.email || '').toLowerCase();
+    const uCanonical = aliases[ue] || ue;
+    return (ue === normalized || uCanonical === canonical) && u.password === password;
+  });
   if (!user) {
     return { ok: false, error: 'Correo o contraseña incorrectos.' };
   }
