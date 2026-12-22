@@ -285,6 +285,7 @@ function renderList(container) {
       </button>
     </div>
 
+    <div class="lib-quick-access" style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;flex-wrap:wrap;"><span class="muted">Acceso rápido:</span> <a class="btn btn--ghost btn--sm" href="#/terminologia">Terminología</a></div>
     <div data-lib-add>${state.agregando ? addFormHtml() : ''}</div>
     <div data-lib-content></div>
   `;
@@ -538,3 +539,4 @@ function downloadEntry(entry) {
   addDownload(entry.id);
   notify('Descargado como archivo .md', 'ok');
 }
+

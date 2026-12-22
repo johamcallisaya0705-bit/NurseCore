@@ -342,8 +342,6 @@ function menuFor(user) {
     { route: '/guias', label: 'Guías clínicas', icon: icon('biblioteca') },
     { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca'), em: 'EN10' },
     { route: '/signos-etapas', label: 'Signos por etapa', icon: icon('signos') },
-    { route: '/terminologia', label: 'Terminología', icon: icon('anatomia') },
-    { section: 'Información' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];
 }

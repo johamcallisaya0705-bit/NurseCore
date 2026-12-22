@@ -42,7 +42,10 @@ export function render(container) {
         <span class="eyebrow">Seguimiento</span>
         <h2 class="h2-inline">Pacientes / Signos vitales</h2>
         <p class="muted">Visualización vinculada al paciente y su seguimiento, con registro y consulta de signos vitales y controles.</p>
-        <a class="btn btn--primary" href="#/signos-vitales">Abrir pacientes</a>
+        <div class="tool-card__actions-row">
+          <a class="btn btn--primary" href="#/signos-vitales">Abrir pacientes</a>
+          <a class="btn btn--ghost" href="#/signos-etapas">Signos por etapa</a>
+        </div>
       </article>
 
       <article class="stu-panel tool-card">
