@@ -4722,6 +4722,7 @@ html[data-theme='dark'] .mi-summary-pill { background: #162421; }
   .mi-summary-bar { grid-template-columns: 1fr; }
 }
 
+html{scroll-behavior:smooth}
 /* ===== Herramientas hub (Estudiante/Profesional) ===== */
 .tools-hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
 .tools-hero__copy p{margin:6px 0 0;color:var(--text-soft);max-width:640px}
@@ -4732,7 +4733,8 @@ html[data-theme='dark'] .mi-summary-pill { background: #162421; }
 .tools-grid{display:grid;gap:16px;margin-bottom:18px}
 .tools-grid--student{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tools-grid--professional{grid-template-columns:repeat(3,minmax(0,1fr))}
-.tool-card{display:flex;flex-direction:column;gap:10px;min-height:100%}
+.tool-card{display:flex;flex-direction:column;gap:10px;min-height:100%;transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease}
+.tool-card:hover{transform:translateY(-2px)}
 .tool-card .btn{margin-top:auto;align-self:flex-start}
 .tool-card__icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(64,130,164,.10);color:var(--teal);border:1px solid rgba(64,130,164,.16)}
 .tool-card__icon svg{width:24px;height:24px}
@@ -4760,11 +4762,12 @@ html[data-theme='dark'] .mi-summary-pill { background: #162421; }
 .study-search svg{width:18px;height:18px;color:var(--text-soft);flex:0 0 auto}
 .study-search input{border:0;background:transparent;color:var(--text);outline:none;width:100%;min-width:0}
 .study-nav{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
-.study-nav__item{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;cursor:pointer;font:inherit;box-shadow:var(--shadow)}
+.study-nav__item{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;cursor:pointer;font:inherit;box-shadow:var(--shadow);transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease}
 .study-nav__item:hover{border-color:rgba(79,128,182,.35);transform:translateY(-1px)}
 .study-nav__icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(64,130,164,.10);color:var(--teal);font-weight:800;font-size:.8rem}
 .study-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.study-metric{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.study-metric{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);text-decoration:none;color:inherit;text-align:left;font:inherit;cursor:pointer;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+.study-metric:hover{transform:translateY(-2px)}
 .study-metric__label{font-size:.82rem;color:var(--text-soft)}
 .study-metric__value{font-size:1.55rem;line-height:1.1;color:var(--text)}
 .study-metric small{color:var(--text-soft)}
