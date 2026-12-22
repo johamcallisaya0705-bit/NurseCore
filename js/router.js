@@ -339,7 +339,6 @@ function menuFor(user) {
     { section: 'Salud infantil' },
     { route: '/cred', label: 'Control CRED', icon: icon('casos') },
     { section: 'Biblioteca y consulta' },
-    { section: 'Biblioteca y consulta' },
     { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca'), em: 'EN10' },
     { section: 'Información' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
