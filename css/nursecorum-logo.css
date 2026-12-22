@@ -1,6 +1,6 @@
 /* ============================================
-   nursecore-logo.css
-   Logo animado de NurseCore.
+   NurseCorum-logo.css
+   Logo animado de NurseCorum.
    Variables conectadas al tema de la app.
    ============================================ */
 
@@ -151,3 +151,4 @@ html[data-theme='dark'] .nc-logo {
   outline: 2px solid var(--logo-teal);
   outline-offset: 2px;
 }
+

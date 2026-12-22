@@ -12,7 +12,7 @@ import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
 import { applyPrefs, toggleTheme } from './theme.js';
 import { staggerCards, animateCounters } from './anim.js';
-import { nursecoreLogoBlock } from './components/nursecore-logo.js';
+import { NurseCorumLogoBlock } from './components/nursecorum-logo.js';
 
 import * as loginView from './views/login.js';
 import * as dashboardView from './views/dashboard.js';
@@ -58,14 +58,14 @@ const STUDENT_ROUTES = new Set([
   '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver',
   '/anatomia', '/calculadora', '/calculadoras-clinicas',
   '/casos', '/simulador-casos', '/estudio', '/estado-animo', '/perfil', '/cuenta', '/configuracion',
-  '/herramientas', '/sobre-nosotros', '/nursecore-ai',
+  '/herramientas', '/sobre-nosotros', '/NurseCorum-ai',
 ]);
 
 const PROFESSIONAL_ROUTES = new Set([
   '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
   '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
   '/calculadoras-clinicas', '/actualizacion', '/cred', '/cuenta', '/configuracion', '/preferencias', '/sobre-nosotros',
-  '/kardex', '/vacunacion', '/recordatorios', '/nursecore-ai', '/inventario', '/herramientas',
+  '/kardex', '/vacunacion', '/recordatorios', '/NurseCorum-ai', '/inventario', '/herramientas',
 ]);
 
 function allowedRoutes(user) {
@@ -101,7 +101,7 @@ const TITLES = {
   '/kardex': 'Kardex de enfermería',
   '/vacunacion': 'Vacunación',
   '/recordatorios': 'Recordatorios',
-  '/nursecore-ai': 'NurseCore AI',
+  '/NurseCorum-ai': 'NurseCorum AI',
   '/inventario': 'Inventario de medicamentos',
   '/preferencias': 'Personalización',
   '/sobre-nosotros': 'Sobre nosotros',
@@ -145,7 +145,7 @@ function resolveView(route, user) {
       '/configuracion': configView,
       '/cuenta': cuentaView,
       '/herramientas': estHerramientasView,
-      '/nursecore-ai': profAiView,
+      '/NurseCorum-ai': profAiView,
     };
     if (studentMap[route.path]) return studentMap[route.path];
   }
@@ -169,7 +169,7 @@ function resolveView(route, user) {
     '/inventario': profInventarioView,
     '/vacunacion': profVacunacionView,
     '/recordatorios': profRecordatoriosView,
-    '/nursecore-ai': profAiView,
+    '/NurseCorum-ai': profAiView,
     '/herramientas': profHerramientasView,
     '/cuenta': cuentaView,
     '/configuracion': configView,
@@ -320,7 +320,7 @@ function menuFor(user) {
       { section: 'Bienestar' },
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
       { section: 'Inteligencia artificial' },
-      { route: '/nursecore-ai', label: 'NurseCore AI', icon: icon('casos') },
+      { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('casos') },
       { section: 'Información' },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
@@ -370,9 +370,9 @@ function renderShell(user) {
   app.innerHTML = `
     <div class="app-shell">
       <aside class="app-sidebar">
-        <a href="#/inicio" class="app-brand" aria-label="NurseCore inicio">
-          <span class="app-brand__mark" aria-hidden="true">${nursecoreLogoBlock({ animate: false, showWordmark: false })}</span>
-          <span class="app-brand__name">NurseCore</span>
+        <a href="#/inicio" class="app-brand" aria-label="NurseCorum inicio">
+          <span class="app-brand__mark" aria-hidden="true">${NurseCorumLogoBlock({ animate: false, showWordmark: false })}</span>
+          <span class="app-brand__name">NurseCorum</span>
         </a>
 
         <nav class="app-nav">
@@ -598,3 +598,5 @@ export function escapeHtml(str) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+

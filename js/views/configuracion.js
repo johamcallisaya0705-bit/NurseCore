@@ -36,7 +36,7 @@ export function render(container) {
 
   const THEME_OPTS = [
     { key: 'auto', nombre: 'Automático', desc: 'Sigue la preferencia del sistema' },
-    { key: 'light', nombre: 'Claro', desc: 'Paleta clara de NurseCore' },
+    { key: 'light', nombre: 'Claro', desc: 'Paleta clara de NurseCorum' },
     { key: 'dark', nombre: 'Oscuro', desc: 'Paleta oscura para la noche' },
   ];
 
@@ -139,7 +139,7 @@ function renderAspecto(theme, accent, fontScale, fontFamily, THEME_OPTS) {
         <div class="field">
           <label for="cfg-font-family">Tipo de fuente</label>
           <select id="cfg-font-family">
-            <option value="default" ${fontFamily === 'default' ? 'selected' : ''}>Predeterminada (NurseCore)</option>
+            <option value="default" ${fontFamily === 'default' ? 'selected' : ''}>Predeterminada (NurseCorum)</option>
             <option value="sans" ${fontFamily === 'sans' ? 'selected' : ''}>Sans (IBM Plex Sans)</option>
             <option value="serif" ${fontFamily === 'serif' ? 'selected' : ''}>Serif (Georgia)</option>
             <option value="mono" ${fontFamily === 'mono' ? 'selected' : ''}>Monoespaciada (IBM Plex Mono)</option>
@@ -151,7 +151,7 @@ function renderAspecto(theme, accent, fontScale, fontFamily, THEME_OPTS) {
     <section class="stu-panel">
       <h2 class="h2-inline">Datos y respaldo</h2>
       <p class="muted">${conServidor()
-        ? 'Tus datos se guardan en la base de datos de NurseCore y este navegador guarda una copia de trabajo. Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
+        ? 'Tus datos se guardan en la base de datos de NurseCorum y este navegador guarda una copia de trabajo. Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
         : 'Tus datos se guardan en este navegador (IndexedDB/localStorage). Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'}</p>
       <div class="cfg-data-actions">
         <button type="button" class="btn btn--primary btn--sm" data-export>Exportar mis datos</button>
@@ -178,7 +178,7 @@ function renderHistorial(user) {
         <h2 class="h2-inline">Historial</h2>
         <span class="stu-hint">Base conectada al almacenamiento local de la app</span>
       </div>
-      <p class="muted">Aquí verás actividad reciente de tu cuenta y uso dentro de NurseCore. La sincronización completa con servidor queda pendiente para eventos avanzados.</p>
+      <p class="muted">Aquí verás actividad reciente de tu cuenta y uso dentro de NurseCorum. La sincronización completa con servidor queda pendiente para eventos avanzados.</p>
 
       <h3 class="stu-subhead">Actividad de cuenta</h3>
       ${accountHistory.length ? `<ul class="cfg-history-list">${accountHistory.slice(0, 10).map(h => `
@@ -265,7 +265,7 @@ function renderNotificaciones(prefs) {
       <div class="cfg-toggle-list">
         ${row('n-p-enabled', 'Activar notificaciones primarias', 'Avisos importantes de la cuenta y del uso diario.', p.enabled !== false)}
         ${row('n-p-recordatorios', 'Recordatorios', 'Recordatorios y tareas pendientes.', p.recordatorios !== false)}
-        ${row('n-p-actualizaciones', 'Actualizaciones importantes', 'Cambios relevantes dentro de NurseCore.', p.actualizaciones !== false)}
+        ${row('n-p-actualizaciones', 'Actualizaciones importantes', 'Cambios relevantes dentro de NurseCorum.', p.actualizaciones !== false)}
         ${row('n-p-cuenta', 'Seguridad y cuenta', 'Avisos sobre cuenta, acceso y cambios importantes.', p.cuenta !== false)}
       </div>
 
@@ -328,7 +328,7 @@ function bindAspecto(container) {
   container.querySelector('[data-pal-restore]')?.addEventListener('click', () => {
     resetAccent();
     render(container);
-    notify('Paleta restablecida a la de NurseCore.', 'info');
+    notify('Paleta restablecida a la de NurseCorum.', 'info');
   });
 
   const size = container.querySelector('#cfg-font-size');
@@ -351,7 +351,7 @@ function bindAspecto(container) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nursecore-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `NurseCorum-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     notify('Respaldo descargado.', 'ok');
   });
@@ -430,3 +430,4 @@ function bindNotificaciones(container) {
     window.location.hash = '/login';
   });
 }
+

@@ -119,7 +119,7 @@ function renderHub(container) {
     </div>
 
     <nav class="study-nav" aria-label="Accesos de estudio">
-      <a class="study-nav__item" href="#/nursecore-ai" data-study-nav="nurse ia"><span class="study-nav__icon">IA</span><span>Nurse IA</span></a>
+      <a class="study-nav__item" href="#/NurseCorum-ai" data-study-nav="nurse ia"><span class="study-nav__icon">IA</span><span>Nurse IA</span></a>
       <a class="study-nav__item" href="#/estudio/flashcards" data-study-nav="flashcard flashcards"><span class="study-nav__icon">F</span><span>Flashcard</span></a>
       <a class="study-nav__item" href="#/biblioteca" data-study-nav="biblioteca"><span class="study-nav__icon">B</span><span>Biblioteca</span></a>
       <button class="study-nav__item" type="button" data-study-go="quiz" data-study-nav="quizz quiz cuestionario"><span class="study-nav__icon">Q</span><span>Quizz</span></button>
@@ -588,5 +588,6 @@ function bindSummaries(container) {
   });
   renderList();
 }
+
 
 

@@ -9,7 +9,7 @@ import { iniciarSesion, crearCuenta } from '../sync.js';
 import { navigate } from '../router.js';
 import { notify } from '../toast.js';
 import { saveProfile, getProfile } from '../store.js';
-import { nursecoreLogoBlock, initNurseCoreLogo } from '../components/nursecore-logo.js';
+import { NurseCorumLogoBlock, initNurseCorumLogo } from '../components/nursecorum-logo.js';
 
 const state = {
   mode: 'login', // 'login' | 'register'
@@ -48,7 +48,7 @@ function tplLogin() {
     <div class="auth__head">
       <p class="auth__eyebrow">Bienvenida</p>
       <h2 class="auth__title">¡Hola de nuevo!</h2>
-      <p class="auth__subtitle">Accede a NurseCore</p>
+      <p class="auth__subtitle">Accede a NurseCorum</p>
     </div>
 
     <form id="auth-form" class="auth__form" novalidate>
@@ -89,8 +89,8 @@ function tplLogin() {
 
     <div class="auth__demo">
       <p>Cuentas de demostración</p>
-      <code>estudiante@nursecore.pe</code> / <code>1234</code><br />
-      <code>profesional@nursecore.pe</code> / <code>1234</code>
+      <code>estudiante@NurseCorum.pe</code> / <code>1234</code><br />
+      <code>profesional@NurseCorum.pe</code> / <code>1234</code>
     </div>
   `;
 }
@@ -101,7 +101,7 @@ function tplRegister() {
     <div class="auth__head">
       <p class="auth__eyebrow">Registro</p>
       <h2 class="auth__title">Crea tu cuenta</h2>
-      <p class="auth__subtitle">Empieza a usar NurseCore</p>
+      <p class="auth__subtitle">Empieza a usar NurseCorum</p>
     </div>
 
     <div class="auth__note">
@@ -181,7 +181,7 @@ function tpl() {
     <div class="auth">
       <div class="auth__card">
         <div class="auth__brand auth__brand--logo">
-          ${nursecoreLogoBlock({ animate: true, showWordmark: true, size: 'md', showReplay: false })}
+          ${NurseCorumLogoBlock({ animate: true, showWordmark: true, size: 'md', showReplay: false })}
         </div>
 
         ${state.mode === 'login' ? tplLogin() : tplRegister()}
@@ -254,7 +254,7 @@ function rerender() {
 export function render(container) {
   containerEl = container;
   container.innerHTML = tpl();
-  initNurseCoreLogo(container);
+  initNurseCorumLogo(container);
 
   const form = container.querySelector('#auth-form');
   if (!form) return;
@@ -379,3 +379,5 @@ export function render(container) {
     navigate('/inicio');
   });
 }
+
+

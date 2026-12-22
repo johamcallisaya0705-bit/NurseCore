@@ -1,4 +1,4 @@
-# NurseCore — App de gestión para enfermería
+# NurseCorum — App de gestión para enfermería
 
 Aplicación funcional de enfermería con acceso por roles (Estudiante / Profesional),
 construida en **HTML / CSS / JS puro + Vite** (sin frameworks).
@@ -20,12 +20,12 @@ La antigua landing de presentación se conserva dentro de la app como la vista
 
 ```bash
 npm install
-npm run db:init             # crea data/nursecore.db con sus 17 tablas
+npm run db:init             # crea data/NurseCorum.db con sus 17 tablas
 npm run db:seed             # sembrar datos demo (idempotente)
 npm start                   # app + API en http://localhost:3000
 ```
 
-No hace falta `.env`: sin él la app usa SQLite en `data/nursecore.db` (esa carpeta
+No hace falta `.env`: sin él la app usa SQLite en `data/NurseCorum.db` (esa carpeta
 está en `.gitignore`, así que cada quien tiene su base). `npm run db:init` también
 crea el archivo si no existía y anota qué versión de esquema aplicó; si la base ya
 está al día, no repite ninguna sentencia.
@@ -33,8 +33,8 @@ está al día, no repite ninguna sentencia.
 ### Copias de seguridad
 
 ```bash
-npm run db:backup                    # data/backups/nursecore-20261029-170455.db
-npm run db:restore -- nursecore-20261029-170455.db
+npm run db:backup                    # data/backups/NurseCorum-20261029-170455.db
+npm run db:restore -- NurseCorum-20261029-170455.db
 ```
 
 `npm start` hace una copia al arrancar cuando la más nueva tiene más de
@@ -50,7 +50,7 @@ MySQL el respaldo le toca a `mysqldump`; el script imprime el mandato exacto.
 ```bash
 copy .env.example .env      # en Windows ·  cp .env.example .env  en otros sistemas
 # en .env:  DB_ENGINE=mysql  y tus credenciales
-npm run db:init             # CREATE DATABASE nursecore + server/schema.mysql.sql
+npm run db:init             # CREATE DATABASE NurseCorum + server/schema.mysql.sql
 npm run db:seed
 npm start
 ```
@@ -92,8 +92,8 @@ así que se puede abrir con doble clic o enviarlo suelto. Después de tocar `js/
 
 | Perfil      | Correo                       | Contraseña |
 | ----------- | ---------------------------- | ---------- |
-| Estudiante  | `estudiante@nursecore.pe`    | `1234`     |
-| Profesional | `profesional@nursecore.pe`   | `1234`     |
+| Estudiante  | `estudiante@NurseCorum.pe`    | `1234`     |
+| Profesional | `profesional@NurseCorum.pe`   | `1234`     |
 
 Con base de datos las crea `npm run db:seed`; sin ella, la app las siembra en el
 navegador al arrancar. También puedes crear una cuenta nueva desde "Crear cuenta".
@@ -101,7 +101,7 @@ navegador al arrancar. También puedes crear una cuenta nueva desde "Crear cuent
 ## Estructura
 
 ```
-NurseCore/
+NurseCorum/
 ├── dev.html                # Entrada modular (usa css/ y js/) + template "Sobre nosotros"
 ├── index.html              # App autocontenido generado por npm run pack (no se edita a mano)
 ├── .env.example            # Plantilla de configuración del servidor (copiar a .env)
@@ -146,7 +146,7 @@ NurseCore/
 │   ├── config.mjs            # .env parseado a mano (sin dotenv)
 │   ├── schema.sqlite.sql     # 17 tablas para node:sqlite (por defecto)
 │   └── schema.mysql.sql      # 17 tablas InnoDB / utf8mb4
-├── assets/nursecore-icon.png
+├── assets/NurseCorum-icon.png
 ├── scripts/
 │   ├── init-db.mjs           # Crea la base y ejecuta el esquema si hace falta
 │   ├── seed-demo.mjs         # Cuentas y contenido demo
@@ -212,7 +212,7 @@ que ya no está. Reenviar lo mismo no duplica; borrar en la app borra en la base
   (nunca concatenada en el SQL); se verifica con `integrity_check` y se descarta si no
   pasa. La restauración primero resguarda lo anterior y se niega si hay un `-wal` con
   datos sin consolidar.
-- **Permisos**: con MySQL, `npm run db:init` crea la base `nursecore` desde cero, así que
+- **Permisos**: con MySQL, `npm run db:init` crea la base `NurseCorum` desde cero, así que
   usa el usuario con permiso de creación (normalmente `root` en `.env`); `npm start` y
   `npm run db:seed` solo leen y escriben dentro de esa base. Con SQLite el archivo vive
   en `data/` y solo lo toca el proceso de Node.
@@ -284,3 +284,4 @@ Ruta `#/practicas` del rol estudiante (a ella apunta la tarjeta **Prácticas** d
 
   ## Parche 1.0
   Actualizacion de los datos nuevos, nueva interfaz, ícono, distrubución del panel y otros cambios más.
+

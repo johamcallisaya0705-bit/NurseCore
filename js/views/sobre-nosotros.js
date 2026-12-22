@@ -1,6 +1,6 @@
 /* ============================================
    views/sobre-nosotros.js
-   La presentación original de NurseCore (hero,
+   La presentación original de NurseCorum (hero,
    propuesta, objetivos, diferencia, funcionalidades
    y equipo) montada dentro de la app como vista
    de pantalla completa.
@@ -8,7 +8,7 @@
 
 import { initHero } from '../hero-particles.js';
 import { initScrollAnimations } from '../scroll-animations.js';
-import { nursecoreLogoBlock, initNurseCoreLogo } from '../components/nursecore-logo.js';
+import { NurseCorumLogoBlock, initNurseCorumLogo } from '../components/nursecorum-logo.js';
 
 export function render(container) {
   const tpl = document.getElementById('tpl-sobre-nosotros');
@@ -22,8 +22,8 @@ export function render(container) {
 
   const logoSlot = container.querySelector('[data-sobre-logo]');
   if (logoSlot) {
-    logoSlot.innerHTML = nursecoreLogoBlock({ animate: true, showWordmark: true, size: 'lg', showReplay: false });
-    initNurseCoreLogo(logoSlot);
+    logoSlot.innerHTML = NurseCorumLogoBlock({ animate: true, showWordmark: true, size: 'lg', showReplay: false });
+    initNurseCorumLogo(logoSlot);
   }
 
   const back = document.createElement('a');
@@ -59,3 +59,4 @@ export function render(container) {
     stopScroll();
   };
 }
+

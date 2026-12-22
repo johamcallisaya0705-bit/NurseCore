@@ -45,7 +45,7 @@ export function render(container) {
           <span class="pill">Texto</span><span class="pill">Documentos</span><span class="pill">Fotos</span><span class="pill">Audios</span><span class="pill">Videos</span>
         </div>
         <p class="tool-card__notice"><strong>Supervisión humana:</strong> las respuestas tienen que estar supervisadas por un ser humano antes de usarse.</p>
-        <a class="btn btn--primary" href="#/nursecore-ai">Abrir Nurse IA</a>
+        <a class="btn btn--primary" href="#/NurseCorum-ai">Abrir Nurse IA</a>
       </article>
 
       <article class="stu-panel tool-card">
@@ -54,7 +54,7 @@ export function render(container) {
         </div>
         <span class="eyebrow">Cálculo clínico</span>
         <h2 class="h2-inline">Calculadora clínica</h2>
-        <p class="muted">Reúne todos los cálculos recolectados y necesarios para el estudiante, conectada a las calculadoras ya existentes en NurseCore.</p>
+        <p class="muted">Reúne todos los cálculos recolectados y necesarios para el estudiante, conectada a las calculadoras ya existentes en NurseCorum.</p>
         <ul class="tool-card__list">
           <li>Calculadoras básicas y de estudio</li>
           <li>Calculadoras clínicas (dosis, goteo, IMC, balance hídrico y más)</li>
@@ -180,7 +180,7 @@ export function render(container) {
     const safe = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safe(titulo)}</title>
       <style>body{font-family:Arial,sans-serif;margin:40px;color:#1f2a2e;line-height:1.5}h1{font-size:20px;margin:0 0 8px}.meta{color:#5a6a70;font-size:12px;margin-bottom:20px}.content{white-space:pre-wrap;font-size:14px}</style>
-      </head><body><h1>${safe(titulo)}</h1><div class="meta">NurseCore · ${safe(String(typeEl?.value || 'Documento'))} · ${safe(nowIso())}</div><div class="content">${safe(contenido || '(Sin contenido)')}</div><script>window.print();</script></body></html>`);
+      </head><body><h1>${safe(titulo)}</h1><div class="meta">NurseCorum · ${safe(String(typeEl?.value || 'Documento'))} · ${safe(nowIso())}</div><div class="content">${safe(contenido || '(Sin contenido)')}</div><script>window.print();</script></body></html>`);
     win.document.close();
   });
 
@@ -192,3 +192,4 @@ export function render(container) {
   renderDocs();
   return () => {};
 }
+

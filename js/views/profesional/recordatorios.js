@@ -48,7 +48,7 @@ export function render(container) {
     renderList();
     // Browser notification
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(titulo, { body: detalle || 'Recordatorio NurseCore' });
+      new Notification(titulo, { body: detalle || 'Recordatorio NurseCorum' });
     } else if ('Notification' in window && Notification.permission !== 'denied') {
       Notification.requestPermission();
     }

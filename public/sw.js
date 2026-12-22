@@ -1,19 +1,19 @@
-const CACHE_NAME = 'nursecore-shell-v8';
+const CACHE_NAME = 'NurseCorum-shell-v8';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/dev.html',
   '/manifest.webmanifest',
   '/sw.js',
-  '/assets/nursecore-icon.png',
+  '/assets/NurseCorum-icon.png',
   '/css/app.css',
   '/css/landing.css',
-  '/css/nursecore-logo.css',
+  '/css/NurseCorum-logo.css',
   '/js/anatomia-3d.js',
   '/js/anim.js',
   '/js/api.js',
   '/js/components/academic-agenda.js',
-  '/js/components/nursecore-logo.js',
+  '/js/components/NurseCorum-logo.js',
   '/js/data/library-data.js',
   '/js/data/library-extra.js',
   '/js/db.js',
@@ -77,7 +77,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith('nursecore-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith('NurseCorum-') && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });

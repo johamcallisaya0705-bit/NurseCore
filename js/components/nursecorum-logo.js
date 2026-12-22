@@ -1,20 +1,20 @@
 /* ============================================
-   components/nursecore-logo.js
-   Logo animado de NurseCore (SVG + replay).
+   components/NurseCorum-logo.js
+   Logo animado de NurseCorum (SVG + replay).
    Reutilizable en login, headers o demos.
    ============================================ */
 
-const DEFAULT_TITLE = 'NurseCore';
+const DEFAULT_TITLE = 'NurseCorum';
 
 /**
  * Devuelve el markup SVG del logo.
  * @param {object} opts
  * @param {boolean} [opts.animate=true] - inicia la animación.
- * @param {boolean} [opts.showWordmark=true] - muestra el texto "NurseCore".
+ * @param {boolean} [opts.showWordmark=true] - muestra el texto "NurseCorum".
  * @param {string} [opts.className=''] - clases extra para el <svg>.
- * @param {string} [opts.title='NurseCore'] - etiqueta accesible.
+ * @param {string} [opts.title='NurseCorum'] - etiqueta accesible.
  */
-export function nursecoreLogoMarkup(opts = {}) {
+export function NurseCorumLogoMarkup(opts = {}) {
   const {
     animate = true,
     showWordmark = true,
@@ -27,7 +27,7 @@ export function nursecoreLogoMarkup(opts = {}) {
     .join(' ');
 
   const wordmark = showWordmark
-    ? '<text class="nc-logo__word" x="254" y="124">NurseCore</text>'
+    ? '<text class="nc-logo__word" x="254" y="124">NurseCorum</text>'
     : '';
 
   /* viewBox recortado cuando no hay wordmark para que el isotipo quede centrado */
@@ -55,7 +55,7 @@ export function nursecoreLogoMarkup(opts = {}) {
  * @param {string} [opts.className=''] - clases extra para el contenedor.
  * @param {string} [opts.size=''] - variante de tamaño: 'sm' | 'md' | 'lg'.
  */
-export function nursecoreLogoBlock(opts = {}) {
+export function NurseCorumLogoBlock(opts = {}) {
   const {
     animate = true,
     showWordmark = true,
@@ -79,13 +79,13 @@ export function nursecoreLogoBlock(opts = {}) {
 
   return `
 <div class="nc-logo ${sizeClass} ${className}" data-nc-logo>
-  ${nursecoreLogoMarkup({ animate, showWordmark })}
+  ${NurseCorumLogoMarkup({ animate, showWordmark })}
   ${replay}
 </div>`.trim();
 }
 
 /** Reinicia la animación de un SVG del logo. */
-export function replayNurseCoreLogo(svg) {
+export function replayNurseCorumLogo(svg) {
   if (!svg) return;
   svg.classList.remove('is-playing');
   // Forzar reflow para reiniciar animaciones CSS.
@@ -97,7 +97,7 @@ export function replayNurseCoreLogo(svg) {
  * Conecta los botones de replay dentro de `root`.
  * @param {ParentNode} [root=document]
  */
-export function initNurseCoreLogo(root = document) {
+export function initNurseCorumLogo(root = document) {
   const scope = root && root.querySelectorAll ? root : document;
   scope.querySelectorAll('[data-nc-logo-replay]').forEach((btn) => {
     if (btn.dataset.ncLogoBound === '1') return;
@@ -105,7 +105,7 @@ export function initNurseCoreLogo(root = document) {
     btn.addEventListener('click', () => {
       const wrap = btn.closest('[data-nc-logo]');
       const svg = wrap ? wrap.querySelector('.nc-logo__svg') : null;
-      replayNurseCoreLogo(svg);
+      replayNurseCorumLogo(svg);
     });
   });
 }
@@ -122,3 +122,4 @@ function escapeHtml(str) {
 function escapeAttr(str) {
   return escapeHtml(str).replace(/`/g, '&#96;');
 }
+

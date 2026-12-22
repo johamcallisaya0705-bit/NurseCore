@@ -10,7 +10,7 @@
    migración desde localStorage (mismas claves).
    ============================================ */
 
-const DB_NAME = 'nursecore';
+const DB_NAME = 'NurseCore'; // nombre interno (no cambiar: preserva IndexedDB local)
 const DB_VERSION = 1;
 const STORE = 'kv';
 
@@ -140,3 +140,5 @@ export function restore(entries) {
     Object.entries(entries || {}).forEach(([k, v]) => store.put(v, k));
   }).catch(() => {});
 }
+
+

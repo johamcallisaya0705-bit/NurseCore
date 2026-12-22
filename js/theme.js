@@ -110,8 +110,8 @@ export function applyPrefs() {
   else document.documentElement.style.removeProperty('--font-body');
   document.title =
     lang === 'en'
-      ? 'NurseCore — Nursing management system'
-      : 'NurseCore — Sistema de gestión para enfermería';
+      ? 'NurseCorum — Nursing management system'
+      : 'NurseCorum — Sistema de gestión para enfermería';
   const accent = getAccentState();
   applyAccentVars(accent.accent, accent.accent2);
   return prefs;

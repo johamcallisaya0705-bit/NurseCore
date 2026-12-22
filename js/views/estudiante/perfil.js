@@ -21,7 +21,7 @@ export function render(container) {
     <div class="view-head">
       <span class="eyebrow">Mi Perfil Académico</span>
       <h1>Perfil académico</h1>
-      <p>La documentación de tu identidad dentro de NurseCore.</p>
+      <p>La documentación de tu identidad dentro de NurseCorum.</p>
     </div>
 
     <div class="perfil-layout">

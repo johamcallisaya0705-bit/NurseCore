@@ -533,13 +533,13 @@ function downloadEntry(entry) {
     lines.push('');
   });
   lines.push('---');
-  lines.push('Generado con NurseCore.');
+  lines.push('Generado con NurseCorum.');
 
   const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `nursecore-${entry.id}.md`;
+  a.download = `NurseCorum-${entry.id}.md`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -548,6 +548,7 @@ function downloadEntry(entry) {
   addDownload(entry.id);
   notify('Descargado como archivo .md', 'ok');
 }
+
 
 
 

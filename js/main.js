@@ -10,16 +10,16 @@ import { render } from './router.js';
 import { seedUsers, initStorage, currentUser } from './store.js';
 import { arrancarSincronia } from './sync.js';
 import { applyPrefs } from './theme.js';
-import { nursecoreLogoBlock, initNurseCoreLogo } from './components/nursecore-logo.js';
+import { NurseCorumLogoBlock, initNurseCorumLogo } from './components/NurseCorum-logo.js';
 
 function showSplash() {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div');
   el.className = 'nc-splash';
-  el.setAttribute('aria-label', 'Cargando NurseCore');
-  el.innerHTML = `<div class="nc-splash__inner">${nursecoreLogoBlock({ animate: !reduce, showWordmark: true, size: 'lg', showReplay: false })}</div>`;
+  el.setAttribute('aria-label', 'Cargando NurseCorum');
+  el.innerHTML = `<div class="nc-splash__inner">${NurseCorumLogoBlock({ animate: !reduce, showWordmark: true, size: 'lg', showReplay: false })}</div>`;
   document.body.appendChild(el);
-  initNurseCoreLogo(el);
+  initNurseCorumLogo(el);
 
   const duration = reduce ? 350 : 2400;
   return new Promise((resolve) => {
@@ -42,7 +42,7 @@ async function boot() {
       }).catch(() => {});
     } else {
       navigator.serviceWorker.register('/sw.js').catch((error) => {
-        console.warn('NurseCore offline: no se pudo registrar el Service Worker.', error);
+        console.warn('NurseCorum offline: no se pudo registrar el Service Worker.', error);
       });
     }
   }
@@ -96,3 +96,4 @@ if (window.matchMedia) {
     }
   });
 }
+

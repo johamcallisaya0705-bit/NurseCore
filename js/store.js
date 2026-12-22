@@ -89,14 +89,14 @@ export function seedUsers() {
     {
       id: 'u-estudiante',
       nombre: 'Estudiante Demo',
-      email: 'estudiante@nursecore.pe',
+      email: 'estudiante@NurseCorum.pe',
       password: '1234',
       rol: 'estudiante',
     },
     {
       id: 'u-profesional',
       nombre: 'Profesional Demo',
-      email: 'profesional@nursecore.pe',
+      email: 'profesional@NurseCorum.pe',
       password: '1234',
       rol: 'profesional',
     },
@@ -807,7 +807,7 @@ export function exportAll() {
     if (k.startsWith('__')) delete data[k];
   });
   return {
-    app: 'nursecore',
+    app: 'NurseCorum',
     version: 1,
     exportedAt: new Date().toISOString(),
     data,
@@ -892,9 +892,9 @@ export function getProfileCompletion() {
 
 /* --- Comunidad (local/demo) --- */
 const DEFAULT_COMMUNITY_POSTS = [
-  { id:'post_1', autor:'Comunidad NurseCore', fecha:'2026-12-10T10:00:00.000Z', texto:'Tip: repasen la valoración ABCDE para priorizar en urgencias. ¿Qué mnemotecnia les funciona?', apoyos: 9, apoyadoPor: [], comentarios:[{autor:'Ana', texto:'Yo uso SAMPLE para anamnesis rápida.'}] },
+  { id:'post_1', autor:'Comunidad NurseCorum', fecha:'2026-12-10T10:00:00.000Z', texto:'Tip: repasen la valoración ABCDE para priorizar en urgencias. ¿Qué mnemotecnia les funciona?', apoyos: 9, apoyadoPor: [], comentarios:[{autor:'Ana', texto:'Yo uso SAMPLE para anamnesis rápida.'}] },
   { id:'post_2', autor:'Estudiante', fecha:'2026-12-12T14:30:00.000Z', texto:'¿Alguien tiene consejos para memorizar dosis pediátricas sin confundirse?', apoyos: 6, apoyadoPor: [], comentarios:[] },
-  { id:'post_3', autor:'Comunidad NurseCore', fecha:'2026-12-14T09:00:00.000Z', texto:'Recuerden: antes de administrar medicación, verifiquen los 5 correctos y alergias.', apoyos: 12, apoyadoPor: [], comentarios:[{autor:'Luis', texto:'¡Buen recordatorio!'}] },
+  { id:'post_3', autor:'Comunidad NurseCorum', fecha:'2026-12-14T09:00:00.000Z', texto:'Recuerden: antes de administrar medicación, verifiquen los 5 correctos y alergias.', apoyos: 12, apoyadoPor: [], comentarios:[{autor:'Luis', texto:'¡Buen recordatorio!'}] },
 ];
 export function getCommunityPosts() {
   const posts = read('nc_community_posts', null);
@@ -932,3 +932,4 @@ export function addCommunityComment(postId, { autor, texto }) {
   saveCommunityPosts(posts);
   return posts;
 }
+

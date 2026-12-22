@@ -23,7 +23,7 @@ export function render(container) {
 
   const THEME_OPTS = [
     { key: 'auto', nombre: 'Automático', desc: 'Sigue la preferencia del sistema' },
-    { key: 'light', nombre: 'Claro', desc: 'Paleta clara de NurseCore' },
+    { key: 'light', nombre: 'Claro', desc: 'Paleta clara de NurseCorum' },
     { key: 'dark', nombre: 'Oscuro', desc: 'Paleta oscura para la noche' },
   ];
 
@@ -99,7 +99,7 @@ export function render(container) {
         <div class="theme-opts" data-lang-opts>
           <button type="button" class="theme-opt${lang === 'es' ? ' is-active' : ''}" data-lang="es">
             <span class="theme-opt__flag">🇪🇸</span>
-            <div><strong>Español</strong><small>Idioma por defecto de NurseCore</small></div>
+            <div><strong>Español</strong><small>Idioma por defecto de NurseCorum</small></div>
           </button>
           <button type="button" class="theme-opt${lang === 'en' ? ' is-active' : ''}" data-lang="en">
             <span class="theme-opt__flag">🇬🇧</span>
@@ -113,7 +113,7 @@ export function render(container) {
       <h2 class="h2-inline">Datos y respaldo</h2>
       <p class="muted">${
         conServidor()
-          ? 'Tus datos se guardan en la base de datos de NurseCore y este navegador guarda una copia de trabajo. Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
+          ? 'Tus datos se guardan en la base de datos de NurseCorum y este navegador guarda una copia de trabajo. Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
           : 'Tus datos se guardan en este navegador (IndexedDB). Descarga una copia de seguridad o restaura un respaldo anterior en JSON.'
       }</p>
       <div class="cfg-data-actions">
@@ -129,7 +129,7 @@ export function render(container) {
     <div class="stu-panel stu-panel--aca">
       <h2 class="h2-inline">Aviso importante</h2>
       <p class="muted">
-        NurseCore es una herramienta de apoyo académico. El contenido de la biblioteca y
+        NurseCorum es una herramienta de apoyo académico. El contenido de la biblioteca y
         los valores de signos vitales <strong>no sustituyen el criterio clínico profesional</strong>
         ni una atención médica real. Verifica siempre con fuentes oficiales y personal de salud.
       </p>
@@ -181,7 +181,7 @@ export function render(container) {
   container.querySelector('[data-pal-restore]').addEventListener('click', () => {
     resetAccent();
     render(container);
-    notify('Paleta restablecida a la de NurseCore.', 'info');
+    notify('Paleta restablecida a la de NurseCorum.', 'info');
   });
 
   container.querySelectorAll('[data-lang]').forEach((btn) => {
@@ -206,7 +206,7 @@ export function render(container) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nursecore-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `NurseCorum-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
