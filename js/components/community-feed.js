@@ -18,7 +18,6 @@ export function communityFeedMarkup() {
       <div class="community__compose">
         <textarea data-community-text rows="2" placeholder="Comparte un aporte, duda o consejo con la comunidad..."></textarea>
         <div class="community__compose-actions">
-          <span class="stu-hint">Se publica localmente (demo).</span>
           <button type="button" class="btn btn--primary btn--sm" data-community-post>Publicar</button>
         </div>
       </div>
@@ -61,8 +60,7 @@ export function createCommunityFeed({ root, user }) {
 
     wrap.innerHTML = `
       ${!post ? '<p class="stu-hint">Aún no hay publicaciones. Sé el primero en compartir.</p>' : `
-      <div class="community__nav">
-        <span class="stu-hint">Más apoyado #${state.index + 1} de ${total}</span>
+      <div class="community__nav community__nav--centered">
         <span class="community__dots" aria-hidden="true">${posts.map((_, i) => `<span class="community__dot ${i === state.index ? 'is-active' : ''}"></span>`).join('')}</span>
       </div>
 
@@ -73,7 +71,7 @@ export function createCommunityFeed({ root, user }) {
         </div>
         <p class="community-post__text">${escapeHtml(post.texto || '')}</p>
         <div class="community-post__actions">
-          <button type="button" class="community-action ${supported ? 'is-active' : ''}" data-support="${escapeHtml(post.id)}">▲ Apoyar <span>${Number(post.apoyos) || 0}</span></button>
+          <button type="button" class="community-action ${supported ? 'is-active' : ''}" data-support="${escapeHtml(post.id)}" aria-pressed="${supported}">👍 Me gusta <span>${Number(post.apoyos) || 0}</span></button>
           <button type="button" class="community-action" data-toggle-comments="${escapeHtml(post.id)}">💬 Comentar (${comments.length})</button>
         </div>
         <div class="community-comments" data-comments-id="${escapeHtml(post.id)}" hidden>

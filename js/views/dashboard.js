@@ -9,9 +9,10 @@
 
 import {
   currentUser, getPatients, getVitalsForPatient,
-  getMood, getEvents, getClinicalRecords,
+  getMood, getEvents, getClinicalRecords, logMood,
 } from '../store.js';
 import { bindQuickSearch } from '../router.js';
+import { notify } from '../toast.js';
 import {
   eventDialogMarkup, createEventDialog,
   eventDetailMarkup, createEventDetail,
@@ -30,10 +31,15 @@ const MOTIVATIONAL = [
   'Tu esfuerzo de hoy será la seguridad de un paciente mañana.',
   'Respira, enfócate en un paso a la vez. Vas bien.',
 ];
-const moodLabel = (emoji) => ({
-  '🙂': 'Genial', '😊': 'Bien', '😐': 'Neutro',
-  '😰': 'Estresado', '😢': 'Triste', '😵': 'Agotado',
-})[emoji] || 'Sin registro';
+const MOOD_OPTIONS = [
+  { emoji: '😄', label: 'Genial' },
+  { emoji: '🙂', label: 'Bien' },
+  { emoji: '😐', label: 'Neutro' },
+  { emoji: '😟', label: 'Estresado' },
+  { emoji: '😢', label: 'Triste' },
+  { emoji: '😴', label: 'Agotado' },
+];
+const moodLabel = (emoji) => MOOD_OPTIONS.find((m) => m.emoji === emoji)?.label || 'Sin registro';
 
 function patientFullName(p) {
   return [p.nombres, p.apellidoPaterno, p.apellidoMaterno].filter(Boolean).join(' ').trim() || 'Paciente';
@@ -162,9 +168,6 @@ export function render(container) {
               <small>${d.count}</small>
             </div>`).join('')}
         </div>
-        <div class="week-chart__legend">
-          ${['baja', 'media', 'alta', 'critica'].map((p) => `<span><i class="mi-day-dot mi-day-dot--${p}"></i>${escapeHtml(prioridadLabel(p))}</span>`).join('')}
-        </div>
       </section>
 
       <section class="stu-panel prof-card-mood">
@@ -172,16 +175,23 @@ export function render(container) {
           <h2 class="h2-inline">State of mind</h2>
           <a href="#/estado-animo" class="stu-inline-link">Ver más</a>
         </div>
-        <div class="mood-mini">
+        <div class="mood-mini" data-mood-mini>
           <div class="mood-mini__state">
-            <span class="mood-mini__emoji">${todayMood ? (todayMood.emoji || '🙂') : '🌤️'}</span>
+            <span class="mood-mini__emoji" data-mood-emoji>${todayMood ? escapeHtml(todayMood.emoji || '🙂') : '😊'}</span>
             <div>
-              <strong>${todayMood ? escapeHtml(moodLabel(todayMood.emoji)) : '¿Cómo te sientes hoy?'}</strong>
-              <small>${todayMood ? 'Registrado hoy' : 'Aún no registras tu estado de hoy.'}</small>
+              <strong data-mood-title>${todayMood ? escapeHtml(moodLabel(todayMood.emoji)) : '¿Cómo te sientes hoy?'}</strong>
+              <small data-mood-sub>${todayMood ? 'Registrado hoy' : 'Aún no registras tu estado de hoy.'}</small>
             </div>
           </div>
           <p class="mood-mini__quote">“${escapeHtml(quote)}”</p>
-          <a href="#/estado-animo" class="btn btn--ghost btn--sm">Registrar estado de ánimo</a>
+          <div class="mood-mini__picker" data-mood-picker hidden>
+            ${MOOD_OPTIONS.map((m) => `
+              <button type="button" class="mood-mini__option${todayMood?.emoji === m.emoji ? ' is-active' : ''}" data-mood-choice="${m.emoji}" title="${m.label}" aria-label="${m.label}">
+                <span>${m.emoji}</span><small>${m.label}</small>
+              </button>`).join('')}
+            <button type="button" class="btn btn--primary btn--sm" data-mood-save disabled>Guardar estado</button>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" data-mood-toggle>${todayMood ? 'Cambiar estado de ánimo' : 'Registrar estado de ánimo'}</button>
         </div>
       </section>
 
@@ -304,6 +314,32 @@ export function render(container) {
   patientModal?.querySelector('[data-patient-open]')?.addEventListener('click', () => {
     if (patientId) window.sessionStorage.setItem('nc_patient_focus', patientId);
     patientModal.hidden = true;
+  });
+
+  /* State of mind: selección y registro en pantalla */
+  const moodPicker = $('[data-mood-picker]');
+  const moodToggle = $('[data-mood-toggle]');
+  const moodSave = $('[data-mood-save]');
+  let selectedMood = todayMood?.emoji || null;
+  moodToggle?.addEventListener('click', () => {
+    moodPicker.hidden = !moodPicker.hidden;
+    if (!moodPicker.hidden) moodToggle.textContent = 'Cancelar';
+    else moodToggle.textContent = todayMood ? 'Cambiar estado de ánimo' : 'Registrar estado de ánimo';
+  });
+  moodPicker?.querySelectorAll('[data-mood-choice]').forEach((btn) => btn.addEventListener('click', () => {
+    selectedMood = btn.getAttribute('data-mood-choice');
+    moodPicker.querySelectorAll('[data-mood-choice]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    if (moodSave) moodSave.disabled = false;
+  }));
+  moodSave?.addEventListener('click', () => {
+    if (!selectedMood) return;
+    logMood({ fecha: today, emoji: selectedMood, nota: '' });
+    $('[data-mood-emoji]').textContent = selectedMood;
+    $('[data-mood-title]').textContent = moodLabel(selectedMood);
+    $('[data-mood-sub]').textContent = 'Registrado hoy';
+    moodPicker.hidden = true;
+    moodToggle.textContent = 'Cambiar estado de ánimo';
+    notify('Estado de ánimo registrado.', 'ok');
   });
 
   mountDailyChallenge({ root: container, today });

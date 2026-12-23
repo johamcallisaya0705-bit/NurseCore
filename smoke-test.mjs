@@ -211,7 +211,7 @@ logBlock('Backup (exportar / importar)');
   assert(s.getEvents().length >= 1, 'existe un evento para respaldar');
 
   const payload = s.exportAll();
-  assert(payload && payload.app === 'nursecore' && payload.data, 'exportAll produce un respaldo JSON válido');
+  assert(payload && String(payload.app).toLowerCase() === 'nursecorum' && payload.data, 'exportAll produce un respaldo JSON válido');
 
   const hadEvents = payload.data[`nc_events_${loginS.user.id}`] || [];
   s.resetAll();

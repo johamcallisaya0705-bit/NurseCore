@@ -5,9 +5,9 @@
    - Datos de cuenta con reglas de edición
    ============================================ */
 
-import { currentUser, getProfile, saveProfile, canEditName, markNameEdited, pushAccountHistory } from '../store.js';
+import { currentUser, getProfile, saveProfile, canEditName, markNameEdited } from '../store.js';
 import { renombrarCuenta } from '../sync.js';
-import { escapeHtml, refreshUserShell, forceShellRefresh, render as renderApp } from '../router.js';
+import { escapeHtml, forceShellRefresh, render as renderApp } from '../router.js';
 import { notify } from '../toast.js';
 
 const AVATAR_COLORS = ['#167d82', '#3D5A99', '#A64A5A', '#3E7D5A', '#B07818', '#6D45A5', '#4C5B65', '#0E7F79'];
@@ -97,9 +97,15 @@ export function render(container) {
             <p class="field__hint">${student ? 'Si cambias tu centro de estudios/institución, deberás adjuntar un documento válido que respalde el cambio.' : 'Puedes actualizar tu correo personal.'}</p>
           </div>
 
-          <div class="field">
-            <label for="acc-telefono">Teléfono</label>
-            <input id="acc-telefono" name="telefono" type="tel" value="${escapeHtml(perfil.telefono || '')}" placeholder="Ej. +51 999 999 999" />
+          <div class="field-row">
+            <div class="field">
+              <label for="acc-telefono">Teléfono</label>
+              <input id="acc-telefono" name="telefono" type="tel" value="${escapeHtml(perfil.telefono || '')}" placeholder="Ej. +51 999 999 999" />
+            </div>
+            <div class="field">
+              <label for="acc-fecha-nacimiento">Fecha de Nacimiento</label>
+              <input id="acc-fecha-nacimiento" name="fechaNacimiento" type="date" value="${escapeHtml(perfil.fechaNacimiento || '')}" />
+            </div>
           </div>
 
           ${student ? `
@@ -228,6 +234,7 @@ export function render(container) {
     const nombre = String(fd.get('nombre') || '').trim();
     const correo = String(fd.get('correo') || '').trim();
     const telefono = String(fd.get('telefono') || '').trim();
+    const fechaNacimiento = String(fd.get('fechaNacimiento') || '').trim();
     const universidad = String(fd.get('universidad') || '').trim();
     const semestre = String(fd.get('semestre') || '').trim();
 
@@ -258,6 +265,7 @@ export function render(container) {
     const patch = {
       foto: fotoData,
       telefono,
+      fechaNacimiento,
       codigoUsuario: prev.codigoUsuario || codigoUsuario,
       codigoColegio: prev.codigoColegio || '',
     };

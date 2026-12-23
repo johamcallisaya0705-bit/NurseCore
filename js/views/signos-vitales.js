@@ -102,7 +102,7 @@ function renderList(container) {
     const lastLabel = last ? `${last.fecha} ${last.hora} · ${last.temperatura ?? '—'}°C` : 'Sin controles';
     return `
       <tr>
-        <td class="mono">${escapeHtml(p.hc)}</td>
+        <td class="mono">${escapeHtml(p.hc || '—')}</td>
         <td class="mono">${escapeHtml(p.cama || '—')}</td>
         <td>
           <strong>${escapeHtml(fullName(p))}</strong>
@@ -184,11 +184,11 @@ function renderDetail(container) {
     </div>
 
     <div class="sv-cards">
-      ${vitalCard('Temperatura', last?.temperatura ?? '—', tempBadge(last?.temperatura), '°C')}
-      ${vitalCard('Presión arterial', last ? `${last.paSistolica ?? '—'}/${last.paDiastolica ?? '—'}` : '—', 'pa', 'mmHg')}
-      ${vitalCard('Frecuencia cardíaca', last?.fc != null ? last.fc : '—', pulseBadge(last?.fc), 'lpm')}
-      ${vitalCard('Frec. respiratoria', last?.fr != null ? last.fr : '—', respBadge(last?.fr), 'rpm')}
-      ${vitalCard('Saturación O₂', last?.spo2 != null ? last.spo2 : '—', spo2Badge(last?.spo2), '%')}
+      ${vitalCard('Temperatura', last?.temperatura ?? '—', tempStatus(last?.temperatura), '°C')}
+      ${vitalCard('Presión arterial', last ? `${last.paSistolica ?? '—'}/${last.paDiastolica ?? '—'}` : '—', paStatus(last?.paSistolica, last?.paDiastolica), 'mmHg')}
+      ${vitalCard('Frecuencia cardíaca', last?.fc != null ? last.fc : '—', pulseStatus(last?.fc), 'lpm')}
+      ${vitalCard('Frec. respiratoria', last?.fr != null ? last.fr : '—', respStatus(last?.fr), 'rpm')}
+      ${vitalCard('Saturación O₂', last?.spo2 != null ? last.spo2 : '—', spo2Status(last?.spo2), '%')}
     </div>
 
     ${
@@ -239,11 +239,12 @@ function renderDetail(container) {
   });
 }
 
-function vitalCard(label, value, badge, unit) {
+function vitalCard(label, value, status, unit) {
   return `
     <div class="sv-card">
       <span class="sv-card__label">${label}</span>
-      <span class="sv-card__value ${badge}">${escapeHtml(String(value))}<small>${unit}</small></span>
+      <span class="sv-card__value ${status.cls}">${escapeHtml(String(value))}<small>${unit}</small></span>
+      <span class="sv-card__status ${status.cls}">${status.label}</span>
     </div>
   `;
 }
@@ -269,35 +270,60 @@ function vitalRow(v) {
   `;
 }
 
-/* ---------------- Badges por rango ---------------- */
+/* ---------------- Clasificación dinámica de signos vitales ---------------- */
 
-function tempBadge(t) {
-  if (t == null) return 'is-neutral';
-  if (t >= 39) return 'is-crit';
-  if (t > 37.5) return 'is-warn';
-  if (t < 35) return 'is-warn';
-  return 'is-ok';
+function numericStatus(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+const SIN_DATO = { cls: 'is-neutral', label: 'Sin dato' };
+const NORMAL = { cls: 'is-ok', label: 'Normal' };
+const ELEVADO = { cls: 'is-warn', label: 'Elevado' };
+const ELEVADO_CRIT = { cls: 'is-crit', label: 'Elevado' };
+const BAJO = { cls: 'is-warn', label: 'Bajo' };
+const BAJO_CRIT = { cls: 'is-crit', label: 'Bajo' };
+
+/* Rangos de referencia adulto: T 35–37.5 °C · PA 90–130/60–80 mmHg ·
+   FC 60–100 lpm · FR 10–20 rpm · SpO₂ ≥ 95 %. */
+function tempStatus(t) {
+  const n = numericStatus(t);
+  if (n == null) return SIN_DATO;
+  if (n < 35) return n < 34 ? BAJO_CRIT : BAJO;
+  if (n > 37.5) return n >= 39 ? ELEVADO_CRIT : ELEVADO;
+  return NORMAL;
 }
 
-function pulseBadge(fc) {
-  if (fc == null) return 'is-neutral';
-  if (fc > 120 || fc < 50) return 'is-crit';
-  if (fc > 100 || fc < 60) return 'is-warn';
-  return 'is-ok';
+function paStatus(sys, dia) {
+  const s = numericStatus(sys);
+  const d = numericStatus(dia);
+  if (s == null || d == null) return SIN_DATO;
+  if (s < 90 || d < 60) return (s < 80 || d < 50) ? BAJO_CRIT : BAJO;
+  if (s > 130 || d > 80) return (s >= 180 || d >= 120) ? ELEVADO_CRIT : ELEVADO;
+  return NORMAL;
 }
 
-function respBadge(fr) {
-  if (fr == null) return 'is-neutral';
-  if (fr > 30 || fr < 10) return 'is-crit';
-  if (fr > 20) return 'is-warn';
-  return 'is-ok';
+function pulseStatus(fc) {
+  const n = numericStatus(fc);
+  if (n == null) return SIN_DATO;
+  if (n < 60) return n < 50 ? BAJO_CRIT : BAJO;
+  if (n > 100) return n > 120 ? ELEVADO_CRIT : ELEVADO;
+  return NORMAL;
 }
 
-function spo2Badge(s) {
-  if (s == null) return 'is-neutral';
-  if (s < 90) return 'is-crit';
-  if (s < 95) return 'is-warn';
-  return 'is-ok';
+function respStatus(fr) {
+  const n = numericStatus(fr);
+  if (n == null) return SIN_DATO;
+  if (n < 10) return n < 8 ? BAJO_CRIT : BAJO;
+  if (n > 20) return n > 30 ? ELEVADO_CRIT : ELEVADO;
+  return NORMAL;
+}
+
+function spo2Status(s) {
+  const n = numericStatus(s);
+  if (n == null) return SIN_DATO;
+  if (n < 95) return n < 90 ? BAJO_CRIT : BAJO;
+  return NORMAL;
 }
 
 /* ---------------- Modales (reutilizables) ---------------- */
@@ -347,9 +373,9 @@ function patientFormBody(p = null) {
   return `
     <div class="field-row">
       <div class="field"><label for="p-dni">DNI</label><input id="p-dni" name="dni" type="text" value="${v('dni')}" placeholder="Ej. 12345678" /></div>
-      <div class="field"><label for="p-hc">N.º Historia clínica *</label><input id="p-hc" name="hc" type="text" value="${v('hc')}" placeholder="Ej. 123456" /></div>
+      <div class="field"><label for="p-hc">N.º Historia clínica</label><input id="p-hc" name="hc" type="text" value="${v('hc')}" placeholder="Ej. 123456" /></div>
     </div>
-    <div class="field"><label for="p-nombres">Nombres completos *</label><input id="p-nombres" name="nombres" type="text" value="${v('nombres')}" placeholder="Ej. María Fernanda" /></div>
+    <div class="field"><label for="p-nombres">Nombres completos</label><input id="p-nombres" name="nombres" type="text" value="${v('nombres')}" placeholder="Ej. María Fernanda" /></div>
     <div class="field-row">
       <div class="field"><label for="p-apat">Apellido paterno</label><input id="p-apat" name="apellidoPaterno" type="text" value="${v('apellidoPaterno')}" /></div>
       <div class="field"><label for="p-amat">Apellido materno</label><input id="p-amat" name="apellidoMaterno" type="text" value="${v('apellidoMaterno')}" /></div>
@@ -426,17 +452,6 @@ async function newPatient(container) {
   });
   if (!fd) return;
 
-  const hc = String(fd.get('hc') || '').trim();
-  const nombres = String(fd.get('nombres') || '').trim();
-  if (!hc || !nombres) {
-    notify('La historia clínica y los nombres son obligatorios.', 'error');
-    return;
-  }
-  const clash = findPatientByHc(hc);
-  if (clash) {
-    notify(`Ya existe un paciente con la historia clínica ${hc}.`, 'error');
-    return;
-  }
   upsertPatient(collectPatient(fd));
   notify('Paciente registrado.', 'ok');
   renderList(container);
@@ -452,11 +467,6 @@ async function editPatient(container, id) {
   });
   if (!fd) return;
 
-  const nombres = String(fd.get('nombres') || '').trim();
-  if (!nombres) {
-    notify('Los nombres son obligatorios.', 'error');
-    return;
-  }
   upsertPatient({ id, ...collectPatient(fd) });
   notify('Paciente actualizado.', 'ok');
   if (selectedPatientId === id) renderDetail(container);

@@ -13,7 +13,8 @@
 import {
   currentUser, getEvents, getAgendaNotesForDate,
   saveAgendaNote, deleteAgendaNote,
-  getPatients, getClinicalRecords, getAgendaNotes,
+  getPatients, getClinicalRecords,
+  getClinicalPrefs, saveClinicalPrefs,
 } from '../store.js';
 import { bindQuickSearch } from '../router.js';
 import { notify } from '../toast.js';
@@ -24,7 +25,7 @@ import {
   normPriority, escapeHtml,
 } from '../components/agenda.js';
 import {
-  EPI_SOURCE, EPI_YEAR, EPI_WEEKS, getEpiWeekForDate, getEpiWeeksForMonth,
+  EPI_SOURCE, EPI_YEAR, EPI_WEEKS, getEpiWeekForDate,
   getCurrentEpiWeek, NOTIFICATION_CATEGORIES,
 } from '../data/epi-calendar-2026.js';
 
@@ -46,6 +47,15 @@ function parseIso(iso) {
   if (!y || !m || !d) return null;
   return new Date(y, m - 1, d);
 }
+const NOTIF_DEFAULT_COLORS = { danger: '#C25662', warn: '#C8912B', info: '#4F80B6' };
+function defaultNotifColor(cat) {
+  return NOTIF_DEFAULT_COLORS[cat?.color] || '#4F80B6';
+}
+function notifColorFor(cat) {
+  const saved = getClinicalPrefs().notifColors || {};
+  return saved[cat.id] || defaultNotifColor(cat);
+}
+
 function prettyRange(a, b) {
   const pa = parseIso(a); const pb = parseIso(b);
   if (!pa || !pb) return `${a} al ${b}`;
@@ -117,15 +127,14 @@ export function render(container) {
     <div class="mi-agenda-layout${isProf ? ' mi-agenda-layout--prof' : ''}">
       <div class="mi-agenda-main">
         <section class="stu-panel mi-cal-panel" data-ag-panel="agenda">
-          <div class="stu-panel__head">
+          <div class="stu-panel__head mi-cal__head">
             <h2 class="h2-inline">Calendario</h2>
-            <div class="mi-cal__tools">
-              ${isProf ? '<span class="mi-cal__clock" data-prof-clock aria-label="Hora local">--:--:--</span>' : ''}
+            <div class="mi-cal__tools mi-cal__tools--center">
               <button type="button" class="mi-cal__nav" data-month="-1" aria-label="Mes anterior">‹</button>
               <strong data-cal-label></strong>
               <button type="button" class="mi-cal__nav" data-month="1" aria-label="Mes siguiente">›</button>
-              <button type="button" class="btn btn--warm btn--sm" data-add-event>+ Evento</button>
             </div>
+            <button type="button" class="btn btn--warm btn--sm mi-cal__add-btn" data-add-event>+ Evento</button>
           </div>
           <div class="calc-weekdays">${WEEKDAYS_MON.map((w) => `<span>${w}</span>`).join('')}</div>
           <div class="calc-grid" data-cal-grid></div>
@@ -138,11 +147,12 @@ export function render(container) {
               <h2 class="h2-inline">Calendario Epidemiológico ${EPI_YEAR}</h2>
               <p class="stu-hint mi-epide__sub">Semanas epidemiológicas (SE) — inicio domingo 00:00 / fin sábado 24:00.</p>
             </div>
-            <div class="mi-cal__tools">
+            <div class="mi-cal__tools mi-cal__tools--center">
               <button type="button" class="mi-cal__nav" data-epi-month="-1" aria-label="Mes anterior">‹</button>
               <strong data-epi-label></strong>
               <button type="button" class="mi-cal__nav" data-epi-month="1" aria-label="Mes siguiente">›</button>
             </div>
+            <span aria-hidden="true"></span>
           </div>
 
           <div class="mi-epide-layout">
@@ -157,10 +167,6 @@ export function render(container) {
                 <span class="mi-epide-legend__item"><i class="mi-epide-legend__dot is-selected"></i> SE seleccionada</span>
                 <span class="mi-epide-legend__item"><i class="mi-epide-legend__dot is-sun"></i> Inicio de semana (domingo)</span>
               </div>
-              <p class="mi-epide__source">
-                Fuente: <a href="${escapeHtml(EPI_SOURCE.pdfUrl)}" target="_blank" rel="noopener noreferrer">MINSA — Calendario Epidemiológico ${EPI_YEAR} (PDF)</a>.
-                <span class="mi-epide__source-note">Cálculo por regla Domingo–Sábado; contrastar con el PDF oficial (ver aviso en código/datos).</span>
-              </p>
             </div>
 
             <div class="mi-epide-sidepanel">
@@ -171,20 +177,17 @@ export function render(container) {
                 <p class="stu-hint">Selecciona una categoría para ver el desglose (referencia a verificar con normativa/PDF MINSA).</p>
                 <div class="mi-notif-pills" role="tablist" aria-label="Categoría de notificación">
                   ${NOTIFICATION_CATEGORIES.map((c) => `
-                    <button type="button" class="mi-notif-pill" data-notif="${c.id}" role="tab" aria-selected="false">
-                      <span class="mi-notif-pill__title">${escapeHtml(c.shortTitle)}</span>
-                      <small>${escapeHtml(c.schedule)}</small>
-                    </button>`).join('')}
+                    <div class="mi-notif-pill" style="--pill-color:${escapeHtml(notifColorFor(c))}">
+                      <button type="button" class="mi-notif-pill__select" data-notif="${c.id}" role="tab" aria-selected="false">
+                        <span class="mi-notif-pill__title">${escapeHtml(c.shortTitle)}</span>
+                        <small>${escapeHtml(c.schedule)}</small>
+                      </button>
+                      <label class="mi-notif-pill__color" title="Elegir color de esta notificación">
+                        <input type="color" data-notif-color="${c.id}" value="${escapeHtml(notifColorFor(c))}" aria-label="Color de ${escapeHtml(c.shortTitle)}" />
+                      </label>
+                    </div>`).join('')}
                 </div>
                 <div class="mi-notif-detail" data-notif-detail></div>
-              </div>
-
-              <div class="mi-epide-alerts">
-                <div class="stu-panel__head mi-epide-alerts__head">
-                  <h3 class="h2-inline">Mis alertas epidemiológicas</h3>
-                  <button type="button" class="btn btn--warm btn--sm" data-add-alerta>+ Agregar alerta</button>
-                </div>
-                <div data-epide-list></div>
               </div>
             </div>
           </div>
@@ -223,7 +226,6 @@ export function render(container) {
         <section class="stu-panel mi-clock-panel">
           <div class="stu-panel__head">
             <h2 class="h2-inline">Reloj</h2>
-            <span class="stu-hint">Turno y seguimiento</span>
           </div>
           <div class="mi-clock__time" data-clock-time>--:--:--</div>
           <div class="mi-clock__date" data-clock-date></div>
@@ -244,7 +246,6 @@ export function render(container) {
       <div class="mi-summary-pill"><span class="mi-summary-pill__label">Pacientes registrados</span><strong data-sum-patients>0</strong></div>
       <div class="mi-summary-pill"><span class="mi-summary-pill__label">Alertas</span><strong data-sum-alerts>0</strong></div>
       <div class="mi-summary-pill"><span class="mi-summary-pill__label">Hora</span><strong data-sum-time>--:--</strong></div>
-      <div class="mi-summary-pill"><span class="mi-summary-pill__label">Registros personales</span><strong data-sum-records>0</strong></div>
     </div>` : ''}
 
     ${eventDialogMarkup({ idPrefix: 'agenda-ev', role: user.rol, title: 'Nuevo evento' })}
@@ -257,7 +258,6 @@ export function render(container) {
   const refreshAgendaViews = () => {
     renderCalendar();
     renderDayDetail();
-    renderEpideAlerts();
     renderSummary();
   };
   const dialog = createEventDialog({
@@ -482,6 +482,7 @@ export function render(container) {
       return hay.includes(q);
     });
 
+    wrap.style.setProperty('--notif-color', notifColorFor(cat));
     wrap.innerHTML = `
       <div class="mi-notif-detail__head">
         <div>
@@ -522,15 +523,30 @@ export function render(container) {
   }
 
   function renderNotifPills() {
-    $$('.mi-notif-pill').forEach((btn) => {
-      const active = btn.getAttribute('data-notif') === state.epiNotif;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
+    $$('.mi-notif-pill').forEach((pill) => {
+      const btn = pill.querySelector('.mi-notif-pill__select');
+      const cat = NOTIFICATION_CATEGORIES.find((c) => c.id === btn?.getAttribute('data-notif'));
+      const color = cat ? notifColorFor(cat) : '#4F80B6';
+      pill.style.setProperty('--pill-color', color);
+      const input = pill.querySelector('[data-notif-color]');
+      if (input) input.value = color;
+      const active = btn?.getAttribute('data-notif') === state.epiNotif;
+      pill.classList.toggle('is-active', !!active);
+      btn?.setAttribute('aria-selected', String(!!active));
     });
   }
 
-  $$('.mi-notif-pill').forEach((btn) => btn.addEventListener('click', () => {
+  $$('.mi-notif-pill__select').forEach((btn) => btn.addEventListener('click', () => {
     state.epiNotif = btn.getAttribute('data-notif');
+    renderNotifPills();
+    renderNotifDetail();
+  }));
+
+  $$('[data-notif-color]').forEach((input) => input.addEventListener('input', (e) => {
+    const id = e.target.getAttribute('data-notif-color');
+    const color = e.target.value;
+    const prefs = getClinicalPrefs();
+    saveClinicalPrefs({ ...prefs, notifColors: { ...(prefs.notifColors || {}), [id]: color } });
     renderNotifPills();
     renderNotifDetail();
   }));
@@ -544,29 +560,11 @@ export function render(container) {
     renderEpiStatus();
   }));
 
-  function renderEpideAlerts() {
-    const wrap = $('[data-epide-list]');
-    if (!wrap) return;
-    const alerts = getEvents()
-      .filter((e) => e.tipo === 'Epidemiológico')
-      .sort((a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')));
-    wrap.innerHTML = alerts.length
-      ? `<ul class="agenda-compact__list">${alerts.map((e) => agendaItemMarkup(e, { compact: false })).join('')}</ul>`
-      : '<p class="stu-hint">Aún no registras alertas epidemiológicas. Usa «+ Agregar alerta».</p>';
-    wrap.querySelectorAll('[data-open-event]').forEach((el) => el.addEventListener('click', () => {
-      const ev = getEvents().find((e) => e.id === el.getAttribute('data-open-event'));
-      if (ev) detail.open(ev);
-    }));
-  }
-
-  $('[data-add-alerta]')?.addEventListener('click', () => dialog.open({ fecha: state.selected, event: { tipo: 'Epidemiológico' } }));
-
   function renderEpide() {
     renderEpiCalendar();
     renderEpiStatus();
     renderNotifPills();
     renderNotifDetail();
-    renderEpideAlerts();
   }
 
   $$('[data-ag-tab]').forEach((btn) => btn.addEventListener('click', () => {
@@ -718,7 +716,6 @@ export function render(container) {
     if (!isProf) return;
     const patientsEl = $('[data-sum-patients]');
     const alertsEl = $('[data-sum-alerts]');
-    const recordsEl = $('[data-sum-records]');
     if (patientsEl) patientsEl.textContent = String(getPatients().length);
     if (alertsEl) {
       const clinicalAlerts = getClinicalRecords().filter((r) => r.tipo === 'recordatorio').length;
@@ -726,23 +723,15 @@ export function render(container) {
       const epiAlerts = getEvents().filter((e) => e.tipo === 'Epidemiológico').length;
       alertsEl.textContent = String(clinicalAlerts + highEvents + epiAlerts);
     }
-    if (recordsEl) {
-      const notesCount = getAgendaNotes().length;
-      const evCount = getEvents().length;
-      const clinCount = getClinicalRecords().length;
-      recordsEl.textContent = String(notesCount + evCount + clinCount);
-    }
   }
 
   function tickClock() {
     const now = new Date();
     const clockText = now.toLocaleTimeString('es-PE', { hour12: false });
-    const profClockEl = $('[data-prof-clock]');
     const timeEl = $('[data-clock-time]');
     const dateEl = $('[data-clock-date]');
     const elapsedEl = $('[data-clock-elapsed]');
     const sumTime = $('[data-sum-time]');
-    if (profClockEl) profClockEl.textContent = clockText;
     if (timeEl) timeEl.textContent = clockText;
     if (dateEl) dateEl.textContent = prettyDate(isoOf(now));
     if (sumTime) sumTime.textContent = now.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });

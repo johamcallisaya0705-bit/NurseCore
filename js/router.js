@@ -10,7 +10,7 @@ import { currentUser, rolLabel, addSearchHistory, getProfile } from './store.js'
 import { cerrarSesion } from './sync.js';
 import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
-import { applyPrefs, toggleTheme } from './theme.js';
+import { applyPrefs } from './theme.js';
 import { staggerCards, animateCounters } from './anim.js';
 import { NurseCorumLogoBlock } from './components/nursecorum-logo.js';
 
@@ -26,16 +26,12 @@ import * as configView from './views/configuracion.js';
 import * as estDashboardView from './views/estudiante/dashboard.js';
 import * as estBibliotecaView from './views/estudiante/biblioteca.js';
 import * as estAnatomiaView from './views/estudiante/anatomia.js';
-import * as estCalculadoraView from './views/estudiante/calculadora.js';
 import * as estCalculadorasView from './views/estudiante/calculadoras.js';
 import * as estCasosView from './views/estudiante/casos.js';
 import * as estSimuladorView from './views/estudiante/simulador.js';
-import * as estFlashcardsView from './views/estudiante/flashcards.js';
 import * as estEstadoView from './views/estudiante/estado.js';
-import * as estPracticasView from './views/estudiante/practicas.js';
 import * as estEstudioView from './views/estudiante/estudio.js';
 import * as estPerfilView from './views/estudiante/perfil.js';
-import * as estConfigView from './views/estudiante/configuracion.js';
 import * as estHerramientasView from './views/estudiante/herramientas.js';
 import * as profGuiasView from './views/profesional/guias.js';
 import * as profPaeView from './views/profesional/pae.js';
@@ -46,7 +42,6 @@ import * as profTerminologiaView from './views/profesional/terminologia.js';
 import * as profCalculadorasView from './views/profesional/calculadoras.js';
 import * as profActualizacionView from './views/profesional/actualizacion.js';
 import * as profCredView from './views/profesional/cred.js';
-import * as profPreferenciasView from './views/profesional/preferencias.js';
 import * as profKardexView from './views/profesional/kardex.js';
 import * as profVacunacionView from './views/profesional/vacunacion.js';
 import * as profRecordatoriosView from './views/profesional/recordatorios.js';
@@ -172,6 +167,7 @@ function resolveView(route, user) {
     '/NurseCorum-ai': profAiView,
     '/herramientas': profHerramientasView,
     '/cuenta': cuentaView,
+    '/estado-animo': estEstadoView,
     '/configuracion': configView,
     '/preferencias': configView,
     '/sobre-nosotros': sobreNosotrosView,
@@ -330,16 +326,8 @@ function menuFor(user) {
     { route: '/inicio', label: 'Panel', icon: icon('inicio') },
     { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
     { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
-    { route: '/pae', label: 'PAE · NANDA/NOC/NIC', icon: icon('casos') },
-    { route: '/documentacion', label: 'Documentación clínica', icon: icon('biblioteca') },
-    { section: 'Organización' },
-    { route: '/inventario', label: 'Inventario', icon: icon('biblioteca') },
-    { route: '/recordatorios', label: 'Recordatorios', icon: icon('practicas') },
-    { route: '/actualizacion', label: 'Actualización científica', icon: icon('biblioteca') },
-    { section: 'Salud infantil' },
-    { route: '/cred', label: 'Control CRED', icon: icon('casos') },
     { section: 'Biblioteca y consulta' },
-    { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca'), em: 'EN10' },
+    { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca') },
     { section: 'Información' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];
