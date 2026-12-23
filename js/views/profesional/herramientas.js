@@ -37,7 +37,6 @@ export function render(container) {
         <div class="tool-card__icon tool-card__icon--vitals" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-2.5 6L9.5 6 7 12H2"/></svg>
         </div>
-        <span class="eyebrow">Seguimiento</span>
         <h2 class="h2-inline">Pacientes / Signos vitales</h2>
         <p class="muted">Visualización vinculada al paciente y su seguimiento, con registro y consulta de signos vitales y controles.</p>
         <div class="tool-card__actions-row">
@@ -53,10 +52,7 @@ export function render(container) {
         <span class="eyebrow">Documentación</span>
         <h2 class="h2-inline">Generar documentos</h2>
         <p class="muted">Kardex, reportes de audio o texto, documentos PDF y otros casos clínicos.</p>
-        <div class="tool-card__actions-row">
-          <a class="btn btn--primary" href="#/kardex">Abrir Kardex</a>
-          <a class="btn btn--ghost" href="#/documentacion">Reporte / PDF</a>
-        </div>
+        <a class="btn btn--primary" href="#/kardex">Abrir</a>
       </article>
 
       <article class="stu-panel tool-card">

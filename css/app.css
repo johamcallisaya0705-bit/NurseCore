@@ -145,37 +145,6 @@ html[data-theme='dark'] .app-sidebar .app-brand .nc-logo {
   box-shadow: inset 3px 0 0 var(--amber);
 }
 
-.app-sidebar__foot {
-  padding: var(--space-md);
-}
-
-.app-logout {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 10px 12px;
-  background: transparent;
-  border: 1px solid rgba(251, 248, 241, 0.25);
-  border-radius: var(--radius-sm);
-  color: #ffffff;
-  font-family: var(--font-body);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background 0.2s var(--ease), color 0.2s var(--ease);
-}
-
-.app-logout svg {
-  width: 16px;
-  height: 16px;
-}
-
-.app-logout:hover {
-  background: rgba(227, 169, 59, 0.15);
-  color: var(--amber);
-  border-color: var(--amber);
-}
-
 .app-main {
   flex: 1;
   min-width: 0;
@@ -1946,16 +1915,6 @@ html[data-theme='dark'] .sv-card__status.is-crit { color: #ff8b9a; }
     display: none;
   }
 
-  .app-sidebar__foot {
-    display: block;
-    padding: 8px var(--space-sm) var(--space-sm);
-  }
-
-  .app-logout {
-    padding: 8px 12px;
-    font-size: 0.8rem;
-  }
-
   .app-topbar {
     flex-wrap: wrap;
     padding: var(--space-sm);
@@ -2179,10 +2138,6 @@ html[data-theme='dark'] .back-to-app:hover {
   background: var(--amber);
   color: var(--petrol-deep);
   border-color: var(--amber);
-}
-
-html[data-theme='dark'] button.app-logout:hover {
-  background: rgba(240, 184, 77, 0.12);
 }
 
 html[data-theme='dark'] .app-nav__link {
@@ -4127,6 +4082,23 @@ html[data-theme='dark'] .stu-seg__btn.is-active {
 .quiz-feedback { line-height: 1.5; }
 .study-summary-list { display: grid; gap: 8px; margin-top: 14px; }
 .study-summary-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
+
+/* --- Kardex de enfermería --- */
+.kardex-toolbar__actions { flex-direction: row; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.clinical-record.kx-card { padding: 0; overflow: hidden; }
+.kx-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--petrol) 5%, var(--paper)); }
+.kx-card__head h3 { margin: 0 0 3px; font-family: var(--font-display); font-size: 1rem; }
+.kx-card__head small { color: var(--muted); }
+.clinical-record > .kardex-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 14px; padding: 14px 16px; }
+.kardex-detail-grid__item { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 11px; background: var(--surface, var(--paper)); }
+.kardex-detail-grid__item span { font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.kardex-detail-grid__item strong { font-size: .88rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.clinical-record > .kx-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.kx-link-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid color-mix(in srgb, var(--petrol) 30%, var(--line)); border-radius: 999px; padding: 5px 10px; font-size: .76rem; font-weight: 600; color: var(--teal-text); text-decoration: none; background: color-mix(in srgb, var(--petrol) 7%, var(--paper)); }
+.kx-link-badge--muted { color: var(--muted); background: transparent; border-color: var(--line); }
+.kx-inline-check { display: flex; align-items: flex-start; gap: 9px; font-size: .86rem; color: var(--ink); margin: 2px 0 10px; }
+.kx-inline-check input { margin-top: 3px; accent-color: var(--petrol); }
+
 @media (max-width: 1100px) { .clinical-grid--dashboard { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 760px) {
   .clinical-grid, .clinical-grid--dashboard, .study-method-grid, .clinical-glossary { grid-template-columns: 1fr; }
@@ -4137,6 +4109,11 @@ html[data-theme='dark'] .stu-seg__btn.is-active {
   .clinical-check-grid { grid-template-columns: 1fr; }
   .network-state { display: inline-flex; font-size: .62rem; padding: 4px 6px; }
   .clinical-record > div { flex-direction: column; gap: 3px; }
+  .clinical-record > .kardex-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .kx-card__head { flex-direction: column; gap: 8px; }
+}
+@media (max-width: 480px) {
+  .clinical-record > .kardex-detail-grid { grid-template-columns: 1fr; }
 }
 
 .app-nav__section { margin: 10px 0 4px; padding: 0 12px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #ffffff; opacity: 1; }

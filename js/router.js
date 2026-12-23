@@ -366,13 +366,6 @@ function renderShell(user) {
         <nav class="app-nav">
           ${navHtml(menu)}
         </nav>
-
-        <div class="app-sidebar__foot">
-          <button class="app-logout" data-action="logout">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-            <span>Cerrar sesión</span>
-          </button>
-        </div>
       </aside>
 
       <div class="app-main">
@@ -407,16 +400,6 @@ function renderShell(user) {
       </div>
     </div>
   `;
-
-  const logoutBtn = app.querySelector('[data-action="logout"]');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      cerrarSesion();
-      currentShell = false;
-      notify('Sesión cerrada. ¡Hasta pronto!', 'info');
-      window.location.hash = '/login';
-    });
-  }
 
   bindQuickSearch(app);
 
