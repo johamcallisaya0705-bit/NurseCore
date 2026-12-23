@@ -253,14 +253,22 @@ function savePatients(patients) {
 
 export function upsertPatient(patient) {
   const patients = getPatients();
+  let saved = null;
   if (patient.id) {
     const i = patients.findIndex((p) => p.id === patient.id);
-    if (i >= 0) patients[i] = { ...patients[i], ...patient };
+    if (i >= 0) {
+      patients[i] = { ...patients[i], ...patient };
+      saved = patients[i];
+    } else {
+      saved = { ...patient };
+      patients.push(saved);
+    }
   } else {
-    patients.push({ ...patient, id: uid('pac') });
+    saved = { ...patient, id: uid('pac') };
+    patients.push(saved);
   }
   savePatients(patients);
-  return patients.find((p) => p.id === patient.id);
+  return saved;
 }
 
 export function deletePatient(id) {
@@ -290,13 +298,22 @@ export function getVitalsForPatient(patientId) {
 
 export function upsertVital(vital) {
   const vitals = getVitals();
+  let saved = null;
   if (vital.id) {
     const i = vitals.findIndex((v) => v.id === vital.id);
-    if (i >= 0) vitals[i] = { ...vitals[i], ...vital };
+    if (i >= 0) {
+      vitals[i] = { ...vitals[i], ...vital };
+      saved = vitals[i];
+    } else {
+      saved = { ...vital };
+      vitals.push(saved);
+    }
   } else {
-    vitals.push({ ...vital, id: uid('sv') });
+    saved = { ...vital, id: uid('sv') };
+    vitals.push(saved);
   }
   saveVitals(vitals);
+  return saved;
 }
 
 export function deleteVital(id) {

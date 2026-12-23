@@ -15,6 +15,7 @@ import {
   deleteVital,
   getVitalsForPatient,
 } from '../store.js';
+import { sincronizarAhora } from '../sync.js';
 import { escapeHtml } from '../router.js';
 import { notify } from '../toast.js';
 
@@ -99,7 +100,14 @@ function renderList(container) {
   function patientRow(p) {
     const vitals = getVitalsForPatient(p.id);
     const last = vitals[0] || null;
-    const lastLabel = last ? `${last.fecha} ${last.hora} · ${last.temperatura ?? '—'}°C` : 'Sin controles';
+    const summary = last
+      ? [
+          `${last.fecha} ${last.hora}`,
+          last.temperatura != null ? `${last.temperatura}°C` : '',
+          last.paSistolica != null && last.paDiastolica != null ? `PA ${last.paSistolica}/${last.paDiastolica}` : '',
+          last.spo2 != null ? `SpO₂ ${last.spo2}%` : '',
+        ].filter(Boolean).join(' · ')
+      : 'Sin controles';
     return `
       <tr>
         <td class="mono">${escapeHtml(p.hc || '—')}</td>
@@ -108,7 +116,7 @@ function renderList(container) {
           <strong>${escapeHtml(fullName(p))}</strong>
           <small class="sv-row-sub">${escapeHtml(p.nombres || '') ? `${escapeHtml(p.nombres)}` : ''}</small>
         </td>
-        <td><span class="muted">${escapeHtml(lastLabel)}</span></td>
+        <td><span class="muted">${escapeHtml(summary)}</span></td>
         <td class="sv-row-actions">
           <button type="button" class="btn btn--primary btn--sm" data-select="${p.id}">Signos</button>
           <button type="button" class="btn btn--ghost btn--sm" data-edit="${p.id}">Editar</button>
@@ -184,11 +192,11 @@ function renderDetail(container) {
     </div>
 
     <div class="sv-cards">
-      ${vitalCard('Temperatura', last?.temperatura ?? '—', tempStatus(last?.temperatura), '°C')}
-      ${vitalCard('Presión arterial', last ? `${last.paSistolica ?? '—'}/${last.paDiastolica ?? '—'}` : '—', paStatus(last?.paSistolica, last?.paDiastolica), 'mmHg')}
-      ${vitalCard('Frecuencia cardíaca', last?.fc != null ? last.fc : '—', pulseStatus(last?.fc), 'lpm')}
-      ${vitalCard('Frec. respiratoria', last?.fr != null ? last.fr : '—', respStatus(last?.fr), 'rpm')}
-      ${vitalCard('Saturación O₂', last?.spo2 != null ? last.spo2 : '—', spo2Status(last?.spo2), '%')}
+      ${vitalCard('Temperatura', last?.temperatura ?? '—', tempStatus(last?.temperatura), last?.temperatura != null ? '°C' : '')}
+      ${vitalCard('Presión arterial', last && (last.paSistolica != null || last.paDiastolica != null) ? `${last.paSistolica ?? '—'}/${last.paDiastolica ?? '—'}` : '—', paStatus(last?.paSistolica, last?.paDiastolica), last && (last.paSistolica != null || last.paDiastolica != null) ? 'mmHg' : '')}
+      ${vitalCard('Frecuencia cardíaca', last?.fc != null ? last.fc : '—', pulseStatus(last?.fc), last?.fc != null ? 'lpm' : '')}
+      ${vitalCard('Frec. respiratoria', last?.fr != null ? last.fr : '—', respStatus(last?.fr), last?.fr != null ? 'rpm' : '')}
+      ${vitalCard('Saturación O₂', last?.spo2 != null ? last.spo2 : '—', spo2Status(last?.spo2), last?.spo2 != null ? '%' : '')}
     </div>
 
     ${
@@ -215,7 +223,7 @@ function renderDetail(container) {
   `;
 
   container.querySelector('[data-action="new-control"]').addEventListener('click', () => {
-    newControl(patient);
+    newControl(container, patient);
   });
   container.querySelector('[data-action="edit-patient"]').addEventListener('click', () => {
     editPatient(container, patient.id);
@@ -225,16 +233,17 @@ function renderDetail(container) {
   });
 
   container.querySelectorAll('[data-del-control]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       deleteVital(btn.dataset.delControl);
-      notify('Control eliminado.', 'info');
       renderDetail(container);
+      await sincronizarAhora(['vitals']);
+      notify('Control eliminado.', 'info');
     });
   });
 
   container.querySelectorAll('[data-edit-control]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      editControl(patient, btn.dataset.editControl);
+      editControl(container, patient, btn.dataset.editControl);
     });
   });
 }
@@ -328,7 +337,7 @@ function spo2Status(s) {
 
 /* ---------------- Modales (reutilizables) ---------------- */
 
-function openModal({ title, body, okLabel = 'Guardar' }) {
+function openModal({ title, body, okLabel = 'Guardar', validate = null }) {
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
@@ -338,7 +347,10 @@ function openModal({ title, body, okLabel = 'Guardar' }) {
           <h2>${title}</h2>
           <button type="button" class="modal__close" data-close aria-label="Cerrar">×</button>
         </div>
-        <div class="modal__body">${body}</div>
+        <div class="modal__body">
+          ${body}
+          <p class="auth__error" data-modal-err hidden></p>
+        </div>
         <div class="modal__foot">
           <button type="button" class="btn btn--ghost" data-cancel>Cancelar</button>
           <button type="submit" class="btn btn--primary">${okLabel}</button>
@@ -350,6 +362,7 @@ function openModal({ title, body, okLabel = 'Guardar' }) {
       document.body.style.overflow = '';
       resolve(value);
     };
+    const errEl = overlay.querySelector('[data-modal-err]');
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay || e.target.closest('[data-close]') || e.target.closest('[data-cancel]')) {
         close(null);
@@ -357,7 +370,17 @@ function openModal({ title, body, okLabel = 'Guardar' }) {
     });
     overlay.querySelector('form').addEventListener('submit', (e) => {
       e.preventDefault();
-      close(new FormData(overlay.querySelector('form')));
+      const fd = new FormData(overlay.querySelector('form'));
+      if (validate) {
+        const res = validate(fd);
+        if (!res.ok) {
+          errEl.textContent = res.error;
+          errEl.hidden = false;
+          notify(res.error, 'error');
+          return;
+        }
+      }
+      close(fd);
     });
     document.body.style.overflow = 'hidden';
     document.body.appendChild(overlay);
@@ -453,8 +476,9 @@ async function newPatient(container) {
   if (!fd) return;
 
   upsertPatient(collectPatient(fd));
-  notify('Paciente registrado.', 'ok');
   renderList(container);
+  await sincronizarAhora(['pacientes']);
+  notify('Paciente registrado.', 'ok');
 }
 
 async function editPatient(container, id) {
@@ -468,9 +492,10 @@ async function editPatient(container, id) {
   if (!fd) return;
 
   upsertPatient({ id, ...collectPatient(fd) });
-  notify('Paciente actualizado.', 'ok');
   if (selectedPatientId === id) renderDetail(container);
   else renderList(container);
+  await sincronizarAhora(['pacientes']);
+  notify('Paciente actualizado.', 'ok');
 }
 
 async function removePatient(container, id) {
@@ -484,8 +509,9 @@ async function removePatient(container, id) {
   if (!fd) return;
   deletePatient(id);
   selectedPatientId = null;
-  notify('Paciente eliminado.', 'info');
   renderList(container);
+  await sincronizarAhora(['pacientes', 'vitals']);
+  notify('Paciente eliminado.', 'info');
 }
 
 /* ---------------- Controles de signos ---------------- */
@@ -528,11 +554,12 @@ function controlFormBody(v = null) {
   `;
 }
 
-async function newControl(patient) {
+async function newControl(container, patient) {
   const fd = await openModal({
     title: `Nuevo control · ${fullName(patient)}`,
     body: controlFormBody(),
     okLabel: 'Guardar control',
+    validate: validateControl,
   });
   if (!fd) return;
   const result = validateControl(fd);
@@ -541,11 +568,12 @@ async function newControl(patient) {
     return;
   }
   upsertVital({ ...result.data, patientId: patient.id });
+  renderDetail(container);
+  await sincronizarAhora(['vitals']);
   notify('Control guardado.', 'ok');
-  renderDetail(containerRef);
 }
 
-async function editControl(patient, id) {
+async function editControl(container, patient, id) {
   const vitals = getVitalsForPatient(patient.id);
   const vital = vitals.find((v) => v.id === id);
   if (!vital) return;
@@ -553,6 +581,7 @@ async function editControl(patient, id) {
     title: `Editar control · ${fullName(patient)}`,
     body: controlFormBody(vital),
     okLabel: 'Guardar cambios',
+    validate: validateControl,
   });
   if (!fd) return;
   const result = validateControl(fd);
@@ -561,8 +590,9 @@ async function editControl(patient, id) {
     return;
   }
   upsertVital({ ...result.data, id, patientId: patient.id });
+  renderDetail(container);
+  await sincronizarAhora(['vitals']);
   notify('Control actualizado.', 'ok');
-  renderDetail(containerRef);
 }
 
 function validateControl(fd) {

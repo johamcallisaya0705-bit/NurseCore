@@ -224,3 +224,18 @@ export async function empujarTodo() {
   if (!api.conServidor() || !currentUser()) return;
   for (const nombre of COLECCIONES) await empujar(nombre);
 }
+
+/* Empuje inmediato para operaciones críticas (p. ej. controles de signos
+   vitales o registros de Kardex): cancela la espera del debounce y envía
+   ahora mismo al backend SQL si está disponible. */
+export async function sincronizarAhora(nombres) {
+  const list = Array.isArray(nombres) ? nombres : [nombres];
+  const resultados = {};
+  for (const nombre of list) {
+    if (!nombre) continue;
+    clearTimeout(esperas.get(nombre));
+    esperas.delete(nombre);
+    resultados[nombre] = await empujar(nombre);
+  }
+  return resultados;
+}

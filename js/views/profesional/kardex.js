@@ -2,6 +2,7 @@ import {
   getClinicalRecords, addClinicalRecord, updateClinicalRecord, deleteClinicalRecord,
   getPatients, getEvents, upsertEvent, deleteEvent, getClinicalPrefs, saveClinicalPrefs,
 } from '../../store.js';
+import { sincronizarAhora } from '../../sync.js';
 import { panelHead, escapeHtml, notify, hoy } from './common.js';
 
 const KARDEX_FIELDS = [
@@ -247,8 +248,9 @@ export function render(container) {
     }).join('')}</div>`;
     listEl.querySelectorAll('[data-del]').forEach((button) => button.addEventListener('click', () => {
       removeKardex(button.dataset.del);
-      notify('Registro de Kardex y vínculos eliminados.', 'info');
       renderList();
+      sincronizarAhora(['clinica', 'events']);
+      notify('Registro de Kardex y vínculos eliminados.', 'info');
     }));
   };
 
@@ -259,7 +261,8 @@ export function render(container) {
   });
   modal.querySelectorAll('[data-kx-close]').forEach((button) => button.addEventListener('click', closeModal));
   modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !modal.hidden) closeModal(); });
+  const onKeyDown = (event) => { if (event.key === 'Escape' && !modal.hidden) closeModal(); };
+  document.addEventListener('keydown', onKeyDown);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -300,9 +303,11 @@ export function render(container) {
       browserNotify(`Kardex · ${fullTitle}`, `Programado para ${fecha} a las ${horario} (${formatField('frecuencia', datos.frecuencia)}).`);
     }
     closeModal();
-    notify(vincular ? 'Kardex guardado y vinculado con Calendario y recordatorios.' : 'Kardex guardado.', 'ok');
     renderList();
+    sincronizarAhora(vincular ? ['clinica', 'events'] : ['clinica']);
+    notify(vincular ? 'Kardex guardado y vinculado con Calendario y recordatorios.' : 'Kardex guardado.', 'ok');
   });
 
   renderList();
+  return () => document.removeEventListener('keydown', onKeyDown);
 }
