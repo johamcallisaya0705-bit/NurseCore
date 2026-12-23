@@ -424,6 +424,7 @@ function bindPlanActions(container) {
 function applyMethod(container, method) {
   const work = container.querySelector('[data-pomo-work]');
   const rest = container.querySelector('[data-pomo-rest]');
+  if (!clock || !state || !toggle || !work || !rest) return;
   if (method === 'libre') {
     if (work) work.value = 30;
     if (rest) rest.value = 5;
@@ -441,11 +442,11 @@ function applyMethod(container, method) {
     if (display) display.textContent = reloj(pomo.restante);
   }
 }function bindPomodoro(container) {
-  const clock = container.querySelector('[data-pomo-clock]');
+  const clock = container.querySelector('[data-pomo-display]');
   const state = container.querySelector('[data-pomo-state]');
   const toggle = container.querySelector('[data-pomo-toggle]');
-  const work = container.querySelector('#pomo-work');
-  const rest = container.querySelector('#pomo-break');
+  const work = container.querySelector('[data-pomo-work]');
+  const rest = container.querySelector('[data-pomo-rest]');
 
   const paint = () => {
     const remaining = restantePomo();
@@ -465,8 +466,8 @@ function applyMethod(container, method) {
         const ended = pomo.modo;
         pomo.fin = null;
         if (ended === 'trabajo') {
-          addEstudio({ ms: pomo.trabajo * 60000, nota: 'Pomodoro ┬À sesi├│n de enfoque', fecha: localDate() });
-          notify('Ciclo Pomodoro completado. Tu sesi├│n qued├│ registrada.', 'ok');
+          addEstudio({ ms: pomo.trabajo * 60000, nota: 'Pomodoro · sesión de enfoque', fecha: localDate() });
+          notify('Ciclo Pomodoro completado. Tu sesión quedó registrada.', 'ok');
           pomo.modo = 'descanso';
           pomo.restante = pomo.descanso * 60000;
         } else {
@@ -527,7 +528,7 @@ function bindQuiz(container) {
 
   function renderQuestion() {
     if (!questions.length) {
-      area.innerHTML = '<p class="stu-hint">No hay suficientes tarjetas v├ílidas. Crea al menos dos desde la pesta├▒a Flashcards.</p>';
+      area.innerHTML = '<p class="stu-hint">No hay suficientes tarjetas válidas. Crea al menos dos desde la pestaña Flashcards.</p>';
       return;
     }
     if (index >= questions.length) {
@@ -559,7 +560,7 @@ function bindQuiz(container) {
   }
   function start() {
     const available = cards();
-    if (available.length < 2) { status.textContent = `${available.length} tarjetas v├ílidas`; area.innerHTML = '<p class="stu-hint">Agrega al menos dos flashcards con pregunta y respuesta para practicar.</p>'; return; }
+    if (available.length < 2) { status.textContent = `${available.length} tarjetas válidas`; area.innerHTML = '<p class="stu-hint">Agrega al menos dos flashcards con pregunta y respuesta para practicar.</p>'; return; }
     const pool = [...available].sort(() => Math.random() - 0.5).slice(0, Math.min(5, available.length));
     questions = pool.map((card) => {
       const distractors = available.filter((other) => other.id !== card.id).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -577,7 +578,7 @@ function bindSummaries(container) {
     const rows = getClinicalRecords().filter((r) => r.tipo === 'resumen-estudio');
     list.innerHTML = rows.length ? rows.map((r) => `
       <article class="study-summary-card"><div><strong>${escapeHtml(r.titulo)}</strong><small>${escapeHtml(r.fecha || '')}</small></div>
-      <p>${escapeHtml(r.datos?.contenido || '')}</p><button type="button" class="btn btn--danger-text btn--sm" data-summary-delete="${r.id}">Eliminar</button></article>`).join('') : '<p class="stu-hint">Todav├¡a no guardaste res├║menes.</p>';
+      <p>${escapeHtml(r.datos?.contenido || '')}</p><button type="button" class="btn btn--danger-text btn--sm" data-summary-delete="${r.id}">Eliminar</button></article>`).join('') : '<p class="stu-hint">Todavía no guardaste resúmenes.</p>';
     list.querySelectorAll('[data-summary-delete]').forEach((btn) => btn.addEventListener('click', () => { deleteClinicalRecord(btn.dataset.summaryDelete); renderList(); notify('Resumen eliminado.', 'info'); }));
   };
   container.querySelector('[data-summary-form]').addEventListener('submit', (e) => {

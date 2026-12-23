@@ -285,4 +285,108 @@ export const EXTRA = [
       },
     ],
   },
+
+  /* ---------------- Terminología y abreviaturas ---------------- */
+  {
+    id: 'term-glosario-clinico',
+    type: 'terminologia',
+    code: 'Glosario · Terminología',
+    title: 'Terminología clínica básica de enfermería',
+    tags: ['terminologia', 'glosario', 'afasia', 'anamnesis', 'anuria', 'cianosis', 'disnea', 'edema', 'hematemesis', 'hematuria', 'hipoxemia', 'ictericia', 'isquemia', 'oliguria', 'perfusion', 'taquipnea', 'triaje'],
+    meta: [
+      ['Categoría', 'Terminología y abreviatura'],
+      ['Uso', 'Consulta académica rápida'],
+    ],
+    sections: [
+      { h: 'Afasia', p: 'Alteración de la capacidad para producir o comprender lenguaje.' },
+      { h: 'Anamnesis', p: 'Entrevista estructurada para recoger antecedentes y datos de salud del paciente.' },
+      { h: 'Anuria', p: 'Ausencia o producción prácticamente nula de orina (< 100 mL/24 h); requiere valoración clínica inmediata.' },
+      { h: 'Cianosis', p: 'Coloración azulada de piel o mucosas asociada a alteración de oxigenación o perfusión.' },
+      { h: 'Disnea', p: 'Sensación subjetiva de dificultad para respirar o falta de aire.' },
+      { h: 'Edema', p: 'Acumulación de líquido en el espacio intersticial.' },
+      { h: 'Hematemesis', p: 'Vómito con presencia de sangre fresca o digerida (en "posos de café").' },
+      { h: 'Hematuria', p: 'Presencia de sangre en la orina (microscópica o macroscópica).' },
+      { h: 'Hipoxemia', p: 'Disminución de la presión parcial o saturación de oxígeno en sangre arterial.' },
+      { h: 'Ictericia', p: 'Coloración amarillenta de piel y mucosas por aumento de bilirrubina sérica.' },
+      { h: 'Isquemia', p: 'Disminución del flujo sanguíneo a un tejido u órgano con déficit de oxígeno.' },
+      { h: 'Oliguria', p: 'Disminución del volumen urinario (< 400 mL/24 h o < 0.5 mL/kg/h en adultos).' },
+      { h: 'Perfusión', p: 'Paso adecuado de sangre oxigenada a través de los tejidos y lechos capilares.' },
+      { h: 'Taquipnea', p: 'Aumento de la frecuencia respiratoria por encima del rango esperado para la edad.' },
+      { h: 'Triage / triaje', p: 'Proceso de clasificación y priorización de pacientes según gravedad y urgencia clínica.' },
+    ],
+  },
+  {
+    id: 'term-abreviaturas-frecuentes',
+    type: 'terminologia',
+    code: 'Glosario · Abreviaturas',
+    title: 'Abreviaturas frecuentes en registros de enfermería',
+    tags: ['abreviaturas', 'terminologia', 'fc', 'fr', 'pa', 'spo2', 'vo', 'iv', 'im', 'sc', 'npo', 'prn', 'eva', 'epp', 'rcp', 'bh'],
+    meta: [
+      ['Categoría', 'Terminología y abreviatura'],
+      ['Seguridad', 'Evitar abreviaturas ambiguas o no aprobadas por la institución'],
+    ],
+    sections: [
+      { h: 'Signos vitales', p: 'FC: Frecuencia cardíaca · FR: Frecuencia respiratoria · PA: Presión arterial · SpO₂: Saturación periférica de oxígeno · T°: Temperatura.' },
+      { h: 'Vías de administración', p: 'VO: Vía oral · IV: Intravenosa · IM: Intramuscular · SC: Subcutánea · SL: Sublingual · EV: Endovenosa.' },
+      { h: 'Indicaciones y escalas', p: 'NPO: Nada por vía oral (confirmar orden vigente) · PRN: Según necesidad (acompañar de indicación clara) · EVA: Escala visual analógica del dolor · BH: Balance hídrico (ingresos y egresos).' },
+      { h: 'Bioseguridad y emergencia', p: 'EPP: Equipo de protección personal · RCP: Reanimación cardiopulmonar · NKDA: Sin alergias medicamentosas conocidas.' },
+    ],
+  },
+
+  /* ---------------- Código Ético y Deontología ---------------- */
+  {
+    id: 'cep-codigo-etica-deontologia',
+    type: 'deontologia',
+    code: 'CEP · Norma Oficial',
+    title: 'Código Ético y Deontología — Colegio de Enfermeros del Perú',
+    tags: ['codigo', 'etica', 'deontologia', 'cep', 'colegio de enfermeros', 'peru', 'norma', 'bioetica', 'derechos', 'deberes', 'pdf'],
+    meta: [
+      ['Institución', 'Colegio de Enfermeros del Perú (CEP)'],
+      ['Fecha de referencia', '22 de septiembre de 2026'],
+      ['Estructura', 'Disposiciones Generales · Ámbito de Aplicación · 8 Capítulos · 94 artículos · Anexos'],
+      ['Documento oficial (PDF)', 'https://www.cep.org.pe/wp-content/uploads/2021/10/codigo_etica_deontologia.pdf'],
+    ],
+    sections: [
+      {
+        h: 'Propósito y ámbito de aplicación',
+        p: 'Documento normativo del Colegio de Enfermeros del Perú que regula el ejercicio profesional de la enfermería bajo principios bioéticos (autonomía, beneficencia, no maleficencia y justicia), valores morales y deberes profesionales. Su cumplimiento es obligatorio para todos los profesionales de enfermería colegiados en el Perú en cualquier ámbito asistencial, docente, administrativo o de investigación.',
+      },
+      {
+        h: 'Capítulo I · La enfermera(o) y la persona',
+        p: 'Artículo 1°: Brinda cuidados de Enfermería respetando la dignidad humana y la particularidad de la persona, sin distinción de índole personal, política, cultural, económica o social. Enfatiza el respeto a la vida humana desde su concepción, el consentimiento informado, la privacidad, el secreto profesional y la protección de los derechos del paciente.',
+      },
+      {
+        h: 'Capítulo II · La enfermera(o) y la sociedad',
+        p: 'Establece la responsabilidad del profesional frente a la salud pública, las necesidades de la comunidad, la preservación del medio ambiente y la participación solidaria en situaciones de emergencia, desastres o crisis sanitarias.',
+      },
+      {
+        h: 'Capítulo III · La enfermera(o) y el ejercicio profesional',
+        p: 'Regula los estándares de competencia, actualización continua, colegiación obligatoria, calidad y seguridad del cuidado, responsabilidad ética/civil/penal y la obligación de llevar registros de enfermería veraces, claros y oportunos.',
+      },
+      {
+        h: 'Capítulo IV · La enfermera(o) y las relaciones humanas',
+        p: 'Determina las pautas de trato respetuoso, lealtad, solidaridad y trabajo colaborativo con colegas, otros profesionales del equipo de salud, pacientes y familias, evitando cualquier forma de discriminación, acoso o descalificación profesional.',
+      },
+      {
+        h: 'Capítulo V · La enfermera(o) en docencia e investigación',
+        p: 'Establece deberes éticos en la formación de futuros profesionales de enfermería y en el desarrollo de investigaciones científicas en seres humanos, priorizando el consentimiento informado, la integridad metodológica, la confidencialidad y el respeto a los derechos de los participantes.',
+      },
+      {
+        h: 'Capítulo VI · La enfermera(o) en publicaciones y publicidad',
+        p: 'Delimita las normas para la divulgación científica, respeto a la autoría intelectual, uso responsable de medios de comunicación y redes sociales, y prohibición de publicidad engañosa que comprometa la dignidad o prestigio de la profesión.',
+      },
+      {
+        h: 'Capítulo VII · La enfermera(o) y los deberes con la profesión',
+        p: 'Compromete al colegiado a velar por el prestigio de la orden profesional, respetar los estatutos y reglamentos del CEP, y contribuir activamente al desarrollo científico, gremial y ético de la enfermería.',
+      },
+      {
+        h: 'Capítulo VIII · La enfermera(o) y los deberes institucionales',
+        p: 'Regula el comportamiento ético frente a las instituciones públicas y privadas donde se ejerce la profesión, promoviendo condiciones laborales seguras, uso responsable de recursos y defensa de la calidad de atención.',
+      },
+      {
+        h: 'Acceso al documento oficial',
+        p: 'Consulta el texto íntegro de los 94 artículos en el PDF oficial del Colegio de Enfermeros del Perú: https://www.cep.org.pe/wp-content/uploads/2021/10/codigo_etica_deontologia.pdf',
+      },
+    ],
+  },
 ];

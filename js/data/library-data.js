@@ -484,6 +484,8 @@ export const LIBRARY_TYPES = [
   { id: 'noc', label: 'NOC' },
   { id: 'vademecum', label: 'Vademécum' },
   { id: 'manual', label: 'Manual' },
+  { id: 'terminologia', label: 'Terminología y abreviatura' },
+  { id: 'deontologia', label: 'Código Ético y Deontología' },
 ];
 
 export const TYPE_LABELS = {
@@ -492,6 +494,8 @@ export const TYPE_LABELS = {
   noc: 'NOC · Resultado',
   vademecum: 'Fármaco',
   manual: 'Procedimiento',
+  terminologia: 'Terminología y abreviatura',
+  deontologia: 'Código Ético y Deontología',
 };
 
 export function typeLabel(type) {

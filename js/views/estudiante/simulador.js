@@ -7,12 +7,14 @@ const CASES = [
     title: 'Paciente con fiebre y signos de hipoperfusión',
     patient: 'Hombre, 65 años. Antecedente de hipertensión.',
     vitals: { fc: 110, fr: 25, pa: '90/60', spo2: 91, temp: 38.5 },
+    hemograma: 'Leucocitos: 16,800/mm³ (neutrofilia 86%) · Hemoglobina: 12.1 g/dL · Plaquetas: 138,000/mm³ · Lactato: 3.4 mmol/L',
+    alergias: 'Penicilina (rash cutáneo)',
     questions: [
-      { q: '¿Qué alteraciones identificas en los signos vitales?', answer: 'Taquicardia, taquipnea, hipotensión, hipoxemia e hipertermia: sugieren infección con compromiso hemodinámico.' },
-      { q: '¿Qué información adicional necesitas?', answer: 'Historia de síntomas, foco infeccioso, diuresis, lactato, hemograma, función renal y comorbilidades.' },
+      { q: '¿Cuál es el Dx médico presuntivo?', answer: 'Sepsis con hipoperfusión tisular (posible shock séptico temprano): taquicardia, taquipnea, hipotensión, hipoxemia, fiebre, leucocitosis con neutrofilia y lactato elevado sugieren infección sistémica con compromiso hemodinámico.' },
+      { q: '¿Qué información adicional necesitas y qué debes vigilar según sus alergias?', answer: 'Foco infeccioso, diuresis horaria, función renal, cultivos previos y comorbilidades. Por alergia a penicilina, evitar betalactámicos contraindicados y verificar el esquema antibiótico alternativo con el médico.' },
+      { q: '¿Cuál es el Dx de Enfermería?', answer: 'Deterioro del intercambio gaseoso, riesgo de shock y perfusión tisular periférica ineficaz relacionados con proceso infeccioso sistémico e hipoperfusión.' },
       { q: '¿Qué necesidades están comprometidas?', answer: 'Oxigenación, perfusión tisular, termorregulación y eliminación.' },
-      { q: '¿Qué diagnósticos de enfermería considerarías?', answer: 'Deterioro del intercambio gaseoso, perfusión tisular inefectiva, riesgo de shock y déficit de volumen.' },
-      { q: '¿Qué intervenciones priorizarías?', answer: 'Oxigenoterapia, monitorización, accesos venosos, líquidos según prescripción, control de temperatura y aviso al equipo médico.' },
+      { q: '¿Qué intervenciones de Enfermería priorizarías?', answer: 'Oxigenoterapia, monitorización continua, accesos venosos periféricos, líquidos IV según prescripción, control térmico, verificación de alergias antes de administrar antibióticos y aviso oportuno al equipo médico.' },
     ],
   },
   {
@@ -20,12 +22,14 @@ const CASES = [
     title: 'Lactante con dificultad respiratoria',
     patient: 'Niña, 8 meses. Cuadro de 3 días de tos y fiebre.',
     vitals: { fc: 150, fr: 52, pa: '85/50', spo2: 93, temp: 38.2 },
+    hemograma: 'Leucocitos: 11,200/mm³ (predominio linfocitario) · Hemoglobina: 11.4 g/dL · Plaquetas: 290,000/mm³',
+    alergias: 'Niega alergias conocidas (NKDA)',
     questions: [
-      { q: '¿Qué alteraciones identificas?', answer: 'Taquipnea, taquicardia e hipoxemia leves; fiebre. Posible infección respiratoria baja.' },
+      { q: '¿Cuál es el Dx médico presuntivo?', answer: 'Infección respiratoria aguda baja (posible bronquiolitis o neumonía viral): taquipnea, taquicardia, hipoxemia leve y fiebre con predominio linfocitario.' },
       { q: '¿Qué información adicional necesitas?', answer: 'Retracciones, sibilancias, alimentación, hidratación, vacunas y antecedentes de prematuridad.' },
-      { q: '¿Qué necesidades están comprometidas?', answer: 'Oxigenación, alimentación/hidratación y confort.' },
-      { q: '¿Qué diagnósticos de enfermería considerarías?', answer: 'Deterioro del intercambio gaseoso, riesgo de deshidratación y ansiedad familiar.' },
-      { q: '¿Qué intervenciones priorizarías?', answer: 'Oxigenoterapia, control de temperatura, hidratación, posición semi-Fowler y educación a cuidadores.' },
+      { q: '¿Cuál es el Dx de Enfermería?', answer: 'Deterioro del intercambio gaseoso y patrón respiratorio ineficaz relacionados con inflamación/secreciones de vías respiratorias.' },
+      { q: '¿Qué diagnósticos secundarios considerarías?', answer: 'Riesgo de deshidratación, hipertermia y ansiedad familiar.' },
+      { q: '¿Qué intervenciones de Enfermería priorizarías?', answer: 'Oxigenoterapia, control de temperatura, hidratación, posición semi-Fowler y educación a cuidadores.' },
     ],
   },
   {
@@ -33,12 +37,14 @@ const CASES = [
     title: 'Adulto mayor con caída y confusión',
     patient: 'Mujer, 82 años. Encontrada en el suelo; confusa.',
     vitals: { fc: 96, fr: 20, pa: '138/82', spo2: 95, temp: 36.8 },
+    hemograma: 'Leucocitos: 10,900/mm³ · Hemoglobina: 10.8 g/dL · Plaquetas: 215,000/mm³ · Glucemia capilar pendiente',
+    alergias: 'Sulfamidas (urticaria)',
     questions: [
-      { q: '¿Qué alteraciones identificas?', answer: 'Confusión aguda; signos vitales relativamente estables. Posible causa traumática, infecciosa o metabólica.' },
-      { q: '¿Qué información adicional necesitas?', answer: 'Hora de caída, medicación, anticoagulantes, glucemia, dolor, fracturas, infección urinaria.' },
+      { q: '¿Cuál es el Dx médico presuntivo?', answer: 'Síndrome confusional agudo (delirium) secundario a descartar causa traumática, infecciosa o metabólica tras caída.' },
+      { q: '¿Qué información adicional necesitas?', answer: 'Hora de caída, medicación habitual, anticoagulantes, glucemia, dolor, fracturas, infección urinaria y verificación de alergia a sulfamidas.' },
+      { q: '¿Cuál es el Dx de Enfermería?', answer: 'Confusión aguda y riesgo de lesión relacionados con edad avanzada, alteración neurológica y antecedente de caída.' },
       { q: '¿Qué necesidades están comprometidas?', answer: 'Seguridad, cognición y movilidad.' },
-      { q: '¿Qué diagnósticos de enfermería considerarías?', answer: 'Riesgo de lesión, confusión aguda y deterioro de la movilidad física.' },
-      { q: '¿Qué intervenciones priorizarías?', answer: 'Valoración neurológica, inmovilización si sospecha fractura, monitorización, prevención de caídas y coordinación médica.' },
+      { q: '¿Qué intervenciones de Enfermería priorizarías?', answer: 'Valoración neurológica, inmovilización si sospecha fractura, monitorización, prevención de caídas y coordinación médica.' },
     ],
   },
 ];
@@ -84,6 +90,16 @@ export function render(container) {
           <span><small>PA</small><strong>${escapeHtml(selected.vitals.pa)} mmHg</strong></span>
           <span><small>SpO₂</small><strong>${selected.vitals.spo2} %</strong></span>
           <span><small>T°</small><strong>${selected.vitals.temp} °C</strong></span>
+        </div>
+        <div class="clinical-meta-grid">
+          <div class="clinical-meta-card">
+            <h3 class="stu-subhead">Hemograma</h3>
+            <p class="caso-cuerpo">${escapeHtml(selected.hemograma || 'No registrado')}</p>
+          </div>
+          <div class="clinical-meta-card clinical-meta-card--alert">
+            <h3 class="stu-subhead">Alergias</h3>
+            <p class="caso-cuerpo">${escapeHtml(selected.alergias || 'No registradas')}</p>
+          </div>
         </div>
       </section>
       <section class="stu-panel">

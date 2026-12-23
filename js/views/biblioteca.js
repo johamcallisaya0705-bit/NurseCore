@@ -24,15 +24,26 @@ import { notify } from '../toast.js';
 
 const TABS = [
   { id: 'todo', label: 'Todo' },
+  { id: 'nanda', label: 'NANDA' },
+  { id: 'nic', label: 'NIC' },
+  { id: 'noc', label: 'NOC' },
   { id: 'guias', label: 'Guías' },
   { id: 'farmacologia', label: 'Farmacología' },
-  { id: 'terminologia', label: 'Terminología' },
-  { id: 'codigo-deontologico', label: 'Código deontológico' },
+  { id: 'terminologia', label: 'Terminología y abreviatura' },
+  { id: 'codigo-deontologico', label: 'Código Ético y Deontología' },
   { id: 'favoritos', label: '★ Favoritos' },
   { id: 'descargar', label: '↓ Descargar' },
 ];
 
-const TAB_TYPE = { guias: 'manual', farmacologia: 'vademecum' };
+const TAB_TYPE = {
+  nanda: 'nanda',
+  nic: 'nic',
+  noc: 'noc',
+  guias: 'manual',
+  farmacologia: 'vademecum',
+  terminologia: 'terminologia',
+  'codigo-deontologico': 'deontologia',
+};
 
 const VIDEOS = [
   { titulo: 'Lavado de manos quirúrgico', tema: 'Bioseguridad', q: 'lavado de manos quirúrgico enfermería técnica' },
@@ -126,8 +137,13 @@ function fichaHtml(e) {
 function genreLabel() {
   if (state.tab === 'favoritos') return '★ Tus favoritos';
   if (state.tab === 'descargar') return '↧ Tus descargas';
+  if (state.tab === 'nanda') return 'NANDA · Diagnósticos de Enfermería';
+  if (state.tab === 'nic') return 'NIC · Intervenciones de Enfermería';
+  if (state.tab === 'noc') return 'NOC · Resultados de Enfermería';
   if (state.tab === 'guias') return 'Guías y procedimientos';
   if (state.tab === 'farmacologia') return 'Vademécum y dosis';
+  if (state.tab === 'terminologia') return 'Terminología y abreviatura';
+  if (state.tab === 'codigo-deontologico') return 'Código Ético y Deontología (CEP)';
   return 'Todo el material';
 }
 
@@ -264,7 +280,7 @@ function renderList(container) {
     <div class="view-head">
       <span class="eyebrow">Material de consulta</span>
       <h1>Biblioteca</h1>
-      <p>NANDA · NIC · NOC · Guías de procedimientos · Farmacología, todo en un solo lugar.</p>
+      <p>NANDA · NIC · NOC · Guías · Farmacología · Terminología y abreviatura · Código Ético y Deontología, todo en un solo lugar.</p>
     </div>
 
     <div class="lib-toolbar">
@@ -294,14 +310,6 @@ function renderList(container) {
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const id = tab.dataset.tab;
-      if (id === 'terminologia') {
-        navigate('#/terminologia');
-        return;
-      }
-      if (id === 'codigo-deontologico') {
-        notify('Código deontológico: disponible próximamente.', 'info');
-        return;
-      }
       state.tab = id;
       state.grupo = 'todos';
       tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
@@ -332,7 +340,7 @@ function addFormHtml() {
       <div class="field">
         <label for="ce-type">Tipo</label>
         <select id="ce-type" name="type">
-          ${['nanda', 'nic', 'noc', 'vademecum', 'manual']
+          ${['nanda', 'nic', 'noc', 'vademecum', 'manual', 'terminologia', 'deontologia']
             .map((t) => `<option value="${t}">${typeLabel(t)}</option>`)
             .join('')}
         </select>
@@ -498,7 +506,13 @@ function renderDetail(container, id) {
 function metaTable(meta) {
   return `
     <table class="detail__meta">
-      ${meta.map(([k, v]) => `<tr><th>${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`).join('')}
+      ${meta.map(([k, v]) => {
+        const isUrl = /^https?:\/\//i.test(String(v || '').trim());
+        const cell = isUrl
+          ? `<a href="${escapeHtml(v)}" target="_blank" rel="noopener noreferrer" class="stu-inline-link">${escapeHtml(v)} ↗</a>`
+          : escapeHtml(v);
+        return `<tr><th>${escapeHtml(k)}</th><td>${cell}</td></tr>`;
+      }).join('')}
     </table>`;
 }
 

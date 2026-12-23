@@ -36,8 +36,13 @@ const MOTIVATIONAL = [
   'Respira, enfócate en un paso a la vez. Vas bien.',
 ];
 const moodLabel = (emoji) => ({
-  '🙂': 'Genial', '😊': 'Bien', '😐': 'Neutro',
-  '😰': 'Estresado', '😢': 'Triste', '😵': 'Agotado',
+  '😄': 'Genial', 'genial': 'Genial',
+  '🙂': 'Bien', 'bien': 'Bien',
+  '😊': 'Bien',
+  '😐': 'Neutro', 'neutro': 'Neutro',
+  '😟': 'Estresado', 'estres': 'Estresado', '😰': 'Estresado',
+  '😢': 'Triste', 'triste': 'Triste',
+  '😴': 'Agotado', 'agotado': 'Agotado', '😵': 'Agotado',
 })[emoji] || 'Sin registro';
 
 export function render(container) {

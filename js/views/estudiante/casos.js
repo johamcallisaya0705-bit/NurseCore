@@ -62,7 +62,7 @@ export function render(container) {
       <div class="mod-grid mod-grid--casos" data-casos-list></div>
     </div>
 
-    <div id="casos-backdrop" class="modal-overlay" hidden>
+    <div id="casos-form-backdrop" class="modal-overlay" hidden>
       <div class="modal modal--wide" role="dialog" aria-modal="true">
         <div class="modal__head">
           <h2>Nuevo caso clínico</h2>
@@ -97,17 +97,28 @@ export function render(container) {
               <div class="field"><label for="caso-temp">Temperatura (°C)</label><input id="caso-temp" name="temperatura" type="number" min="25" max="45" step="0.1" placeholder="Ej. 36.5" /></div>
             </div>
           </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="caso-hemograma">Hemograma</label>
+              <textarea id="caso-hemograma" name="hemograma" rows="2" placeholder="Ej. Leucocitos 14,500/mm³, Hb 12.8 g/dL, Plaquetas 240,000/mm³, PCR elevada…"></textarea>
+            </div>
+            <div class="field">
+              <label for="caso-alergias">Alergias</label>
+              <textarea id="caso-alergias" name="alergias" rows="2" placeholder="Ej. Alergia a penicilina / Sin alergias conocidas (NKDA)"></textarea>
+            </div>
+          </div>
           <div class="field">
             <label for="caso-situacion">Situación clínica</label>
             <textarea id="caso-situacion" name="situacion" rows="4" required placeholder="Motivo de consulta, antecedentes, signos y síntomas…"></textarea>
           </div>
           <div class="field">
             <label for="caso-preguntas">Preguntas para el estudiante</label>
-            <textarea id="caso-preguntas" name="preguntas" rows="3" placeholder="¿Qué valoraciones realizarías? ¿Cuál es tu hipótesis diagnóstica de enfermería?"></textarea>
+            <textarea id="caso-preguntas" name="preguntas" rows="3" placeholder="1. ¿Cuál es el Dx médico?&#10;2. ¿Cuál es el Dx de Enfermería?">1. ¿Cuál es el Dx médico?
+2. ¿Cuál es el Dx de Enfermería?</textarea>
           </div>
           <div class="field">
-            <label for="caso-respuesta">Respuesta de referencia <small>(opcional)</small></label>
-            <textarea id="caso-respuesta" name="respuesta" rows="3" placeholder="Razonamiento esperado"></textarea>
+            <label for="caso-respuesta">Respuesta de referencia (posibles intervenciones de Enfermería) <small>(opcional)</small></label>
+            <textarea id="caso-respuesta" name="respuesta" rows="3" placeholder="Escribe las posibles intervenciones de Enfermería (ej. monitorización de signos vitales, oxigenoterapia, acceso venoso, control de líquidos, administración según indicación…)"></textarea>
           </div>
         </form>
         <div class="modal__foot">
@@ -116,11 +127,15 @@ export function render(container) {
         </div>
       </div>
     </div>
+
+    <div id="casos-sim-backdrop" class="modal-overlay" hidden></div>
   `;
 
   const listEl = container.querySelector('[data-casos-list]');
   const countEl = container.querySelector('[data-casos-count]');
-  const backdrop = container.querySelector('#casos-backdrop');
+  const formBackdrop = container.querySelector('#casos-form-backdrop');
+  const simBackdrop = container.querySelector('#casos-sim-backdrop');
+  const formEl = formBackdrop.querySelector('#caso-form');
 
   function renderCasos() {
     casos = getCasos();
@@ -145,8 +160,7 @@ export function render(container) {
   }
 
   function showCaso(caso) {
-    backdrop.hidden = false;
-    backdrop.innerHTML = `
+    simBackdrop.innerHTML = `
       <div class="modal modal--wide" role="dialog" aria-modal="true">
         <div class="modal__head">
           <h2>${escapeHtml(caso.titulo)}</h2>
@@ -162,37 +176,46 @@ export function render(container) {
                 return `<span><small>${label}</small><strong>${escapeHtml(value)} ${unit}</strong></span>`;
               }).join('')}
             </div>` : ''}
+          ${caso.hemograma || caso.alergias ? `
+            <div class="clinical-meta-grid">
+              ${caso.hemograma ? `<div class="clinical-meta-card"><h3 class="stu-subhead">Hemograma</h3><p class="caso-cuerpo">${escapeHtml(caso.hemograma)}</p></div>` : ''}
+              ${caso.alergias ? `<div class="clinical-meta-card clinical-meta-card--alert"><h3 class="stu-subhead">Alergias</h3><p class="caso-cuerpo">${escapeHtml(caso.alergias)}</p></div>` : ''}
+            </div>` : ''}
           <h3 class="stu-subhead">Situación clínica</h3>
           <p class="caso-cuerpo">${escapeHtml(caso.situacion)}</p>
           ${caso.preguntas ? `<h3 class="stu-subhead">Preguntas</h3><p class="caso-cuerpo">${escapeHtml(caso.preguntas)}</p>` : ''}
-          ${caso.respuesta ? `<h3 class="stu-subhead">Respuesta de referencia</h3><p class="caso-cuerpo">${escapeHtml(caso.respuesta)}</p>` : ''}
+          ${caso.respuesta ? `<h3 class="stu-subhead">Respuesta de referencia (intervenciones de Enfermería)</h3><p class="caso-cuerpo">${escapeHtml(caso.respuesta)}</p>` : ''}
         </div>
         <div class="modal__foot">
           <button type="button" class="btn btn--primary" data-cerrar-sim>Entendido</button>
         </div>
       </div>
     `;
-    backdrop.querySelectorAll('[data-cerrar-sim]').forEach((btn) =>
+    simBackdrop.hidden = false;
+    simBackdrop.querySelectorAll('[data-cerrar-sim]').forEach((btn) =>
       btn.addEventListener('click', () => {
-        backdrop.hidden = true;
+        simBackdrop.hidden = true;
       })
     );
   }
 
   container.querySelector('[data-nuevo-caso]').addEventListener('click', () => {
-    backdrop.hidden = false;
+    formBackdrop.hidden = false;
   });
 
-  backdrop.querySelectorAll('[data-cerrar-caso]').forEach((btn) =>
+  formBackdrop.querySelectorAll('[data-cerrar-caso]').forEach((btn) =>
     btn.addEventListener('click', () => {
-      backdrop.hidden = true;
+      formBackdrop.hidden = true;
     })
   );
-  backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) backdrop.hidden = true;
+  formBackdrop.addEventListener('click', (e) => {
+    if (e.target === formBackdrop) formBackdrop.hidden = true;
+  });
+  simBackdrop.addEventListener('click', (e) => {
+    if (e.target === simBackdrop) simBackdrop.hidden = true;
   });
 
-  backdrop.querySelector('#caso-form').addEventListener('submit', (e) => {
+  formEl.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     addCaso({
@@ -207,12 +230,14 @@ export function render(container) {
         spo2: numberOrNull(data.get('spo2')),
         temperatura: numberOrNull(data.get('temperatura')),
       },
+      hemograma: String(data.get('hemograma') || '').trim(),
+      alergias: String(data.get('alergias') || '').trim(),
       situacion: String(data.get('situacion') || '').trim(),
       preguntas: String(data.get('preguntas') || '').trim(),
       respuesta: String(data.get('respuesta') || '').trim(),
     });
     e.currentTarget.reset();
-    backdrop.hidden = true;
+    formBackdrop.hidden = true;
     notify('Caso clínico guardado.', 'ok');
     renderCasos();
   });

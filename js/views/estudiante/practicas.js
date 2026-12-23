@@ -161,20 +161,6 @@ function renderSkeleton(container) {
 
       <aside class="stu-side">
         <div class="stu-panel">
-          <div class="stu-panel__head"><h2 class="h2-inline">Resumen</h2></div>
-          <dl class="stu-academic">
-            <dt>Horas clínicas</dt>
-            <dd>${totalHoras()} h</dd>
-            <dt>Tiempo de estudio</dt>
-            <dd>${sesiones.length ? horasLegibles(totalEstudioMs()) : 'Sin sesiones'}</dd>
-            <dt>Última práctica</dt>
-            <dd>${practicas[0] ? escapeHtml(practicas[0].lugar || practicas[0].area || '—') : '—'}</dd>
-            <dt>Última sesión</dt>
-            <dd>${sesiones[0] ? `${fechaCorta(sesiones[0].fecha)} · ${horasLegibles(sesiones[0].ms)}` : '—'}</dd>
-          </dl>
-        </div>
-
-        <div class="stu-panel">
           <div class="stu-panel__head">
             <h2 class="h2-inline">Historial de estudio</h2>
             <span class="lib-genre__count" data-sesiones-count></span>
@@ -443,12 +429,4 @@ function refrescarKpis(container) {
   kpis[1].querySelector('strong').textContent = totalHoras();
   kpis[2].querySelector('strong').textContent = horasLegibles(totalEstudioMs());
   kpis[3].querySelector('strong').textContent = sesiones.length;
-
-  const resumen = container.querySelectorAll('.stu-academic dd');
-  if (resumen.length >= 4) {
-    resumen[0].textContent = `${totalHoras()} h`;
-    resumen[1].textContent = sesiones.length ? horasLegibles(totalEstudioMs()) : 'Sin sesiones';
-    resumen[2].textContent = practicas[0] ? practicas[0].lugar || practicas[0].area || '—' : '—';
-    resumen[3].textContent = sesiones[0] ? `${fechaCorta(sesiones[0].fecha)} · ${horasLegibles(sesiones[0].ms)}` : '—';
-  }
 }

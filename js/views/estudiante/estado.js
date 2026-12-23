@@ -66,12 +66,17 @@ function pretty(iso) {
   return `${pad(d)}/${pad(m)}/${y}`;
 }
 
-function emojiFor(key) {
-  return MOODS.find((m) => m.key === key)?.emoji || '🙂';
+function findMood(value) {
+  if (!value) return null;
+  return MOODS.find((m) => m.key === value || m.emoji === value) || null;
 }
 
-function labelFor(key) {
-  return MOODS.find((m) => m.key === key)?.label || '—';
+function emojiFor(value) {
+  return findMood(value)?.emoji || value || '🙂';
+}
+
+function labelFor(value) {
+  return findMood(value)?.label || 'Sin registro';
 }
 
 export function render(container) {
@@ -90,7 +95,7 @@ export function render(container) {
       <div class="mood__picker" data-mood-picker>
         ${MOODS.map(
           (m) => `
-          <button type="button" class="mood__btn${hoy?.emoji === m.emoji ? ' is-active' : ''}" data-mood="${m.key}" style="--c:${m.color}" title="${m.label}">
+          <button type="button" class="mood__btn${findMood(hoy?.emoji)?.key === m.key ? ' is-active' : ''}" data-mood="${m.key}" style="--c:${m.color}" title="${m.label}">
             <span>${m.emoji}</span>
             <small>${m.label}</small>
           </button>`
@@ -158,7 +163,7 @@ export function render(container) {
   `;
 
   const picker = container.querySelector('[data-mood-picker]');
-  let seleccion = hoy?.emoji || null;
+  let seleccion = findMood(hoy?.emoji)?.key || null;
   container.querySelectorAll('[data-mood]').forEach((btn) => {
     btn.addEventListener('click', () => {
       seleccion = btn.dataset.mood;
@@ -167,12 +172,13 @@ export function render(container) {
   });
 
   container.querySelector('#mood-guardar').addEventListener('click', () => {
-    if (!seleccion) {
+    const mood = findMood(seleccion);
+    if (!mood) {
       notify('Elige un estado de ánimo primero.', 'error');
       return;
     }
     const nota = container.querySelector('#mood-nota').value.trim();
-    logMood({ fecha: todayIso(), emoji: MOODS.find((m) => m.key === seleccion).emoji, nota });
+    logMood({ fecha: todayIso(), emoji: mood.emoji, nota });
     notify('Estado registrado. ¡Cuídate!', 'ok');
     render(container);
   });
