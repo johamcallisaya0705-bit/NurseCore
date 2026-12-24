@@ -200,6 +200,7 @@ export function render(container) {
   }
 
   container.querySelector('[data-nuevo-caso]').addEventListener('click', () => {
+    formEl.reset();
     formBackdrop.hidden = false;
   });
 

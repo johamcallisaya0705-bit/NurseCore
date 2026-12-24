@@ -80,46 +80,49 @@ export function render(container) {
       </article>
     </div>
 
-    <section class="stu-panel tools-docs" id="tools-docs-panel">
-      <div class="stu-panel__head">
-        <div>
-          <h2 class="h2-inline">Generar documentos</h2>
-          <p class="stu-hint">Borradores locales (offline). Revisa antes de compartir o imprimir.</p>
+    <div class="modal-overlay" id="tools-docs-modal" hidden>
+      <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="tools-docs-title">
+        <div class="modal__head">
+          <div>
+            <h2 id="tools-docs-title">Generar documentos</h2>
+            <p class="stu-hint" style="margin:4px 0 0;">Borradores locales (offline). Revisa antes de compartir o imprimir.</p>
+          </div>
+          <button type="button" class="modal__close" data-docs-close aria-label="Cerrar">×</button>
         </div>
-        <span class="pill">Local</span>
-      </div>
+        <div class="modal__body">
+          <div class="tools-docs__grid">
+            <div class="field">
+              <label for="doc-type">Tipo de documento</label>
+              <select id="doc-type">
+                <option value="Kardex">Kardex</option>
+                <option value="Reporte de audio a texto">Reporte de audio a texto</option>
+                <option value="Documento PDF">Documento PDF</option>
+                <option value="Otro documento clínico">Otro documento clínico</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="doc-title">Título</label>
+              <input id="doc-title" type="text" placeholder="Ej. Kardex - Paciente / práctica" />
+            </div>
+            <div class="field" style="grid-column:1/-1;">
+              <label for="doc-body">Contenido / transcripción</label>
+              <textarea id="doc-body" rows="6" placeholder="Escribe o pega aquí el contenido. Para audio a texto, pega la transcripción o usa el dictado del navegador si está disponible."></textarea>
+              <p class="stu-hint" data-doc-audio-hint>Audio a texto: la transcripción automática requiere integración/soporte del navegador; por ahora puedes pegar o dictar el texto y guardarlo como reporte.</p>
+            </div>
+            <div class="tools-docs__actions" style="grid-column:1/-1;">
+              <button class="btn btn--primary" type="button" data-doc-save>Guardar borrador</button>
+              <button class="btn btn--ghost" type="button" data-doc-print>Imprimir / Guardar como PDF</button>
+              <button class="btn btn--ghost" type="button" data-doc-clear>Limpiar</button>
+            </div>
+          </div>
 
-      <div class="tools-docs__grid">
-        <div class="field">
-          <label for="doc-type">Tipo de documento</label>
-          <select id="doc-type">
-            <option value="Kardex">Kardex</option>
-            <option value="Reporte de audio a texto">Reporte de audio a texto</option>
-            <option value="Documento PDF">Documento PDF</option>
-            <option value="Otro documento clínico">Otro documento clínico</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="doc-title">Título</label>
-          <input id="doc-title" type="text" placeholder="Ej. Kardex - Paciente / práctica" />
-        </div>
-        <div class="field" style="grid-column:1/-1;">
-          <label for="doc-body">Contenido / transcripción</label>
-          <textarea id="doc-body" rows="6" placeholder="Escribe o pega aquí el contenido. Para audio a texto, pega la transcripción o usa el dictado del navegador si está disponible."></textarea>
-          <p class="stu-hint" data-doc-audio-hint>Audio a texto: la transcripción automática requiere integración/soporte del navegador; por ahora puedes pegar o dictar el texto y guardarlo como reporte.</p>
-        </div>
-        <div class="tools-docs__actions" style="grid-column:1/-1;">
-          <button class="btn btn--primary" type="button" data-doc-save>Guardar borrador</button>
-          <button class="btn btn--ghost" type="button" data-doc-print>Imprimir / Guardar como PDF</button>
-          <button class="btn btn--ghost" type="button" data-doc-clear>Limpiar</button>
+          <div class="tools-docs__list-wrap">
+            <h3 class="h2-inline" style="font-size:1rem;margin:0 0 8px;">Borradores guardados</h3>
+            <div data-doc-list></div>
+          </div>
         </div>
       </div>
-
-      <div class="tools-docs__list-wrap">
-        <h3 class="h2-inline" style="font-size:1rem;margin:0 0 8px;">Borradores guardados</h3>
-        <div data-doc-list></div>
-      </div>
-    </section>
+    </div>
   `;
 
   const typeEl = container.querySelector('#doc-type');
@@ -150,10 +153,12 @@ export function render(container) {
     }));
   }
 
-  container.querySelector('[data-open-docs]')?.addEventListener('click', () => {
-    container.querySelector('#tools-docs-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    titleEl?.focus();
-  });
+  const docsModal = container.querySelector('#tools-docs-modal');
+  const openDocs = () => { if (docsModal) { docsModal.hidden = false; titleEl?.focus(); } };
+  const closeDocs = () => { if (docsModal) docsModal.hidden = true; };
+  container.querySelector('[data-open-docs]')?.addEventListener('click', openDocs);
+  container.querySelectorAll('[data-docs-close]').forEach((btn) => btn.addEventListener('click', closeDocs));
+  docsModal?.addEventListener('click', (e) => { if (e.target === docsModal) closeDocs(); });
 
   container.querySelector('[data-doc-save]')?.addEventListener('click', () => {
     const contenido = String(bodyEl?.value || '').trim();

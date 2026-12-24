@@ -114,7 +114,7 @@ function parseHash() {
   if (first === '/biblioteca' && segs[1] === 'ver') {
     return { path: '/biblioteca/ver', params: { id: segs[2] || '' } };
   }
-  if (first === '/estudio') return { path: '/estudio', params: { tab: segs[1] || 'practicas' } };
+  if (first === '/estudio') return { path: '/estudio', params: { tab: segs[1] || 'inicio' } };
   if (first === '/practicas') return { path: '/estudio', params: { tab: 'practicas' } };
   if (first === '/flashcards') return { path: '/estudio', params: { tab: 'flashcards' } };
   return { path: first, params: {} };
@@ -307,16 +307,9 @@ function menuFor(user) {
       { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
       { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
-      { route: '/casos', label: 'Casos clínicos', icon: icon('casos') },
-      { route: '/simulador-casos', label: 'Simulador de casos', icon: icon('casos') },
-            { route: '/calculadora', label: 'Calculadoras', icon: icon('calculadora') },
       { section: 'Exploración' },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
       { route: '/biblioteca', label: 'Biblioteca', icon: icon('biblioteca') },
-      { section: 'Bienestar' },
-      { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
-      { section: 'Inteligencia artificial' },
-      { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('casos') },
       { section: 'Información' },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];

@@ -6,6 +6,8 @@
 
 import * as practicasView from './practicas.js';
 import * as flashcardsView from './flashcards.js';
+import * as casosView from './casos.js';
+import * as simuladorView from './simulador.js';
 import {
   currentUser, getFlashcards, updateFlashcard, addEstudio,
   getClinicalRecords, addClinicalRecord, updateClinicalRecord, deleteClinicalRecord,
@@ -47,6 +49,8 @@ export function render(container, params = {}) {
   const tab = params.tab || 'inicio';
   if (tab === 'practicas') return renderPracticas(container);
   if (tab === 'flashcards') return renderFlashcards(container);
+  if (tab === 'casos') return renderCasos(container);
+  if (tab === 'simulador') return renderSimulador(container);
   return renderHub(container);
 }
 
@@ -78,6 +82,34 @@ function renderFlashcards(container) {
     <div id="study-flashcards"></div>`;
   flashcardsView.render(container.querySelector('#study-flashcards'));
   return () => {};
+}
+
+function renderCasos(container) {
+  container.innerHTML = `
+    <div class="view-head view-head--row">
+      <div>
+        <a class="btn btn--ghost btn--sm" href="#/estudio" style="margin-bottom:8px;display:inline-flex;">← Centro de estudio</a>
+        <span class="eyebrow">Centro de estudio</span>
+        <h1>Casos clínicos</h1>
+        <p>Registra y revisa tus casos clínicos desde el Centro de Estudio.</p>
+      </div>
+    </div>
+    <div id="study-casos"></div>`;
+  return casosView.render(container.querySelector('#study-casos'));
+}
+
+function renderSimulador(container) {
+  container.innerHTML = `
+    <div class="view-head view-head--row">
+      <div>
+        <a class="btn btn--ghost btn--sm" href="#/estudio" style="margin-bottom:8px;display:inline-flex;">← Centro de estudio</a>
+        <span class="eyebrow">Centro de estudio</span>
+        <h1>Simulación de casos</h1>
+        <p>Practica razonamiento clínico con escenarios y retroalimentación.</p>
+      </div>
+    </div>
+    <div id="study-simulador"></div>`;
+  return simuladorView.render(container.querySelector('#study-simulador'));
 }
 
 function renderHub(container) {
@@ -123,7 +155,8 @@ function renderHub(container) {
       <a class="study-nav__item" href="#/estudio/flashcards" data-study-nav="flashcard flashcards"><span class="study-nav__icon">F</span><span>Flashcard</span></a>
       <a class="study-nav__item" href="#/biblioteca" data-study-nav="biblioteca"><span class="study-nav__icon">B</span><span>Biblioteca</span></a>
       <button class="study-nav__item" type="button" data-study-go="quiz" data-study-nav="quizz quiz cuestionario"><span class="study-nav__icon">Q</span><span>Quizz</span></button>
-      <a class="study-nav__item" href="#/simulador-casos" data-study-nav="cascli casos clinicos simulador"><span class="study-nav__icon">C</span><span>CasCli</span></a>
+      <a class="study-nav__item" href="#/estudio/casos" data-study-nav="casos clinicos registro"><span class="study-nav__icon">CC</span><span>Casos clínicos</span></a>
+      <a class="study-nav__item" href="#/estudio/simulador" data-study-nav="simulador simulacion casos clinicos cascli"><span class="study-nav__icon">S</span><span>Simulación de casos</span></a>
     </nav>
 
     <div class="study-metrics">
@@ -284,8 +317,8 @@ function renderHub(container) {
             <h3 class="h2-inline" style="font-size:1rem;margin:0;">Quizz rápido</h3>
             <small class="muted" data-quiz-status>Flashcards</small>
           </div>
-          <p class="stu-hint">Practica con tus flashcards guardadas.</p>
-          <div data-quiz-area><p class="stu-hint">Inicia un cuestionario de 5 preguntas.</p></div>
+          <p class="stu-hint">Genera preguntas de opción múltiple usando tus flashcards.</p>
+          <div data-quiz-area><p class="stu-hint">Crea al menos 2 flashcards y luego inicia un cuestionario de hasta 5 preguntas.</p></div>
           <button type="button" class="btn btn--ghost" data-quiz-start>Iniciar quizz</button>
         </article>
       </div>
@@ -560,7 +593,7 @@ function bindQuiz(container) {
   }
   function start() {
     const available = cards();
-    if (available.length < 2) { status.textContent = `${available.length} tarjetas válidas`; area.innerHTML = '<p class="stu-hint">Agrega al menos dos flashcards con pregunta y respuesta para practicar.</p>'; return; }
+    if (available.length < 2) { status.textContent = `${available.length} tarjeta(s) válida(s)`; area.innerHTML = '<p class="stu-hint">Para generar un cuestionario necesitas al menos 2 flashcards con pregunta y respuesta. Ve a <a href="#/estudio/flashcards">Flashcards</a>, crea tus tarjetas y vuelve a intentarlo.</p>'; return; }
     const pool = [...available].sort(() => Math.random() - 0.5).slice(0, Math.min(5, available.length));
     questions = pool.map((card) => {
       const distractors = available.filter((other) => other.id !== card.id).sort(() => Math.random() - 0.5).slice(0, 3);
