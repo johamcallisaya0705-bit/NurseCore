@@ -4808,3 +4808,102 @@ html{scroll-behavior:smooth}
 @media (max-width: 700px){.study-metrics,.study-results__grid{grid-template-columns:1fr}.study-plan__add,.study-plan__controls{grid-template-columns:1fr;display:flex;flex-direction:column;align-items:stretch}.study-hero__right{width:100%;margin-left:0}.study-search{min-width:0;width:100%}}
 
 
+
+/* ---- Práctica Clínica (EN07) ---- */
+.practice-clinical__head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;}
+.practice-clinical__head-actions{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;}
+.practice-filter{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--ink-soft,#5a6a70);}
+.practice-filter select{min-width:150px;padding:9px 12px;border:1px solid var(--line,#dbe7e4);border-radius:10px;background:#fff;color:var(--ink,#1f2a2e);}
+.practice-case-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;}
+.practice-case-card{background:var(--surface,#fff);border:1px solid var(--line,#dbe7e4);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(29,42,45,.04);}
+.practice-case-card__top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.practice-case-card__meta{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--olive,#6f8f72);}
+.practice-case-card__title{margin:0 0 6px;font-size:1rem;color:var(--ink,#1f2a2e);}
+.practice-case-card__desc{margin:0 0 8px;font-size:.86rem;color:var(--ink-soft,#5a6a70);line-height:1.45;}
+.practice-case-card__vitals{margin:0 0 12px;font-size:.8rem;color:var(--ink,#1f2a2e);background:#f6faf8;border:1px solid #e6efec;border-radius:10px;padding:8px 10px;}
+.practice-case-card__progress-head{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;margin-bottom:6px;}
+.practice-case-card__status{font-weight:700;}
+.practice-case-card__status--done{color:#4f7a57;}
+.practice-case-card__status--progress{color:#b07a2a;}
+.practice-case-card__status--new{color:#6b7c80;}
+.practice-case-card__pct{color:var(--ink-soft,#5a6a70);}
+.practice-case-card__bar{height:8px;background:#e9efed;border-radius:999px;overflow:hidden;}
+.practice-case-card__bar-fill{display:block;height:100%;background:linear-gradient(90deg,#7fa07f,#5f8f7a);border-radius:999px;}
+.practice-case-card__actions{margin-top:12px;display:flex;justify-content:flex-end;}
+.practice-ia-note{margin-top:16px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px dashed #bfd3c8;border-radius:14px;background:#f7fbf9;color:var(--ink-soft,#5a6a70);}
+.practice-ia-note__icon{width:28px;height:28px;border-radius:50%;background:#e8f2ec;color:#5f8f7a;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto;}
+.practice-ia-note p{margin:4px 0 0;font-size:.84rem;}
+
+/* Simulator */
+.sim-case__hero{margin-bottom:12px;}
+.sim-case__specialty{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--olive,#6f8f72);margin-bottom:4px;}
+.sim-case__title{margin:0;font-size:1.25rem;color:var(--ink,#1f2a2e);}
+.sim-case__meta{margin:6px 0 0;color:var(--ink-soft,#5a6a70);}
+.sim-case__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.sim-box{background:#fff;border:1px solid var(--line,#dbe7e4);border-radius:14px;padding:14px;}
+.sim-box__title{margin:0 0 10px;font-size:.9rem;color:var(--ink,#1f2a2e);}
+.sim-case__quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.sim-case__extra{margin-top:10px;padding:10px 12px;background:#f7faf9;border-radius:10px;border:1px solid #e7eeeb;}
+.sim-case__extra strong{display:block;margin-bottom:4px;font-size:.84rem;}
+.sim-question{margin-top:14px;background:#fff;border:1px solid var(--line,#dbe7e4);border-radius:16px;padding:16px;}
+.sim-question__title{margin:6px 0 0;font-size:1rem;color:var(--ink,#1f2a2e);}
+.sim-options{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+.sim-option{display:flex;gap:10px;align-items:flex-start;padding:12px 12px;border:1px solid #dbe7e4;border-radius:12px;background:#fbfdfc;cursor:pointer;position:relative;}
+.sim-option input{position:absolute;opacity:0;pointer-events:none;}
+.sim-option__marker{width:18px;height:18px;border-radius:50%;border:2px solid #9bb5a8;flex:0 0 auto;margin-top:2px;background:#fff;}
+.sim-option input:checked + .sim-option__marker{background:#6f8f72;box-shadow:inset 0 0 0 3px #fff;}
+.sim-option__text{flex:1;font-size:.9rem;color:var(--ink,#1f2a2e);line-height:1.45;}
+.sim-option__badge{width:22px;height:22px;flex:0 0 auto;font-weight:700;text-align:center;}
+.sim-option.is-correct{border-color:#9fc7a8;background:#f3faf5;}
+.sim-option.is-correct .sim-option__badge::before{content:'✓';color:#4f7a57;}
+.sim-option.is-correct .sim-option__marker{border-color:#4f7a57;background:#4f7a57;box-shadow:inset 0 0 0 3px #fff;}
+.sim-option.is-wrong{border-color:#e3b7b7;background:#fff8f8;}
+.sim-option.is-wrong .sim-option__badge::before{content:'✗';color:#b45c5c;}
+.sim-option.is-wrong .sim-option__marker{border-color:#b45c5c;background:#b45c5c;box-shadow:inset 0 0 0 3px #fff;}
+.sim-feedback-wrap{margin-top:12px;}
+.quiz-feedback.is-wrong{border-left:4px solid #d98a8a;background:#fff8f8;padding:12px 14px;border-radius:10px;}
+.sim-question__actions{margin-top:14px;display:flex;justify-content:flex-end;}
+@media (max-width: 800px){.sim-case__grid{grid-template-columns:1fr;}.practice-clinical__head{flex-direction:column;}}
+
+/* ---- Ficha farmacológica ---- */
+.drug-ficha__head{margin-bottom:10px;}
+.drug-ficha__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.drug-ficha__item{background:#fff;border:1px solid var(--line,#dbe7e4);border-radius:12px;padding:14px;}
+.drug-ficha__item h3{margin:0 0 6px;font-size:.82rem;color:var(--olive,#6f8f72);text-transform:uppercase;letter-spacing:.03em;}
+.drug-ficha__item p{margin:0;font-size:.9rem;line-height:1.55;color:var(--ink,#1f2a2e);white-space:pre-wrap;}
+@media (max-width:800px){.drug-ficha__grid{grid-template-columns:1fr;}}
+
+/* ---- NANDA NOC NIC table ---- */
+.nnn-table-wrap{margin:10px 0 18px;}
+.nnn-table-scroll{overflow:auto;border:1px solid var(--line,#dbe7e4);border-radius:14px;background:#fff;}
+.nnn-table{width:100%;border-collapse:collapse;min-width:980px;font-size:.84rem;}
+.nnn-table th,.nnn-table td{padding:12px 12px;border:1px solid #e3ece9;vertical-align:top;text-align:left;line-height:1.5;}
+.nnn-table th{background:#f3f8f6;color:var(--ink,#1f2a2e);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;}
+.nnn-table td p{margin:4px 0 0;}
+.nnn-code{display:inline-block;font-size:.74rem;font-weight:700;color:var(--olive,#6f8f72);margin-bottom:4px;}
+@media (max-width:900px){
+  .nnn-table{min-width:760px;}
+}
+
+/* ---- Nurse Core AI ---- */
+.ai-shell{background:var(--surface,#fff);border:1px solid var(--line,#dbe7e4);border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(29,42,45,.04);}
+.ai-mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.ai-mode-label{font-weight:700;color:var(--ink,#1f2a2e);}
+.ai-mode-select{min-width:220px;padding:10px 12px;border:1px solid var(--line,#dbe7e4);border-radius:10px;background:#fff;color:var(--ink,#1f2a2e);}
+.ai-mode-hint{font-size:.8rem;color:var(--ink-soft,#5a6a70);}
+.ai-input-row{display:flex;gap:10px;align-items:center;}
+.ai-input{flex:1;padding:14px 16px;border:1px solid #cfe0d8;border-radius:14px;background:#fbfefd;font-size:1rem;color:var(--ink,#1f2a2e);outline:none;}
+.ai-input:focus{border-color:#8fb29f;box-shadow:0 0 0 3px rgba(127,160,127,.12);}
+.ai-send-btn{width:48px;height:48px;border-radius:50%;border:none;background:#6f8f72;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;box-shadow:0 8px 18px rgba(111,143,114,.25);}
+.ai-send-btn:hover{background:#5f7f62;}
+.ai-response-box{margin-top:16px;border:1px solid var(--line,#dbe7e4);border-radius:16px;background:#fbfdfc;overflow:hidden;}
+.ai-response-box__head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #e7eeeb;flex-wrap:wrap;}
+.ai-response-box__head h2{margin:0;font-size:1rem;color:var(--ink,#1f2a2e);}
+.ai-response-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.ai-action-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid #dbe7e4;background:#fff;color:var(--ink,#1f2a2e);cursor:pointer;font-size:.8rem;}
+.ai-action-btn:hover{background:#f5faf8;border-color:#bfd3c8;}
+.ai-response-box__body{padding:16px;min-height:160px;line-height:1.65;color:var(--ink,#1f2a2e);}
+.ai-refs{margin-top:16px;padding-top:14px;border-top:1px solid #e7eeeb;}
+.ai-refs__title{margin:0 0 8px;font-size:.95rem;color:var(--ink,#1f2a2e);}
+.ai-refs__list{margin:0;padding-left:18px;color:var(--ink-soft,#5a6a70);line-height:1.7;}
+@media (max-width:700px){.ai-input-row{gap:8px;}.ai-send-btn{width:44px;height:44px;}.ai-response-box__head{flex-direction:column;align-items:flex-start;}}

@@ -224,8 +224,10 @@ function visibles() {
 function renderResults(container) {
   const list = visibles();
   const body = container.querySelector('[data-lib-content]');
+  const showNNN = ['nanda', 'nic', 'noc'].includes(state.tab);
 
   const html = `
+    ${showNNN ? nandaNocNicTableHtml() : ''}
     <div class="lib-genre">
       <span class="lib-genre__label">${genreLabel()}</span>
       <span class="lib-genre__count">${list.length} resultado${list.length === 1 ? '' : 's'}</span>
@@ -436,6 +438,125 @@ function parseSections(raw) {
   return blocks;
 }
 
+/* ---------------- Ficha farmacológica ---------------- */
+function getMeta(entry, keyPart) {
+  const row = (entry.meta || []).find(([k]) => String(k).toLowerCase().includes(String(keyPart).toLowerCase()));
+  return row ? String(row[1] || '') : '';
+}
+function getSection(entry, ...names) {
+  const lower = names.map((n) => n.toLowerCase());
+  const sec = (entry.sections || []).find((s) => lower.some((n) => String(s.h || '').toLowerCase().includes(n)));
+  return sec ? String(sec.p || '') : '';
+}
+function drugFichaHtml(entry) {
+  const presentacion = getMeta(entry, 'presentaci');
+  const dosisAdulto = getMeta(entry, 'dosis habitual') || getMeta(entry, 'dosis aguda') || getMeta(entry, 'dosis');
+  const dosisPed = getMeta(entry, 'pedi');
+  const duracion = getMeta(entry, 'duraci') || getMeta(entry, 'inicio') || getSection(entry, 'duraci', 'farmacocin');
+  const accion = getSection(entry, 'mecanismo', 'acci') || entry.code || 'No registrada en esta ficha.';
+  const efectos = getSection(entry, 'efectos adversos', 'efectos colaterales', 'reacciones adversas');
+  const toxicos = getSection(entry, 'toxic', 'sobredosis', 'intoxic');
+  const implicancias = getSection(entry, 'cuidados de enfermer', 'implicancias', 'enfermer', 'administraci');
+  const indicaciones = getSection(entry, 'indicaci');
+  const contra = getSection(entry, 'contraindic', 'precauc');
+  const descripcion = presentacion || getMeta(entry, 'vía') || 'No registrada en esta ficha.';
+  const dosisPresentacion = [presentacion, dosisAdulto ? `Dosis habitual: ${dosisAdulto}` : '', dosisPed ? `Pediátrica: ${dosisPed}` : ''].filter(Boolean).join('. ');
+
+  const rows = [
+    ['Nombre del medicamento', entry.title],
+    ['Descripción física del medicamento', descripcion],
+    ['Dosis de presentación', dosisPresentacion || 'No registrada en esta ficha.'],
+    ['Duración de acción', duracion || 'No registrada en esta ficha.'],
+    ['Acción principal', accion],
+    ['Efectos colaterales', efectos || 'No registrados en esta ficha. Consultar ficha técnica oficial.'],
+    ['Síntomas tóxicos', toxicos || 'No registrados en esta ficha. Consultar ficha técnica/toxicología.'],
+    ['Implicancias para el profesional de Enfermería', implicancias || 'No registradas en esta ficha.'],
+    ['Indicaciones', indicaciones || 'No registradas en esta ficha.'],
+    ['Contraindicaciones', contra || 'No registradas en esta ficha.'],
+  ];
+  return `
+    <section class="drug-ficha">
+      <div class="drug-ficha__head">
+        <span class="eyebrow">Ficha farmacológica</span>
+        <h2 class="h2-inline">Información para enfermería</h2>
+      </div>
+      <div class="drug-ficha__grid">
+        ${rows.map(([label, value]) => `
+          <article class="drug-ficha__item">
+            <h3>${escapeHtml(label)}</h3>
+            <p>${escapeHtml(String(value || ''))}</p>
+          </article>`).join('')}
+      </div>
+    </section>`;
+}
+
+/* ---------------- NANDA / NOC / NIC tabla ---------------- */
+const NNN_PLAN = [
+  { nanda:'nanda-00004', noc:'noc-0703', nic:'nic-6540', eval:'Disminuye la fiebre y signos locales; leucocitos dentro de rango esperado; ausencia de nueva infección.' },
+  { nanda:'nanda-00032', noc:'noc-0403', nic:'nic-3320', eval:'FR y SpO₂ dentro de meta, menor disnea y uso de musculatura accesoria.' },
+  { nanda:'nanda-00146', noc:'noc-1402', nic:'nic-5820', eval:'Paciente refiere menor ansiedad, usa técnicas de relajación y descansa mejor.' },
+  { nanda:'nanda-00110', noc:'noc-0300', nic:'nic-1804', eval:'Mejora la autonomía en higiene o recibe asistencia segura según dependencia.' },
+];
+
+function findById(id){ return getEntry(id); }
+function metaVal(entry, keyPart){
+  const row = (entry?.meta||[]).find(([k])=>String(k).toLowerCase().includes(keyPart.toLowerCase()));
+  return row ? row[1] : '';
+}
+function sectionVal(entry, keyPart){
+  const sec = (entry?.sections||[]).find((s)=>String(s.h||'').toLowerCase().includes(keyPart.toLowerCase()));
+  return sec ? sec.p : '';
+}
+function nandaNocNicTableHtml() {
+  const rows = NNN_PLAN.map((r) => {
+    const n = findById(r.nanda); const o = findById(r.noc); const i = findById(r.nic);
+    if (!n && !o && !i) return '';
+    const nandaCell = n ? `<strong>${escapeHtml(n.title)}</strong><div class="nnn-code">${escapeHtml(n.code || '')}</div><p>${escapeHtml(getSection(n,'defini') || '')}</p>` : '<span class="muted">—</span>';
+    const nocCell = o ? `
+      <div class="nnn-code">Código: ${escapeHtml(o.code || '')}</div>
+      <div><strong>Dominio:</strong> ${escapeHtml(metaVal(o,'dominio') || '—')}</div>
+      <div><strong>Clase:</strong> ${escapeHtml(metaVal(o,'clase') || '—')}</div>
+      <div><strong>Resultado:</strong> ${escapeHtml(o.title || '')}</div>
+      <div style="margin-top:6px;"><strong>Indicadores:</strong><p>${escapeHtml(getSection(o,'indicadores') || '')}</p></div>` : '<span class="muted">—</span>';
+    const nicCell = i ? `
+      <div class="nnn-code">Código: ${escapeHtml(i.code || '')}</div>
+      <div><strong>Dominio:</strong> ${escapeHtml(metaVal(i,'campo') || metaVal(i,'dominio') || '—')}</div>
+      <div><strong>Clase:</strong> ${escapeHtml(metaVal(i,'clase') || '—')}</div>
+      <div><strong>Intervención:</strong> ${escapeHtml(i.title || '')}</div>
+      <div style="margin-top:6px;"><strong>Actividades:</strong><p>${escapeHtml(getSection(i,'actividades') || '')}</p></div>` : '<span class="muted">—</span>';
+    return `<tr>
+      <td data-label="Diagnósticos de Enfermería (NANDA)">${nandaCell}</td>
+      <td data-label="Criterios de Evaluación (NOC)">${nocCell}</td>
+      <td data-label="Intervención de Enfermería (NIC)">${nicCell}</td>
+      <td data-label="Evaluación">${escapeHtml(r.eval)}</td>
+    </tr>`;
+  }).filter(Boolean).join('');
+
+  return `
+    <section class="nnn-table-wrap">
+      <div class="stu-panel__head" style="margin-bottom:10px;">
+        <div>
+          <span class="eyebrow">Plan de cuidados</span>
+          <h2 class="h2-inline">NANDA · NOC · NIC</h2>
+          <p class="stu-hint">Relación estructurada para estudio clínico (referencia educativa).</p>
+        </div>
+      </div>
+      <div class="nnn-table-scroll">
+        <table class="nnn-table">
+          <thead>
+            <tr>
+              <th>Diagnósticos de Enfermería (NANDA)</th>
+              <th>Criterios de Evaluación (NOC)</th>
+              <th>Intervención de Enfermería (NIC)</th>
+              <th>Evaluación</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="4" class="muted">No hay datos disponibles.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
 /* ---------------- Detalle ---------------- */
 
 function renderDetail(container, id) {
@@ -479,8 +600,11 @@ function renderDetail(container, id) {
       </div>
 
       <div class="detail__body">
-        ${entry.meta && entry.meta.length ? metaTable(entry.meta) : ''}
-        ${(entry.sections || []).map(sectionBlock).join('')}
+        ${entry.type === 'vademecum' ? drugFichaHtml(entry) : `
+          ${entry.meta && entry.meta.length ? metaTable(entry.meta) : ''}
+          ${(entry.sections || []).map(sectionBlock).join('')}
+        `}
+        ${['nanda','noc','nic'].includes(entry.type) ? `<div style="margin-top:16px;">${nandaNocNicTableHtml()}</div>` : ''}
       </div>
     </div>
   `;

@@ -8,6 +8,7 @@ import * as practicasView from './practicas.js';
 import * as flashcardsView from './flashcards.js';
 import * as casosView from './casos.js';
 import * as simuladorView from './simulador.js';
+import * as bibliotecaView from '../biblioteca.js';
 import {
   currentUser, getFlashcards, updateFlashcard, addEstudio,
   getClinicalRecords, addClinicalRecord, updateClinicalRecord, deleteClinicalRecord,
@@ -49,8 +50,9 @@ export function render(container, params = {}) {
   const tab = params.tab || 'inicio';
   if (tab === 'practicas') return renderPracticas(container);
   if (tab === 'flashcards') return renderFlashcards(container);
-  if (tab === 'casos') return renderCasos(container);
-  if (tab === 'simulador') return renderSimulador(container);
+  if (tab === 'casos' || tab === 'practica-clinica') return renderPracticaClinica(container, { subtab: 'casos' });
+  if (tab === 'simulador') return renderPracticaClinica(container, { subtab: 'simulador' });
+  if (tab === 'biblioteca') return renderBiblioteca(container);
   return renderHub(container);
 }
 
@@ -84,32 +86,47 @@ function renderFlashcards(container) {
   return () => {};
 }
 
-function renderCasos(container) {
+function renderBiblioteca(container) {
   container.innerHTML = `
-    <div class="view-head view-head--row">
-      <div>
-        <a class="btn btn--ghost btn--sm" href="#/estudio" style="margin-bottom:8px;display:inline-flex;">← Centro de estudio</a>
-        <span class="eyebrow">Centro de estudio</span>
-        <h1>Casos clínicos</h1>
-        <p>Registra y revisa tus casos clínicos desde el Centro de Estudio.</p>
-      </div>
-    </div>
-    <div id="study-casos"></div>`;
-  return casosView.render(container.querySelector('#study-casos'));
+    <div style="margin-bottom:8px;"><a class="btn btn--ghost btn--sm" href="#/estudio" style="display:inline-flex;">← Centro de estudio</a></div>
+    <div id="study-biblioteca"></div>`;
+  return bibliotecaView.render(container.querySelector('#study-biblioteca'));
 }
 
-function renderSimulador(container) {
+function renderPracticaClinica(container, { subtab = 'casos' } = {}) {
+  let active = subtab;
   container.innerHTML = `
     <div class="view-head view-head--row">
       <div>
         <a class="btn btn--ghost btn--sm" href="#/estudio" style="margin-bottom:8px;display:inline-flex;">← Centro de estudio</a>
         <span class="eyebrow">Centro de estudio</span>
-        <h1>Simulación de casos</h1>
-        <p>Practica razonamiento clínico con escenarios y retroalimentación.</p>
+        <h1>Práctica Clínica</h1>
+        <p>Casos clínicos y simulador de casos en un solo lugar para practicar razonamiento clínico.</p>
       </div>
     </div>
-    <div id="study-simulador"></div>`;
-  return simuladorView.render(container.querySelector('#study-simulador'));
+    <div class="stu-seg" role="tablist" aria-label="Práctica clínica" style="margin-bottom:14px;max-width:420px;">
+      <button type="button" class="stu-seg__btn ${active === 'casos' ? 'is-active' : ''}" data-practica-tab="casos" role="tab">Casos clínicos</button>
+      <button type="button" class="stu-seg__btn ${active === 'simulador' ? 'is-active' : ''}" data-practica-tab="simulador" role="tab">Simulador de casos</button>
+    </div>
+    <div id="study-practica-body"></div>`;
+
+  let cleanup = null;
+  const mount = () => {
+    if (typeof cleanup === 'function') { try { cleanup(); } catch (_) {} cleanup = null; }
+    const body = container.querySelector('#study-practica-body');
+    if (!body) return;
+    body.innerHTML = '';
+    cleanup = active === 'simulador' ? simuladorView.render(body) : casosView.render(body);
+  };
+  container.querySelectorAll('[data-practica-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      active = btn.dataset.practicaTab;
+      container.querySelectorAll('[data-practica-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
+      mount();
+    });
+  });
+  mount();
+  return () => { if (typeof cleanup === 'function') { try { cleanup(); } catch (_) {} } };
 }
 
 function renderHub(container) {
@@ -153,10 +170,9 @@ function renderHub(container) {
     <nav class="study-nav" aria-label="Accesos de estudio">
       <a class="study-nav__item" href="#/NurseCorum-ai" data-study-nav="nurse ia"><span class="study-nav__icon">IA</span><span>Nurse IA</span></a>
       <a class="study-nav__item" href="#/estudio/flashcards" data-study-nav="flashcard flashcards"><span class="study-nav__icon">F</span><span>Flashcard</span></a>
-      <a class="study-nav__item" href="#/biblioteca" data-study-nav="biblioteca"><span class="study-nav__icon">B</span><span>Biblioteca</span></a>
+      <a class="study-nav__item" href="#/estudio/biblioteca" data-study-nav="biblioteca"><span class="study-nav__icon">B</span><span>Biblioteca</span></a>
       <button class="study-nav__item" type="button" data-study-go="quiz" data-study-nav="quizz quiz cuestionario"><span class="study-nav__icon">Q</span><span>Quizz</span></button>
-      <a class="study-nav__item" href="#/estudio/casos" data-study-nav="casos clinicos registro"><span class="study-nav__icon">CC</span><span>Casos clínicos</span></a>
-      <a class="study-nav__item" href="#/estudio/simulador" data-study-nav="simulador simulacion casos clinicos cascli"><span class="study-nav__icon">S</span><span>Simulación de casos</span></a>
+      <a class="study-nav__item" href="#/estudio/practica-clinica" data-study-nav="practica clinica casos clinicos simulador simulacion cascli"><span class="study-nav__icon">PC</span><span>Práctica Clínica</span></a>
     </nav>
 
     <div class="study-metrics">

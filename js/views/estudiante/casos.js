@@ -1,77 +1,142 @@
 /* ============================================
    views/estudiante/casos.js
-   Casos Clínicos:
-   - Simulación & subida: formulario para crear casos
-   - Listado y lectura de casos propios
-   (El módulo IA queda en "próximamente".)
+   Práctica Clínica - Casos clínicos:
+   - Subir/crear múltiples casos
+   - Lista con nivel, progreso y acciones
+   - Vista de práctica/revisión
    ============================================ */
 
-import { getCasos, addCaso, deleteCaso } from '../../store.js';
+import { getCasos, addCaso, updateCaso, deleteCaso } from '../../store.js';
 import { escapeHtml } from '../../router.js';
 import { notify } from '../../toast.js';
 
-const AREAS = ['Medicina general', 'Pediatría', 'Ginecología / Obstetricia', 'Cirugía', 'Emergencia', 'UCi / UCI', 'Geriatría', 'Salud pública', 'Otra'];
+const AREAS = ['Medicina general', 'Pediatría', 'Ginecología / Obstetricia', 'Cirugía', 'Emergencia', 'UCI / Cuidados críticos', 'Geriatría', 'Salud pública', 'Otra'];
+const NIVELES = ['Básico', 'Intermedio', 'Avanzado'];
 
 function prettyDate(ts) {
   if (!ts) return '';
   const d = new Date(ts);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
-
 function numberOrNull(value) {
   if (value === '' || value === null || value === undefined) return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
+function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+function nivelOf(c) { return NIVELES.includes(c?.nivel) ? c.nivel : 'Básico'; }
+function progresoOf(c) {
+  const p = Number(c?.progreso);
+  if (Number.isFinite(p)) return clamp(Math.round(p), 0, 100);
+  return c?.estado === 'Completado' ? 100 : c?.estado === 'En progreso' ? 45 : 0;
+}
+function estadoOf(c) {
+  const p = progresoOf(c);
+  if (p >= 100) return 'Completado';
+  if (p > 0) return 'En progreso';
+  return 'Sin iniciar';
+}
+function actionLabel(estado) {
+  if (estado === 'Completado') return 'Revisar resolución';
+  if (estado === 'En progreso') return 'Continuar simulación';
+  return 'Iniciar práctica';
+}
+function vitalsSummary(c) {
+  const sv = c?.signosVitales || {};
+  const parts = [];
+  const ta = (sv.paSistolica || sv.paDiastolica) ? `TA: ${sv.paSistolica ?? '-'} / ${sv.paDiastolica ?? '-'}` : null;
+  const spo2 = (sv.spo2 !== null && sv.spo2 !== undefined && sv.spo2 !== '') ? `SpO2: ${sv.spo2}%` : null;
+  const fc = (sv.fc !== null && sv.fc !== undefined && sv.fc !== '') ? `FC: ${sv.fc} lpm` : null;
+  const temp = (sv.temperatura !== null && sv.temperatura !== undefined && sv.temperatura !== '') ? `T°: ${sv.temperatura}°C` : null;
+  if (ta) parts.push(ta);
+  if (spo2) parts.push(spo2);
+  if (!ta && !spo2 && fc) parts.push(fc);
+  if (!ta && !spo2 && temp) parts.push(temp);
+  return parts.length ? parts.join('    ') : 'Sin signos vitales registrados';
+}
 
-function casoHtml(c, index, total) {
+function caseCardHtml(c) {
+  const estado = estadoOf(c);
+  const progreso = progresoOf(c);
+  const nivel = nivelOf(c);
+  const patient = c.paciente ? `Paciente: ${escapeHtml(c.paciente)}` : 'Paciente: no especificado';
   return `
-    <article class="ficha ficha--caso">
-      <div class="lib-card__top">
-        <span class="ficha__sub">${total - index} · ${escapeHtml(c.area || 'General')}</span>
-        <div class="sv-row-actions">
-          <button type="button" class="btn btn--ghost btn--sm" data-ver-caso="${c.id}">Simular</button>
-          <button type="button" class="btn btn--danger-text btn--sm" data-del-caso="${c.id}" aria-label="Eliminar">×</button>
+    <article class="practice-case-card">
+      <div class="practice-case-card__top">
+        <span class="practice-case-card__meta">${escapeHtml(c.area || 'General')} - Nivel: ${escapeHtml(nivel)}</span>
+        <button type="button" class="stu-event__del" data-del-caso="${escapeHtml(c.id)}" aria-label="Eliminar caso">×</button>
+      </div>
+      <h3 class="practice-case-card__title">${escapeHtml(c.titulo || 'Caso clínico')}</h3>
+      <p class="practice-case-card__desc">${escapeHtml((c.situacion || '').slice(0, 90))}${(c.situacion || '').length > 90 ? '…' : ''} <span class="muted">· ${patient}</span></p>
+      <p class="practice-case-card__vitals">${escapeHtml(vitalsSummary(c))}</p>
+      <div class="practice-case-card__progress">
+        <div class="practice-case-card__progress-head">
+          <span class="practice-case-card__status practice-case-card__status--${estado === 'Completado' ? 'done' : estado === 'En progreso' ? 'progress' : 'new'}">${escapeHtml(estado)}</span>
+          <span class="practice-case-card__pct">${progreso}%</span>
+        </div>
+        <div class="practice-case-card__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progreso}">
+          <span class="practice-case-card__bar-fill" style="width:${progreso}%"></span>
         </div>
       </div>
-      <h3>${escapeHtml(c.titulo)}</h3>
-      <p>${escapeHtml((c.situacion || '').slice(0, 140))}…</p>
-      <span class="lib-card__type">Creado ${prettyDate(c.creado)}</span>
-    </article>
-  `;
+      <div class="practice-case-card__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-open-caso="${escapeHtml(c.id)}" data-mode="${estado === 'Completado' ? 'review' : estado === 'En progreso' ? 'continue' : 'start'}">${actionLabel(estado)}</button>
+      </div>
+    </article>`;
 }
 
 export function render(container) {
-  let casos = getCasos();
+  let filterNivel = 'Todos';
 
   container.innerHTML = `
-    <div class="view-head view-head--row">
-      <div>
-        <span class="eyebrow">Casos Clínicos</span>
-        <h1>Simulación y subida</h1>
-        <p>Crea casos para practicar tu razonamiento diagnóstico.</p>
+    <div class="practice-clinical">
+      <div class="practice-clinical__head">
+        <div>
+          <span class="eyebrow">Casos clínicos</span>
+          <h2 class="h2-inline" style="margin:2px 0 4px;">Simulación y práctica</h2>
+          <p class="stu-hint">Crea casos, practica y revisa tu progreso.</p>
+        </div>
+        <div class="practice-clinical__head-actions">
+          <label class="practice-filter">
+            <span>Nivel</span>
+            <select id="casos-filter-nivel">
+              <option value="Todos">Todos</option>
+              ${NIVELES.map((n) => `<option value="${n}">${n}</option>`).join('')}
+            </select>
+          </label>
+          <button type="button" class="btn btn--primary" data-nuevo-caso>+ Subir caso</button>
+        </div>
       </div>
-      <button type="button" class="btn btn--warm" data-nuevo-caso>+ Subir caso clínico</button>
-    </div>
 
-    <div class="stu-panel">
-      <div class="stu-panel__head">
-        <h2 class="h2-inline">Tus casos (<span data-casos-count>${casos.length}</span>)</h2>
+      <div class="practice-case-list" data-casos-list></div>
+
+      <div class="practice-ia-note">
+        <span class="practice-ia-note__icon" aria-hidden="true">◎</span>
+        <div>
+          <strong>Módulo IA · Guía clínica en vivo</strong>
+          <p>Próximamente: acompañamiento paso a paso con retroalimentación inteligente.</p>
+        </div>
       </div>
-      <p class="stu-hint">Módulo IA: próximamente simulaciones guiadas en vivo.</p>
-      <div class="mod-grid mod-grid--casos" data-casos-list></div>
     </div>
 
     <div id="casos-form-backdrop" class="modal-overlay" hidden>
       <div class="modal modal--wide" role="dialog" aria-modal="true">
         <div class="modal__head">
-          <h2>Nuevo caso clínico</h2>
+          <div>
+            <h2>Nuevo caso clínico</h2>
+            <p class="stu-hint" style="margin:4px 0 0;">Completa los datos para crear un caso de práctica.</p>
+          </div>
           <button type="button" class="modal__close" data-cerrar-caso aria-label="Cerrar">×</button>
         </div>
         <form id="caso-form" class="modal__body">
-          <div class="field">
-            <label for="caso-titulo">Título del caso</label>
-            <input id="caso-titulo" name="titulo" type="text" required placeholder="Ej. Paciente con dolor torácico y disnea" />
+          <div class="field-row">
+            <div class="field">
+              <label for="caso-titulo">Título del caso</label>
+              <input id="caso-titulo" name="titulo" type="text" required placeholder="Ej. Crisis asmática moderada" />
+            </div>
+            <div class="field">
+              <label for="caso-nivel">Nivel</label>
+              <select id="caso-nivel" name="nivel">${NIVELES.map((n) => `<option value="${n}">${n}</option>`).join('')}</select>
+            </div>
           </div>
           <div class="field-row">
             <div class="field">
@@ -80,12 +145,11 @@ export function render(container) {
             </div>
             <div class="field">
               <label for="caso-paciente">Paciente <small>(opcional)</small></label>
-              <input id="caso-paciente" name="paciente" type="text" placeholder="Ej. Mujer, 45 años" />
+              <input id="caso-paciente" name="paciente" type="text" placeholder="Ej. F, 28 años" />
             </div>
           </div>
           <div class="stu-panel stu-panel--embedded">
             <h3 class="stu-subhead">Signos vitales</h3>
-            <p class="stu-hint">Registra los datos disponibles; deja en blanco lo que no se haya medido.</p>
             <div class="field-row">
               <div class="field"><label for="caso-fc">Frecuencia cardíaca (lpm)</label><input id="caso-fc" name="fc" type="number" min="0" max="300" step="1" placeholder="Ej. 82" /></div>
               <div class="field"><label for="caso-fr">Frecuencia respiratoria (rpm)</label><input id="caso-fr" name="fr" type="number" min="0" max="100" step="1" placeholder="Ej. 18" /></div>
@@ -100,7 +164,7 @@ export function render(container) {
           <div class="field-row">
             <div class="field">
               <label for="caso-hemograma">Hemograma</label>
-              <textarea id="caso-hemograma" name="hemograma" rows="2" placeholder="Ej. Leucocitos 14,500/mm³, Hb 12.8 g/dL, Plaquetas 240,000/mm³, PCR elevada…"></textarea>
+              <textarea id="caso-hemograma" name="hemograma" rows="2" placeholder="Ej. Leucocitos 14,500/mm³, Hb 12.8 g/dL, Plaquetas 240,000/mm³."></textarea>
             </div>
             <div class="field">
               <label for="caso-alergias">Alergias</label>
@@ -109,16 +173,16 @@ export function render(container) {
           </div>
           <div class="field">
             <label for="caso-situacion">Situación clínica</label>
-            <textarea id="caso-situacion" name="situacion" rows="4" required placeholder="Motivo de consulta, antecedentes, signos y síntomas…"></textarea>
+            <textarea id="caso-situacion" name="situacion" rows="4" required placeholder="Motivo de consulta, antecedentes, signos y síntomas."></textarea>
           </div>
           <div class="field">
             <label for="caso-preguntas">Preguntas para el estudiante</label>
-            <textarea id="caso-preguntas" name="preguntas" rows="3" placeholder="1. ¿Cuál es el Dx médico?&#10;2. ¿Cuál es el Dx de Enfermería?">1. ¿Cuál es el Dx médico?
+            <textarea id="caso-preguntas" name="preguntas" rows="3">1. ¿Cuál es el Dx médico?
 2. ¿Cuál es el Dx de Enfermería?</textarea>
           </div>
           <div class="field">
-            <label for="caso-respuesta">Respuesta de referencia (posibles intervenciones de Enfermería) <small>(opcional)</small></label>
-            <textarea id="caso-respuesta" name="respuesta" rows="3" placeholder="Escribe las posibles intervenciones de Enfermería (ej. monitorización de signos vitales, oxigenoterapia, acceso venoso, control de líquidos, administración según indicación…)"></textarea>
+            <label for="caso-respuesta">Respuesta de referencia <small>(Colocar posibles intervenciones de Enfermería)</small></label>
+            <textarea id="caso-respuesta" name="respuesta" rows="3" placeholder="Colocar posibles intervenciones de Enfermería."></textarea>
           </div>
         </form>
         <div class="modal__foot">
@@ -132,22 +196,22 @@ export function render(container) {
   `;
 
   const listEl = container.querySelector('[data-casos-list]');
-  const countEl = container.querySelector('[data-casos-count]');
   const formBackdrop = container.querySelector('#casos-form-backdrop');
   const simBackdrop = container.querySelector('#casos-sim-backdrop');
   const formEl = formBackdrop.querySelector('#caso-form');
+  const filterEl = container.querySelector('#casos-filter-nivel');
 
   function renderCasos() {
-    casos = getCasos();
-    countEl.textContent = casos.length;
+    const all = getCasos();
+    const casos = filterNivel === 'Todos' ? all : all.filter((c) => nivelOf(c) === filterNivel);
     listEl.innerHTML = casos.length
-      ? casos.map((c, i) => casoHtml(c, i, casos.length)).join('')
-      : '<div class="lib-empty"><p>Sube tu primer caso clínico para empezar a practicar.</p></div>';
+      ? casos.map((c) => caseCardHtml(c)).join('')
+      : `<div class="lib-empty"><p>${all.length ? 'No hay casos para este nivel.' : 'Aún no tienes casos clínicos. Crea el primero con “+ Subir caso”.'}</p></div>`;
 
-    listEl.querySelectorAll('[data-ver-caso]').forEach((btn) => {
+    listEl.querySelectorAll('[data-open-caso]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const caso = casos.find((c) => c.id === btn.dataset.verCaso);
-        if (caso) showCaso(caso);
+        const caso = getCasos().find((c) => c.id === btn.dataset.openCaso);
+        if (caso) openCase(caso, btn.dataset.mode || 'start');
       });
     });
     listEl.querySelectorAll('[data-del-caso]').forEach((btn) => {
@@ -159,89 +223,126 @@ export function render(container) {
     });
   }
 
-  function showCaso(caso) {
+  function openCase(caso, mode) {
+    const estadoActual = estadoOf(caso);
+    let progreso = progresoOf(caso);
+    if (mode === 'start' && progreso === 0) { progreso = 10; updateCaso(caso.id, { progreso, estado: 'En progreso' }); }
+    if (mode === 'continue' && progreso < 45) { progreso = 45; updateCaso(caso.id, { progreso, estado: 'En progreso' }); }
+    const updated = { ...caso, progreso, estado: estadoOf({ ...caso, progreso }) };
+    const showAnswer = mode === 'review' || estadoActual === 'Completado';
+    const sv = updated.signosVitales || {};
     simBackdrop.innerHTML = `
       <div class="modal modal--wide" role="dialog" aria-modal="true">
         <div class="modal__head">
-          <h2>${escapeHtml(caso.titulo)}</h2>
+          <div>
+            <span class="eyebrow">${escapeHtml(updated.area || 'General')} · Nivel ${escapeHtml(nivelOf(updated))}</span>
+            <h2 style="margin:4px 0 0;">${escapeHtml(updated.titulo)}</h2>
+          </div>
           <button type="button" class="modal__close" data-cerrar-sim aria-label="Cerrar">×</button>
         </div>
         <div class="modal__body modal__body--caso">
-          <span class="ficha__sub">${escapeHtml(caso.area || 'General')}${caso.paciente ? ` · ${escapeHtml(caso.paciente)}` : ''}</span>
-          ${caso.signosVitales && Object.values(caso.signosVitales).some((v) => v !== null && v !== undefined && v !== '') ? `
-            <h3 class="stu-subhead">Signos vitales</h3>
-            <div class="clinical-vitals-grid">
-              ${[['FC','fc','lpm'],['FR','fr','rpm'],['PA','pa','mmHg'],['SpO₂','spo2','%'],['Temperatura','temperatura','°C']].map(([label,key,unit]) => {
-                const value = key === 'pa' ? `${caso.signosVitales.paSistolica || '—'}/${caso.signosVitales.paDiastolica || '—'}` : (caso.signosVitales[key] ?? '—');
-                return `<span><small>${label}</small><strong>${escapeHtml(value)} ${unit}</strong></span>`;
-              }).join('')}
-            </div>` : ''}
-          ${caso.hemograma || caso.alergias ? `
+          <p class="stu-hint"><strong>Paciente:</strong> ${escapeHtml(updated.paciente || 'No especificado')} · <strong>Estado:</strong> ${escapeHtml(estadoOf(updated))} (${progresoOf(updated)}%)</p>
+          <div class="clinical-vitals-grid">
+            ${[['FC','fc','lpm'],['FR','fr','rpm'],['PA','pa','mmHg'],['SpO₂','spo2','%'],['Temperatura','temperatura','°C']].map(([label,key,unit]) => {
+              const value = key === 'pa' ? `${sv.paSistolica ?? '-'} / ${sv.paDiastolica ?? '-'}` : (sv[key] ?? '-');
+              return `<span><small>${label}</small><strong>${escapeHtml(String(value))} ${unit}</strong></span>`;
+            }).join('')}
+          </div>
+          ${(updated.hemograma || updated.alergias) ? `
             <div class="clinical-meta-grid">
-              ${caso.hemograma ? `<div class="clinical-meta-card"><h3 class="stu-subhead">Hemograma</h3><p class="caso-cuerpo">${escapeHtml(caso.hemograma)}</p></div>` : ''}
-              ${caso.alergias ? `<div class="clinical-meta-card clinical-meta-card--alert"><h3 class="stu-subhead">Alergias</h3><p class="caso-cuerpo">${escapeHtml(caso.alergias)}</p></div>` : ''}
+              ${updated.hemograma ? `<div class="clinical-meta-card"><h3 class="stu-subhead">Hemograma</h3><p class="caso-cuerpo">${escapeHtml(updated.hemograma)}</p></div>` : ''}
+              ${updated.alergias ? `<div class="clinical-meta-card clinical-meta-card--alert"><h3 class="stu-subhead">Alergias</h3><p class="caso-cuerpo">${escapeHtml(updated.alergias)}</p></div>` : ''}
             </div>` : ''}
           <h3 class="stu-subhead">Situación clínica</h3>
-          <p class="caso-cuerpo">${escapeHtml(caso.situacion)}</p>
-          ${caso.preguntas ? `<h3 class="stu-subhead">Preguntas</h3><p class="caso-cuerpo">${escapeHtml(caso.preguntas)}</p>` : ''}
-          ${caso.respuesta ? `<h3 class="stu-subhead">Respuesta de referencia (intervenciones de Enfermería)</h3><p class="caso-cuerpo">${escapeHtml(caso.respuesta)}</p>` : ''}
+          <p class="caso-cuerpo">${escapeHtml(updated.situacion || '')}</p>
+          ${updated.preguntas ? `<h3 class="stu-subhead">Preguntas</h3><p class="caso-cuerpo">${escapeHtml(updated.preguntas)}</p>` : ''}
+          <div class="field" style="margin-top:10px;">
+            <label for="caso-respuesta-user">Tu respuesta / intervenciones de Enfermería</label>
+            <textarea id="caso-respuesta-user" rows="4" placeholder="Escribe tu razonamiento y las posibles intervenciones de Enfermería...">${escapeHtml(updated.respuestaAlumno || '')}</textarea>
+          </div>
+          <div data-answer-wrap ${showAnswer ? '' : 'hidden'}>
+            ${updated.respuesta ? `<h3 class="stu-subhead">Respuesta de referencia (intervenciones de Enfermería)</h3><p class="caso-cuerpo">${escapeHtml(updated.respuesta)}</p>` : '<p class="stu-hint">Este caso no tiene respuesta de referencia guardada.</p>'}
+          </div>
         </div>
         <div class="modal__foot">
-          <button type="button" class="btn btn--primary" data-cerrar-sim>Entendido</button>
+          <button type="button" class="btn btn--ghost" data-toggle-answer>${showAnswer ? 'Ocultar referencia' : 'Ver referencia'}</button>
+          <button type="button" class="btn btn--ghost" data-save-progress>Guardar avance</button>
+          <button type="button" class="btn btn--primary" data-complete-case>Marcar completado</button>
         </div>
-      </div>
-    `;
+      </div>`;
     simBackdrop.hidden = false;
-    simBackdrop.querySelectorAll('[data-cerrar-sim]').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        simBackdrop.hidden = true;
-      })
-    );
+
+    simBackdrop.querySelectorAll('[data-cerrar-sim]').forEach((btn) => btn.addEventListener('click', () => { simBackdrop.hidden = true; }));
+    simBackdrop.querySelector('[data-toggle-answer]')?.addEventListener('click', (e) => {
+      const wrap = simBackdrop.querySelector('[data-answer-wrap]');
+      if (!wrap) return;
+      wrap.hidden = !wrap.hidden;
+      e.currentTarget.textContent = wrap.hidden ? 'Ver referencia' : 'Ocultar referencia';
+    });
+    simBackdrop.querySelector('[data-save-progress]')?.addEventListener('click', () => {
+      const respuestaAlumno = simBackdrop.querySelector('#caso-respuesta-user')?.value || '';
+      const next = Math.max(progresoOf(updated), 45);
+      updateCaso(updated.id, { respuestaAlumno, progreso: next, estado: 'En progreso' });
+      notify('Avance guardado.', 'ok');
+      renderCasos();
+      simBackdrop.hidden = true;
+    });
+    simBackdrop.querySelector('[data-complete-case]')?.addEventListener('click', () => {
+      const respuestaAlumno = simBackdrop.querySelector('#caso-respuesta-user')?.value || '';
+      updateCaso(updated.id, { respuestaAlumno, progreso: 100, estado: 'Completado' });
+      notify('Caso marcado como completado.', 'ok');
+      renderCasos();
+      simBackdrop.hidden = true;
+    });
   }
 
   container.querySelector('[data-nuevo-caso]').addEventListener('click', () => {
     formEl.reset();
+    const q = formEl.querySelector('#caso-preguntas');
+    if (q && !q.value.trim()) q.value = '1. ¿Cuál es el Dx médico?\n2. ¿Cuál es el Dx de Enfermería?';
     formBackdrop.hidden = false;
   });
 
-  formBackdrop.querySelectorAll('[data-cerrar-caso]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      formBackdrop.hidden = true;
-    })
-  );
-  formBackdrop.addEventListener('click', (e) => {
-    if (e.target === formBackdrop) formBackdrop.hidden = true;
-  });
-  simBackdrop.addEventListener('click', (e) => {
-    if (e.target === simBackdrop) simBackdrop.hidden = true;
-  });
+  formBackdrop.querySelectorAll('[data-cerrar-caso]').forEach((btn) => btn.addEventListener('click', () => { formBackdrop.hidden = true; }));
+  formBackdrop.addEventListener('click', (e) => { if (e.target === formBackdrop) formBackdrop.hidden = true; });
+  simBackdrop.addEventListener('click', (e) => { if (e.target === simBackdrop) simBackdrop.hidden = true; });
+
+  filterEl.addEventListener('change', () => { filterNivel = filterEl.value; renderCasos(); });
 
   formEl.addEventListener('submit', (e) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    addCaso({
-      titulo: String(data.get('titulo') || '').trim(),
-      area: String(data.get('area') || 'General'),
-      paciente: String(data.get('paciente') || '').trim(),
+    const fd = new FormData(formEl);
+    const titulo = String(fd.get('titulo') || '').trim();
+    const situacion = String(fd.get('situacion') || '').trim();
+    if (!titulo || !situacion) { notify('Completa título y situación clínica.', 'error'); return; }
+    const created = addCaso({
+      titulo,
+      nivel: String(fd.get('nivel') || 'Básico'),
+      area: String(fd.get('area') || 'General'),
+      paciente: String(fd.get('paciente') || '').trim(),
       signosVitales: {
-        fc: numberOrNull(data.get('fc')),
-        fr: numberOrNull(data.get('fr')),
-        paSistolica: numberOrNull(data.get('paSistolica')),
-        paDiastolica: numberOrNull(data.get('paDiastolica')),
-        spo2: numberOrNull(data.get('spo2')),
-        temperatura: numberOrNull(data.get('temperatura')),
+        fc: numberOrNull(fd.get('fc')),
+        fr: numberOrNull(fd.get('fr')),
+        paSistolica: numberOrNull(fd.get('paSistolica')),
+        paDiastolica: numberOrNull(fd.get('paDiastolica')),
+        spo2: numberOrNull(fd.get('spo2')),
+        temperatura: numberOrNull(fd.get('temperatura')),
       },
-      hemograma: String(data.get('hemograma') || '').trim(),
-      alergias: String(data.get('alergias') || '').trim(),
-      situacion: String(data.get('situacion') || '').trim(),
-      preguntas: String(data.get('preguntas') || '').trim(),
-      respuesta: String(data.get('respuesta') || '').trim(),
+      hemograma: String(fd.get('hemograma') || '').trim(),
+      alergias: String(fd.get('alergias') || '').trim(),
+      situacion,
+      preguntas: String(fd.get('preguntas') || '').trim() || '1. ¿Cuál es el Dx médico?\n2. ¿Cuál es el Dx de Enfermería?',
+      respuesta: String(fd.get('respuesta') || '').trim(),
+      progreso: 0,
+      estado: 'Sin iniciar',
     });
-    e.currentTarget.reset();
+    if (!created) { notify('No se pudo guardar el caso. Intenta nuevamente.', 'error'); return; }
+    formEl.reset();
     formBackdrop.hidden = true;
     notify('Caso clínico guardado.', 'ok');
     renderCasos();
   });
 
   renderCasos();
+  return () => {};
 }
