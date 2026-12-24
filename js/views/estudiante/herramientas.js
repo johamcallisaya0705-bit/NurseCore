@@ -1,7 +1,7 @@
 /* ============================================
    views/estudiante/herramientas.js
    Hub "Herramientas Clínicas" (Estudiante).
-   Agrupa: Nurse IA, Calculadoras y Generar documentos.
+   Cuadrícula de tarjetas (estilo Profesional) + vistas internas.
    ============================================ */
 
 import { currentUser, getClinicalRecords, addClinicalRecord, deleteClinicalRecord } from '../../store.js';
@@ -16,50 +16,120 @@ function nowIso() { return new Date().toISOString().slice(0, 10); }
 export function render(container) {
   const user = currentUser();
   const name = (user?.nombre || 'Estudiante').trim().split(/\s+/)[0];
+  let cleanupCalc = null;
+  let currentSub = null;
 
-  container.innerHTML = `
-    <div class="view-head tools-hero">
-      <div class="tools-hero__copy">
-        <span class="eyebrow">Herramientas Clínicas</span>
-        <h1>Estamos para apoyarte</h1>
-        <p>Calculadoras, asistente de IA y documentos clínicos en una sola sección.</p>
-      </div>
-      <div class="tools-hero__badge" aria-label="Perfil estudiante">
-        <span class="tools-hero__avatar">${esc((name[0] || 'E').toUpperCase())}</span>
-        <div>
-          <strong>Estudiante</strong>
-          <small>${esc(name)}</small>
+  function clearCalc() {
+    if (typeof cleanupCalc === 'function') { try { cleanupCalc(); } catch (_) {} cleanupCalc = null; }
+  }
+
+  function renderGrid() {
+    clearCalc();
+    currentSub = null;
+    container.innerHTML = `
+      <div class="view-head tools-hero">
+        <div class="tools-hero__copy">
+          <span class="eyebrow">Herramientas clínicas</span>
+          <h1>Estamos para apoyarte</h1>
+          <p>Accesos rápidos para calcular, documentar y consultar con seguridad.</p>
+        </div>
+        <div class="tools-hero__badge" aria-label="Perfil estudiante">
+          <span class="tools-hero__avatar">${esc((name[0] || 'E').toUpperCase())}</span>
+          <div>
+            <strong>Estudiante</strong>
+            <small>${esc(name)}</small>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="stu-seg" role="tablist" aria-label="Herramientas clínicas" style="margin-bottom:14px;max-width:520px;">
-      <button type="button" class="stu-seg__btn is-active" data-tools-tab="calculadoras" role="tab">Calculadoras</button>
-      <button type="button" class="stu-seg__btn" data-tools-tab="documentos" role="tab">Documentos</button>
-      <button type="button" class="stu-seg__btn" data-tools-tab="ia" role="tab">Nurse IA</button>
-    </div>
+      <div class="tools-grid tools-grid--professional">
+        <article class="stu-panel tool-card">
+          <div class="tool-card__icon tool-card__icon--calc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15v4"/></svg>
+          </div>
+          <span class="eyebrow">Cálculo clínico</span>
+          <h2 class="h2-inline">Calculadoras clínicas</h2>
+          <p class="muted">Calculadoras médicas y clínicas para apoyo en estudio y práctica: dosis, IMC, goteo, Glasgow, conversión de glucosa y más.</p>
+          <button class="btn btn--primary" type="button" data-open-sub="calculadoras">Abrir calculadoras</button>
+        </article>
 
-    <div data-tools-panel="calculadoras">
-      <div id="tools-calc-mount"></div>
-    </div>
-
-    <div data-tools-panel="documentos" hidden>
-      <div class="tools-grid tools-grid--student" style="margin-bottom:16px;">
         <article class="stu-panel tool-card">
           <div class="tool-card__icon tool-card__icon--doc" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg>
           </div>
           <span class="eyebrow">Documentación</span>
           <h2 class="h2-inline">Generar documentos</h2>
-          <p class="muted">Crea borradores clínicos: Kardex, reportes de audio a texto, documentos PDF y otros documentos clínicos.</p>
-          <ul class="tool-card__list">
-            <li>Kardex</li>
-            <li>Reportes de audio a texto</li>
-            <li>Documentos PDF / impresión</li>
-            <li>Otros documentos clínicos</li>
-          </ul>
-          <button class="btn btn--primary" type="button" data-open-docs>Generar documento</button>
+          <p class="muted">Kardex, reportes de audio o texto, documentos PDF y otros documentos clínicos.</p>
+          <button class="btn btn--primary" type="button" data-open-sub="documentos">Abrir</button>
         </article>
+
+        <article class="stu-panel tool-card">
+          <div class="tool-card__icon tool-card__icon--ai" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z"/><path d="M18.5 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>
+          </div>
+          <span class="eyebrow">Asistente</span>
+          <h2 class="h2-inline">Nurse IA</h2>
+          <p class="muted">Entiende <strong>texto, documentos, fotos, audios y videos</strong> y genera <strong>texto y fotos</strong> como apoyo (según capacidad/configuración disponible).</p>
+          <div class="tool-card__chips">
+            <span class="pill">Texto</span><span class="pill">Documentos</span><span class="pill">Fotos</span><span class="pill">Audio</span><span class="pill">Video</span>
+          </div>
+          <p class="tool-card__notice"><strong>Supervisión humana:</strong> las respuestas deben estar supervisadas por un ser humano/profesional; no sustituyen criterio clínico ni prescripción.</p>
+          <button class="btn btn--primary" type="button" data-open-sub="ia">Abrir Nurse IA</button>
+        </article>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-open-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => openSub(btn.dataset.openSub));
+    });
+  }
+
+  function openSub(which) {
+    if (which === 'ia') { window.location.hash = '#/NurseCorum-ai'; return; }
+    if (which === 'calculadoras') return renderCalculadoras();
+    if (which === 'documentos') return renderDocumentos();
+  }
+
+  function renderCalculadoras() {
+    clearCalc();
+    currentSub = 'calculadoras';
+    container.innerHTML = `
+      <div class="view-head view-head--row">
+        <div>
+          <button type="button" class="btn btn--ghost btn--sm" data-tools-back style="margin-bottom:8px;display:inline-flex;">← Volver a Herramientas</button>
+          <span class="eyebrow">Cálculo clínico</span>
+          <h1>Calculadoras clínicas</h1>
+          <p>Calculadoras médicas y listado de calculadoras clínicas para práctica y estudio.</p>
+        </div>
+      </div>
+      <div id="tools-calc-mount"></div>`;
+    container.querySelector('[data-tools-back]')?.addEventListener('click', renderGrid);
+    const mount = container.querySelector('#tools-calc-mount');
+    if (mount) cleanupCalc = calculadorasView.render(mount);
+  }
+
+  function renderDocumentos() {
+    clearCalc();
+    currentSub = 'documentos';
+    container.innerHTML = `
+      <div class="view-head view-head--row">
+        <div>
+          <button type="button" class="btn btn--ghost btn--sm" data-tools-back style="margin-bottom:8px;display:inline-flex;">← Volver a Herramientas</button>
+          <span class="eyebrow">Documentación</span>
+          <h1>Generar documentos</h1>
+          <p>Borradores locales (offline). Revisa antes de compartir o imprimir.</p>
+        </div>
+        <button class="btn btn--primary" type="button" data-open-docs>+ Generar documento</button>
+      </div>
+
+      <div class="stu-panel" style="margin-bottom:16px;">
+        <div class="stu-panel__head">
+          <div>
+            <h2 class="h2-inline">Borradores guardados</h2>
+            <p class="stu-hint">Kardex, reportes de audio o texto, documentos PDF y otros.</p>
+          </div>
+        </div>
+        <div data-doc-list></div>
       </div>
 
       <div class="modal-overlay" id="tools-docs-modal" hidden>
@@ -97,120 +167,85 @@ export function render(container) {
                 <button class="btn btn--ghost" type="button" data-doc-clear>Limpiar</button>
               </div>
             </div>
-
-            <div class="tools-docs__list-wrap">
-              <h3 class="h2-inline" style="font-size:1rem;margin:0 0 8px;">Borradores guardados</h3>
-              <div data-doc-list></div>
-            </div>
           </div>
         </div>
       </div>
-    </div>
+    `;
 
-    <div data-tools-panel="ia" hidden>
-      <div class="tools-grid tools-grid--student">
-        <article class="stu-panel tool-card">
-          <div class="tool-card__icon tool-card__icon--ai" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Z"/><path d="M18.5 14l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>
-          </div>
-          <span class="eyebrow">Asistente</span>
-          <h2 class="h2-inline">Nurse IA</h2>
-          <p class="muted">Asistente de apoyo para estudio y práctica clínica. Puede entender <strong>texto, documentos, fotos, audios y videos</strong>, y generar <strong>texto y fotos</strong> (según capacidad disponible).</p>
-          <div class="tool-card__chips">
-            <span class="pill">Texto</span><span class="pill">Documentos</span><span class="pill">Fotos</span><span class="pill">Audios</span><span class="pill">Videos</span>
-          </div>
-          <p class="tool-card__notice"><strong>Supervisión humana:</strong> las respuestas tienen que estar supervisadas por un ser humano antes de usarse.</p>
-          <a class="btn btn--primary" href="#/NurseCorum-ai">Abrir Nurse IA</a>
-        </article>
-      </div>
-    </div>
-  `;
+    container.querySelector('[data-tools-back]')?.addEventListener('click', renderGrid);
 
-  // Mount calculators
-  const calcMount = container.querySelector('#tools-calc-mount');
-  let calcCleanup = null;
-  if (calcMount) calcCleanup = calculadorasView.render(calcMount);
+    const typeEl = container.querySelector('#doc-type');
+    const titleEl = container.querySelector('#doc-title');
+    const bodyEl = container.querySelector('#doc-body');
+    const listEl = container.querySelector('[data-doc-list]');
+    const docsModal = container.querySelector('#tools-docs-modal');
 
-  // Tabs
-  const panels = [...container.querySelectorAll('[data-tools-panel]')];
-  container.querySelectorAll('[data-tools-tab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.toolsTab;
-      container.querySelectorAll('[data-tools-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
-      panels.forEach((p) => { p.hidden = p.dataset.toolsPanel !== tab; });
-    });
-  });
+    function renderDocs() {
+      const docs = getClinicalRecords().filter((r) => r.tipo === 'documento').slice(0, 20);
+      listEl.innerHTML = docs.length ? `
+        <ul class="mi-notes__list">
+          ${docs.map((d) => `
+            <li class="mi-notes__item">
+              <div class="mi-notes__item-head">
+                <span class="mi-notes__kind mi-notes__kind--texto">${esc(d.subtipo || 'Documento')}</span>
+                <small>${esc((d.fecha || '').slice(0, 10))}</small>
+                <button type="button" class="stu-event__del" data-del-doc="${esc(d.id)}" aria-label="Eliminar">×</button>
+              </div>
+              <strong style="display:block;font-size:0.88rem;">${esc(d.titulo || 'Sin título')}</strong>
+              ${d.contenido ? `<p>${esc(String(d.contenido).slice(0, 220))}${String(d.contenido).length > 220 ? '.' : ''}</p>` : ''}
+            </li>`).join('')}
+        </ul>` : '<p class="stu-hint">No hay borradores guardados todavía.</p>';
 
-  // Documents modal logic
-  const typeEl = container.querySelector('#doc-type');
-  const titleEl = container.querySelector('#doc-title');
-  const bodyEl = container.querySelector('#doc-body');
-  const listEl = container.querySelector('[data-doc-list]');
+      listEl.querySelectorAll('[data-del-doc]').forEach((btn) => btn.addEventListener('click', () => {
+        deleteClinicalRecord(btn.getAttribute('data-del-doc'));
+        renderDocs();
+        notify('Documento eliminado.', 'info');
+      }));
+    }
 
-  function renderDocs() {
-    const docs = getClinicalRecords().filter((r) => r.tipo === 'documento').slice(0, 20);
-    listEl.innerHTML = docs.length ? `
-      <ul class="mi-notes__list">
-        ${docs.map((d) => `
-          <li class="mi-notes__item">
-            <div class="mi-notes__item-head">
-              <span class="mi-notes__kind mi-notes__kind--texto">${esc(d.subtipo || 'Documento')}</span>
-              <small>${esc((d.fecha || '').slice(0, 10))}</small>
-              <button type="button" class="stu-event__del" data-del-doc="${esc(d.id)}" aria-label="Eliminar">×</button>
-            </div>
-            <strong style="display:block;font-size:0.88rem;">${esc(d.titulo || 'Sin título')}</strong>
-            ${d.contenido ? `<p>${esc(String(d.contenido).slice(0, 220))}${String(d.contenido).length > 220 ? '.' : ''}</p>` : ''}
-          </li>`).join('')}
-      </ul>` : '<p class="stu-hint">No hay borradores guardados todavía.</p>';
+    const openDocs = () => { if (docsModal) { docsModal.hidden = false; titleEl?.focus(); } };
+    const closeDocs = () => { if (docsModal) docsModal.hidden = true; };
+    container.querySelector('[data-open-docs]')?.addEventListener('click', openDocs);
+    container.querySelectorAll('[data-docs-close]').forEach((btn) => btn.addEventListener('click', closeDocs));
+    docsModal?.addEventListener('click', (e) => { if (e.target === docsModal) closeDocs(); });
 
-    listEl.querySelectorAll('[data-del-doc]').forEach((btn) => btn.addEventListener('click', () => {
-      deleteClinicalRecord(btn.getAttribute('data-del-doc'));
+    container.querySelector('[data-doc-save]')?.addEventListener('click', () => {
+      const contenido = String(bodyEl?.value || '').trim();
+      const titulo = String(titleEl?.value || '').trim();
+      if (!contenido && !titulo) { notify('Escribe un título o contenido para guardar.', 'error'); return; }
+      addClinicalRecord({
+        tipo: 'documento',
+        subtipo: String(typeEl?.value || 'Documento'),
+        titulo: titulo || String(typeEl?.value || 'Documento'),
+        contenido,
+        fecha: nowIso(),
+      });
+      if (bodyEl) bodyEl.value = '';
+      if (titleEl) titleEl.value = '';
       renderDocs();
-      notify('Documento eliminado.', 'info');
-    }));
+      notify('Borrador guardado localmente.', 'ok');
+    });
+
+    container.querySelector('[data-doc-print]')?.addEventListener('click', () => {
+      const titulo = String(titleEl?.value || typeEl?.value || 'Documento').trim();
+      const contenido = String(bodyEl?.value || '').trim();
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) { notify('No se pudo abrir la ventana de impresión. Permite ventanas emergentes.', 'error'); return; }
+      const safe = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safe(titulo)}</title>
+        <style>body{font-family:Arial,sans-serif;margin:40px;color:#1f2a2e;line-height:1.5}h1{font-size:20px;margin:0 0 8px}.meta{color:#5a6a70;font-size:12px;margin-bottom:20px}.content{white-space:pre-wrap;font-size:14px}</style>
+        </head><body><h1>${safe(titulo)}</h1><div class="meta">NurseCorum · ${safe(String(typeEl?.value || 'Documento'))} · ${safe(nowIso())}</div><div class="content">${safe(contenido || '(Sin contenido)')}</div><script>window.print();</script></body></html>`);
+      win.document.close();
+    });
+
+    container.querySelector('[data-doc-clear]')?.addEventListener('click', () => {
+      if (titleEl) titleEl.value = '';
+      if (bodyEl) bodyEl.value = '';
+    });
+
+    renderDocs();
   }
 
-  const docsModal = container.querySelector('#tools-docs-modal');
-  const openDocs = () => { if (docsModal) { docsModal.hidden = false; titleEl?.focus(); } };
-  const closeDocs = () => { if (docsModal) docsModal.hidden = true; };
-  container.querySelector('[data-open-docs]')?.addEventListener('click', openDocs);
-  container.querySelectorAll('[data-docs-close]').forEach((btn) => btn.addEventListener('click', closeDocs));
-  docsModal?.addEventListener('click', (e) => { if (e.target === docsModal) closeDocs(); });
-
-  container.querySelector('[data-doc-save]')?.addEventListener('click', () => {
-    const contenido = String(bodyEl?.value || '').trim();
-    const titulo = String(titleEl?.value || '').trim();
-    if (!contenido && !titulo) { notify('Escribe un título o contenido para guardar.', 'error'); return; }
-    addClinicalRecord({
-      tipo: 'documento',
-      subtipo: String(typeEl?.value || 'Documento'),
-      titulo: titulo || String(typeEl?.value || 'Documento'),
-      contenido,
-      fecha: nowIso(),
-    });
-    if (bodyEl) bodyEl.value = '';
-    if (titleEl) titleEl.value = '';
-    renderDocs();
-    notify('Borrador guardado localmente.', 'ok');
-  });
-
-  container.querySelector('[data-doc-print]')?.addEventListener('click', () => {
-    const titulo = String(titleEl?.value || typeEl?.value || 'Documento').trim();
-    const contenido = String(bodyEl?.value || '').trim();
-    const win = window.open('', '_blank', 'width=900,height=700');
-    if (!win) { notify('No se pudo abrir la ventana de impresión. Permite ventanas emergentes.', 'error'); return; }
-    const safe = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${safe(titulo)}</title>
-      <style>body{font-family:Arial,sans-serif;margin:40px;color:#1f2a2e;line-height:1.5}h1{font-size:20px;margin:0 0 8px}.meta{color:#5a6a70;font-size:12px;margin-bottom:20px}.content{white-space:pre-wrap;font-size:14px}</style>
-      </head><body><h1>${safe(titulo)}</h1><div class="meta">NurseCorum · ${safe(String(typeEl?.value || 'Documento'))} · ${safe(nowIso())}</div><div class="content">${safe(contenido || '(Sin contenido)')}</div><script>window.print();</script></body></html>`);
-    win.document.close();
-  });
-
-  container.querySelector('[data-doc-clear]')?.addEventListener('click', () => {
-    if (titleEl) titleEl.value = '';
-    if (bodyEl) bodyEl.value = '';
-  });
-
-  renderDocs();
-  return () => { if (typeof calcCleanup === 'function') calcCleanup(); };
+  renderGrid();
+  return () => clearCalc();
 }
