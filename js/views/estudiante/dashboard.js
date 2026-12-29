@@ -157,7 +157,7 @@ export function render(container) {
         </div>
         <div class="mood-mini">
           <div class="mood-mini__state">
-            <span class="mood-mini__emoji">${todayMood ? (todayMood.emoji || '🙂') : '🌤️'}</span>
+            <span class="mood-mini__emoji">${todayMood ? escapeHtml(todayMood.emoji || '🙂') : '😊'}</span>
             <div>
               <strong>${todayMood ? escapeHtml(moodLabel(todayMood.emoji)) : '¿Cómo te sientes hoy?'}</strong>
               <small>${todayMood ? 'Registrado hoy' : 'Aún no registras tu estado de hoy.'}</small>
