@@ -77,7 +77,7 @@ const TITLES = {
   '/casos': 'Casos clínicos',
   '/simulador-casos': 'Simulador de casos clínicos',
   '/estudio': 'Centro de estudio',
-  '/herramientas': 'Herramientas Clínicas',
+  '/herramientas': 'Herramientas',
   '/estado-animo': 'State of mind',
 
   '/perfil': 'Mi perfil',
@@ -306,7 +306,7 @@ function menuFor(user) {
       { route: '/inicio', label: 'Panel', icon: icon('inicio') },
       { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
-      { route: '/herramientas', label: 'Herramientas Clínicas', icon: icon('calculadora') },
+      { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
       { section: 'Exploración' },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
       { section: 'Estado de ánimo' },

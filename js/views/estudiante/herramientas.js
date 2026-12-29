@@ -29,7 +29,7 @@ export function render(container) {
     container.innerHTML = `
       <div class="view-head tools-hero">
         <div class="tools-hero__copy">
-          <span class="eyebrow">Herramientas clínicas</span>
+          <span class="eyebrow">Herramientas</span>
           <h1>Estamos para apoyarte</h1>
           <p>Accesos rápidos para calcular, documentar y consultar con seguridad.</p>
         </div>
