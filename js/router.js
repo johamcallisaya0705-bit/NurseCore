@@ -60,7 +60,7 @@ const PROFESSIONAL_ROUTES = new Set([
   '/inicio', '/mi-agenda', '/biblioteca', '/biblioteca/ver', '/guias', '/pae', '/signos-etapas',
   '/signos-vitales', '/documentacion', '/farmacologia', '/terminologia',
   '/calculadoras-clinicas', '/actualizacion', '/cred', '/cuenta', '/configuracion', '/preferencias', '/sobre-nosotros',
-  '/kardex', '/vacunacion', '/recordatorios', '/NurseCorum-ai', '/inventario', '/herramientas',
+  '/kardex', '/vacunacion', '/recordatorios', '/NurseCorum-ai', '/inventario', '/herramientas', '/estado-animo',
 ]);
 
 function allowedRoutes(user) {
@@ -309,6 +309,8 @@ function menuFor(user) {
       { route: '/herramientas', label: 'Herramientas Clínicas', icon: icon('calculadora') },
       { section: 'Exploración' },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
+      { section: 'Estado de ánimo' },
+      { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
       { section: 'Información' },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
@@ -320,6 +322,8 @@ function menuFor(user) {
     { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
     { section: 'Biblioteca y consulta' },
     { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca') },
+    { section: 'Estado de ánimo' },
+    { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
     { section: 'Información' },
     { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
   ];
