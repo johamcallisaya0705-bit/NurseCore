@@ -314,7 +314,7 @@ html[data-theme='dark'] .app-sidebar .app-brand .nc-logo {
 
 .view {
   flex: 1;
-  padding: var(--space-xl);
+  padding: var(--space-md) var(--space-xl) var(--space-xl);
   max-width: 1400px;
   width: 100%;
   min-width: 0;
