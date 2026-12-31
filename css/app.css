@@ -6390,13 +6390,109 @@ html[data-theme='dark'] .app-shell--pro .app-notif__dropdown {
   border-color: var(--pro-border);
   color: var(--pro-ink);
 }
+html[data-theme='dark'] .app-shell--pro .pro-kpi-card--accent {
+  background: linear-gradient(135deg, #132220 0%, #11302a 100%);
+  border-color: #214e44;
+}
+html[data-theme='dark'] .app-shell--pro .pro-card--ai {
+  background: linear-gradient(155deg, #132220 0%, #172336 55%, #112a25 100%);
+  border-color: #243c38;
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-badge-icon {
+  background: rgba(99, 102, 241, 0.2);
+  color: #a5b4fc;
+}
+html[data-theme='dark'] .app-shell--pro .pro-beta-pill {
+  background: rgba(99, 102, 241, 0.24);
+  color: #c7d2fe;
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-form,
+html[data-theme='dark'] .app-shell--pro .app-consult--topbar {
+  background: #0f1d1b;
+  border-color: var(--pro-border);
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-form input,
+html[data-theme='dark'] .app-shell--pro .app-consult--topbar input,
+html[data-theme='dark'] .app-shell--pro .pro-mood-note-editor textarea {
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-form input::placeholder,
+html[data-theme='dark'] .app-shell--pro .app-consult--topbar input::placeholder {
+  color: var(--pro-muted);
+}
+html[data-theme='dark'] .app-shell--pro .app-consult__kbd {
+  background: #182b29;
+  border-color: #2a4440;
+  color: #cfe3df;
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-chip {
+  background: #182b29;
+  border-color: #2a4440;
+  color: #eaf4f2;
+}
+html[data-theme='dark'] .app-shell--pro .pro-ai-chip:hover {
+  background: #1d3532;
+  border-color: var(--pro-emerald);
+}
+html[data-theme='dark'] .app-shell--pro .pro-empty {
+  background: #101e1c;
+  border-color: #29423e;
+}
+html[data-theme='dark'] .app-shell--pro .pro-empty p {
+  color: #b7ceca;
+}
+html[data-theme='dark'] .app-shell--pro .pro-empty .btn--ghost {
+  background: #183630;
+  border: 1px solid #2b6b5c;
+  color: #7ef7cf;
+}
+html[data-theme='dark'] .app-shell--pro .pro-empty .btn--ghost:hover {
+  background: var(--pro-emerald);
+  border-color: var(--pro-emerald);
+  color: #ffffff;
+}
+html[data-theme='dark'] .app-shell--pro .pro-mini-add {
+  background: #182b29;
+  border-color: #2a4440;
+  color: #7ef7cf;
+}
+html[data-theme='dark'] .app-shell--pro .pro-mini-add:hover {
+  background: var(--pro-emerald-soft);
+}
 html[data-theme='dark'] .app-shell--pro .pro-patient-row,
 html[data-theme='dark'] .app-shell--pro .pro-comm-post,
 html[data-theme='dark'] .app-shell--pro .pro-quick-btn,
 html[data-theme='dark'] .app-shell--pro .pro-mood-face,
 html[data-theme='dark'] .app-shell--pro .pro-tl-title,
-html[data-theme='dark'] .app-shell--pro .pro-minsa-slide {
+html[data-theme='dark'] .app-shell--pro .pro-minsa-slide,
+html[data-theme='dark'] .app-shell--pro .pro-comm-tab:not(.is-active) {
   background: #182b29;
   border-color: var(--pro-border);
   color: var(--pro-ink);
+}
+html[data-theme='dark'] .app-shell--pro .pro-quick-btn__icon,
+html[data-theme='dark'] .app-shell--pro .pro-minsa-slide__open,
+html[data-theme='dark'] .app-shell--pro .pro-tl-check:not(.is-checked),
+html[data-theme='dark'] .app-shell--pro .pro-tl-dot {
+  background: #101d1b;
+  border-color: #2e4b47;
+  color: #7ef7cf;
+}
+html[data-theme='dark'] .app-shell--pro .pro-tl-list::before {
+  background: #27403c;
+}
+html[data-theme='dark'] .app-shell--pro .pro-mood-note-col {
+  border-color: var(--pro-border);
+}
+html[data-theme='dark'] .app-shell--pro .pro-mood-note-editor textarea {
+  background: #0f1d1b;
+  border-color: var(--pro-border);
+}
+html[data-theme='dark'] .app-shell--pro .pro-meta-pill select option {
+  background: #132220;
+  color: #eaf4f2;
+}
+html[data-theme='dark'] .app-shell--pro .pro-card__link {
+  color: #5eead4;
 }

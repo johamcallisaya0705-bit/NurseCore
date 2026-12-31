@@ -264,7 +264,8 @@ export function render() {
   currentRoute = { path, params };
   const activePath = path === '/biblioteca/ver' ? '/biblioteca' : path;
   document.querySelectorAll('.app-nav__link, .app-nav__sublink').forEach((link) => {
-    link.classList.toggle('active', (link.getAttribute('data-route') || '') === activePath);
+    const isAction = link.hasAttribute('data-nav-action');
+    link.classList.toggle('active', !isAction && (link.getAttribute('data-route') || '') === activePath);
   });
   document.querySelectorAll('[data-nav-group]').forEach((group) => {
     const hasActive = !!group.querySelector('.app-nav__sublink.active');
@@ -370,7 +371,7 @@ function menuFor(user) {
       ],
     },
     { route: '/estado-animo', label: 'State of Mind', icon: icon('estado') },
-    { route: '/inicio', action: 'focus-community', label: 'Comunidad', icon: icon('comunidad') },
+    { route: '/comunidad', action: 'focus-community', label: 'Comunidad', icon: icon('comunidad') },
     { route: '/sobre-nosotros', label: 'Sobre Nosotros', icon: icon('nosotros') },
   ];
 }
