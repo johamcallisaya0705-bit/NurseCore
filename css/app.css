@@ -6496,3 +6496,71 @@ html[data-theme='dark'] .app-shell--pro .pro-meta-pill select option {
 html[data-theme='dark'] .app-shell--pro .pro-card__link {
   color: #5eead4;
 }
+
+
+/* Student panel polish inside .app-shell--pro */
+.stu-pro-dash .stu-culture-box {
+  background: #f5faf8;
+  border: 1px solid var(--pro-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.stu-pro-dash .stu-culture-box strong {
+  display: block;
+  color: var(--pro-ink);
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+}
+.stu-pro-dash .stu-culture-box p {
+  margin: 0;
+  color: var(--pro-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.stu-agenda-sec-btn {
+  margin-top: 8px;
+  display: inline-block;
+}
+.stu-pro-challenge .stu-panel__head {
+  margin-bottom: 0;
+}
+.stu-pro-challenge .h2-inline {
+  font-family: var(--font-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--pro-ink);
+}
+
+html[data-theme='dark'] .stu-pro-dash .stu-culture-box,
+html[data-theme='dark'] .app-shell--pro .community-post--featured,
+html[data-theme='dark'] .app-shell--pro .community__compose textarea,
+html[data-theme='dark'] .app-shell--pro .community-comment-form input {
+  background: #182b29;
+  border-color: var(--pro-border);
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .stu-pro-dash .stu-culture-box strong,
+html[data-theme='dark'] .stu-pro-challenge .h2-inline,
+html[data-theme='dark'] .app-shell--pro .profile-pct {
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .stu-pro-dash .stu-culture-box p,
+html[data-theme='dark'] .app-shell--pro .stu-hint,
+html[data-theme='dark'] .app-shell--pro .promo-note {
+  color: var(--pro-muted);
+}
+html[data-theme='dark'] .app-shell--pro .profile-missing li {
+  background: #182b29;
+  border-color: var(--pro-border);
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .app-shell--pro .community-action {
+  background: #101e1c;
+  border-color: var(--pro-border);
+  color: var(--pro-ink);
+}
+html[data-theme='dark'] .app-shell--pro .community-action.is-active {
+  background: var(--pro-emerald-soft);
+  border-color: var(--pro-emerald);
+  color: #7ef7cf;
+}

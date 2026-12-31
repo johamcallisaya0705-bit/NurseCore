@@ -326,18 +326,13 @@ function icon(name) {
 function menuFor(user) {
   if (user && user.rol === 'estudiante') {
     return [
-      { section: 'Aprendizaje' },
       { route: '/inicio', label: 'Panel', icon: icon('inicio') },
       { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
       { route: '/estudio', label: 'Centro de Estudio', icon: icon('practicas') },
-      { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
-      { section: 'Exploración' },
+      { route: '/herramientas', label: 'Herramientas', icon: icon('herramientas') },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
-      { section: 'IA de enfermería' },
       { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('ai') },
-      { section: 'Estado de ánimo' },
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
-      { section: 'Información' },
       { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
     ];
   }
@@ -411,12 +406,11 @@ function navHtml(menu) {
     .join('');
 }
 
-function getTodayNotifs() {
+function getTodayNotifs(isPro) {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const events = getEvents().filter((e) => e.fecha === today && !e.completado);
-  const reminders = getClinicalRecords().filter((r) => r.tipo === 'recordatorio').slice(0, 4);
   const items = [];
   events.forEach((e) => {
     items.push({
@@ -425,13 +419,16 @@ function getTodayNotifs() {
       route: '/mi-agenda',
     });
   });
-  reminders.forEach((r) => {
-    items.push({
-      title: r.titulo || 'Recordatorio clínico',
-      sub: `${r.fecha || 'Hoy'} ${r.datos?.hora || ''}`.trim(),
-      route: '/kardex',
+  if (isPro) {
+    const reminders = getClinicalRecords().filter((r) => r.tipo === 'recordatorio').slice(0, 4);
+    reminders.forEach((r) => {
+      items.push({
+        title: r.titulo || 'Recordatorio clínico',
+        sub: `${r.fecha || 'Hoy'} ${r.datos?.hora || ''}`.trim(),
+        route: '/kardex',
+      });
     });
-  });
+  }
   return items.slice(0, 6);
 }
 
@@ -445,16 +442,21 @@ function renderShell(user) {
     if (foto) return `<img src="${escapeHtml(foto)}" alt="" class="app-user__avatar-img" />`;
     return escapeHtml((user.nombre || '?').trim().charAt(0).toUpperCase());
   })();
-  const notifs = isPro ? getTodayNotifs() : [];
+  const notifs = getTodayNotifs(isPro);
+  const brandSub = isPro ? 'Perfil Profesional de Enfermería' : 'Perfil de Estudiante de Enfermería';
+  const searchPlaceholder = isPro
+    ? 'Buscar paciente, medicamento, guía, protocolo...'
+    : 'Buscar NANDA, NIC, fármacos, guías, procedimientos...';
+  const userSubtitle = isPro ? 'Enfermero Profesional' : 'Estudiante de Enfermería';
 
   app.innerHTML = `
-    <div class="app-shell${isPro ? ' app-shell--pro' : ''}">
+    <div class="app-shell app-shell--pro">
       <aside class="app-sidebar">
         <a href="#/inicio" class="app-brand" aria-label="NurseCorum inicio">
           <span class="app-brand__mark" aria-hidden="true">${NurseCorumLogoBlock({ animate: false, showWordmark: false })}</span>
           <span class="app-brand__copy">
             <span class="app-brand__name">NurseCorum</span>
-            ${isPro ? '<small class="app-brand__sub">Perfil Profesional de Enfermería</small>' : ''}
+            <small class="app-brand__sub">${brandSub}</small>
           </span>
         </a>
 
@@ -462,7 +464,6 @@ function renderShell(user) {
           ${navHtml(menu)}
         </nav>
 
-        ${isPro ? `
         <div class="app-sidebar__decor" aria-hidden="true">
           <svg class="app-sidebar__ecg" viewBox="0 0 240 96" fill="none">
             <path d="M0 70h42l10-14 9 26 12-46 11 48 8-14h148" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -473,20 +474,18 @@ function renderShell(user) {
               <path d="M120 22h4v4h-4z" fill="#073234"/>
             </g>
           </svg>
-        </div>` : ''}
+        </div>
       </aside>
 
       <div class="app-main">
         <header class="app-topbar">
-          ${isPro ? `
           <div class="app-consult app-consult--topbar">
             <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="quick-search" type="search" placeholder="Buscar paciente, medicamento, guía, protocolo..." autocomplete="off" />
+            <input id="quick-search" type="search" placeholder="${searchPlaceholder}" autocomplete="off" />
             <kbd class="app-consult__kbd" aria-hidden="true">Ctrl + K</kbd>
             <div class="app-consult__results" hidden></div>
-          </div>` : '<div class="app-topbar__spacer"></div>'}
+          </div>
 
-          ${isPro ? `
           <div class="app-notif" id="notif-menu">
             <button type="button" class="app-notif__btn" id="notif-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Notificaciones">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -505,22 +504,16 @@ function renderShell(user) {
                   </a>`).join('') : '<p class="app-notif__empty">No tienes pendientes próximos para hoy.</p>'}
               </div>
             </div>
-          </div>` : ''}
+          </div>
 
           <div class="app-user-menu" id="user-menu">
             <button type="button" class="app-user app-user--trigger" id="user-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Abrir menú de cuenta">
-              ${isPro ? `
-                <span class="app-user__avatar" aria-hidden="true">${avatarHtml}</span>
-                <span class="app-user__info">
-                  <span class="app-user__name">${escapeHtml(user.nombre)}</span>
-                  <span class="app-user__subtitle">Enfermero Profesional</span>
-                </span>
-                <svg class="app-user__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-              ` : `
-                <span class="app-user__rol">${rolLabel(user.rol)}</span>
+              <span class="app-user__avatar" aria-hidden="true">${avatarHtml}</span>
+              <span class="app-user__info">
                 <span class="app-user__name">${escapeHtml(user.nombre)}</span>
-                <span class="app-user__avatar" aria-hidden="true">${avatarHtml}</span>
-              `}
+                <span class="app-user__subtitle">${userSubtitle}</span>
+              </span>
+              <svg class="app-user__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="app-user-menu__dropdown" id="user-menu-dropdown" role="menu" hidden>
               <button type="button" class="app-user-menu__item" role="menuitem" data-user-menu="cuenta">
@@ -705,7 +698,9 @@ export function bindQuickSearch(app = document) {
     const items = searchLibrary(query, 'all').slice(0, 6);
     const q = (query || '').trim();
     const ql = q.toLowerCase();
-    const patients = q
+    const user = currentUser();
+    const allowPatients = !user || user.rol !== 'estudiante';
+    const patients = q && allowPatients
       ? getPatients()
           .filter((p) => {
             const full = [p.nombres, p.apellidoPaterno, p.apellidoMaterno, p.hc, p.cama, p.diagnosticoMedico]
