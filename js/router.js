@@ -6,7 +6,10 @@
    Profesional), el tema y la búsqueda rápida.
    ============================================ */
 
-import { currentUser, rolLabel, addSearchHistory, getProfile } from './store.js';
+import {
+  currentUser, rolLabel, addSearchHistory, getProfile,
+  getPatients, getEvents, getClinicalRecords,
+} from './store.js';
 import { cerrarSesion } from './sync.js';
 import { searchLibrary } from './library.js';
 import { notify } from './toast.js';
@@ -260,8 +263,16 @@ export function render() {
 
   currentRoute = { path, params };
   const activePath = path === '/biblioteca/ver' ? '/biblioteca' : path;
-  document.querySelectorAll('.app-nav__link').forEach((link) => {
+  document.querySelectorAll('.app-nav__link, .app-nav__sublink').forEach((link) => {
     link.classList.toggle('active', (link.getAttribute('data-route') || '') === activePath);
+  });
+  document.querySelectorAll('[data-nav-group]').forEach((group) => {
+    const hasActive = !!group.querySelector('.app-nav__sublink.active');
+    if (hasActive) {
+      group.classList.add('is-open');
+      const toggle = group.querySelector('[data-nav-toggle]');
+      if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    }
   });
 }
 
@@ -297,6 +308,16 @@ function icon(name) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a1.5 1.5 0 0 1 3 .1 9 9 0 0 1 4 2.3A1.5 1.5 0 0 1 19.6 8 9 9 0 0 1 21 12a9 9 0 0 1-1.4 4A1.5 1.5 0 0 1 19 19.6a9 9 0 0 1-4 2.3 1.5 1.5 0 0 1-3-3V3Z" opacity="0"/><circle cx="12" cy="12" r="3"/><path d="M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M2 12h2M20 12h2M4.9 19.1 3.5 20.5M20.5 3.5l-1.4 1.4"/></svg>',
     ai:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 3.8L17.5 8l-3.9 1.6L12 13.5l-1.6-3.9L6.5 8l3.9-1.2L12 3Z"/><path d="M18.5 13l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/><path d="M5 14l.8 1.8L7.6 16.6 5.8 17.4 5 19.2l-.8-1.8L2.4 16.6l1.8-.8L5 14Z"/></svg>',
+    herramientas:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>',
+    comunidad:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    kardex:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></svg>',
+    vacunas:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4-2 2-4-4 2-2Z"/><path d="m15 5 4 4-8 8H7v-4l8-8Z"/><path d="m3 21 4-4"/></svg>',
+    medicamentos:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
   };
   return ICONS[name] || ICONS.inicio;
 }
@@ -320,65 +341,185 @@ function menuFor(user) {
     ];
   }
   return [
-    { section: 'Atención clínica' },
     { route: '/inicio', label: 'Panel', icon: icon('inicio') },
+    { route: '/cuenta', label: 'Mi Perfil', icon: icon('perfil') },
     { route: '/mi-agenda', label: 'Mi Agenda', icon: icon('agenda') },
-    { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
-    { section: 'Biblioteca y consulta' },
-    { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca') },
-    { section: 'IA de enfermería' },
-    { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('ai') },
-    { section: 'Estado de ánimo' },
-    { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
-    { section: 'Información' },
-    { route: '/sobre-nosotros', label: 'Sobre nosotros', icon: icon('nosotros') },
+    {
+      group: 'herramientas',
+      label: 'Herramientas',
+      icon: icon('herramientas'),
+      defaultOpen: true,
+      children: [
+        { route: '/signos-vitales', label: 'Pacientes / Signos vitales', icon: icon('comunidad') },
+        { route: '/kardex', label: 'Kardex de enfermería', icon: icon('kardex') },
+        { route: '/vacunacion', label: 'Vacunas', icon: icon('vacunas') },
+        { route: '/calculadoras-clinicas', label: 'Escalas y calculadoras', icon: icon('calculadora') },
+        { route: '/farmacologia', label: 'Medicamentos', icon: icon('medicamentos') },
+      ],
+    },
+    { route: '/biblioteca', label: 'Mi Biblioteca', icon: icon('biblioteca') },
+    {
+      group: 'nurse-ia',
+      label: 'Nurse IA',
+      icon: icon('ai'),
+      defaultOpen: false,
+      children: [
+        { route: '/NurseCorum-ai', label: 'Asistente clínico', icon: icon('ai') },
+        { route: '/pae', label: 'Apoyo PAE / NANDA', icon: icon('kardex') },
+        { route: '/guias', label: 'Guías clínicas', icon: icon('biblioteca') },
+      ],
+    },
+    { route: '/estado-animo', label: 'State of Mind', icon: icon('estado') },
+    { route: '/inicio', action: 'focus-community', label: 'Comunidad', icon: icon('comunidad') },
+    { route: '/sobre-nosotros', label: 'Sobre Nosotros', icon: icon('nosotros') },
   ];
 }
 
 function navHtml(menu) {
-  let currentSection = '';
   return menu
     .map((item) => {
       if (item.section) {
-        currentSection = item.section;
         return `<div class="app-nav__section">${escapeHtml(item.section)}</div>`;
       }
+      if (item.group) {
+        const openCls = item.defaultOpen ? ' is-open' : '';
+        return `
+        <div class="app-nav__group${openCls}" data-nav-group="${escapeHtml(item.group)}">
+          <button type="button" class="app-nav__link app-nav__toggle" data-nav-toggle aria-expanded="${item.defaultOpen ? 'true' : 'false'}">
+            ${item.icon}
+            <span>${escapeHtml(item.label)}</span>
+            <svg class="app-nav__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="app-nav__sublist">
+            ${item.children.map((child) => `
+              <a href="#${child.route}" class="app-nav__sublink" data-route="${child.route}">
+                ${child.icon}
+                <span>${escapeHtml(child.label)}</span>
+              </a>`).join('')}
+          </div>
+        </div>`;
+      }
+      const actionAttr = item.action ? ` data-nav-action="${escapeHtml(item.action)}"` : '';
       return `
-      <a href="#${item.route}" class="app-nav__link" data-route="${item.route}">
+      <a href="#${item.route}" class="app-nav__link" data-route="${item.route}"${actionAttr}>
         ${item.icon}
-        <span>${item.label}</span>
+        <span>${escapeHtml(item.label)}</span>
         ${item.em ? `<em>${item.em}</em>` : ''}
       </a>`;
     })
     .join('');
 }
 
+function getTodayNotifs() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const events = getEvents().filter((e) => e.fecha === today && !e.completado);
+  const reminders = getClinicalRecords().filter((r) => r.tipo === 'recordatorio').slice(0, 4);
+  const items = [];
+  events.forEach((e) => {
+    items.push({
+      title: e.titulo || 'Actividad programada',
+      sub: `${e.hora || 'Hoy'} · ${e.lugar || e.tipo || 'Agenda'}`,
+      route: '/mi-agenda',
+    });
+  });
+  reminders.forEach((r) => {
+    items.push({
+      title: r.titulo || 'Recordatorio clínico',
+      sub: `${r.fecha || 'Hoy'} ${r.datos?.hora || ''}`.trim(),
+      route: '/kardex',
+    });
+  });
+  return items.slice(0, 6);
+}
+
 function renderShell(user) {
   const app = document.getElementById('app');
   const menu = menuFor(user);
+  const isPro = !user || user.rol !== 'estudiante';
+  const avatarHtml = (() => {
+    const p = getProfile();
+    const foto = p && p.foto;
+    if (foto) return `<img src="${escapeHtml(foto)}" alt="" class="app-user__avatar-img" />`;
+    return escapeHtml((user.nombre || '?').trim().charAt(0).toUpperCase());
+  })();
+  const notifs = isPro ? getTodayNotifs() : [];
 
   app.innerHTML = `
-    <div class="app-shell">
+    <div class="app-shell${isPro ? ' app-shell--pro' : ''}">
       <aside class="app-sidebar">
         <a href="#/inicio" class="app-brand" aria-label="NurseCorum inicio">
           <span class="app-brand__mark" aria-hidden="true">${NurseCorumLogoBlock({ animate: false, showWordmark: false })}</span>
-          <span class="app-brand__name">NurseCorum</span>
+          <span class="app-brand__copy">
+            <span class="app-brand__name">NurseCorum</span>
+            ${isPro ? '<small class="app-brand__sub">Perfil Profesional de Enfermería</small>' : ''}
+          </span>
         </a>
 
         <nav class="app-nav">
           ${navHtml(menu)}
         </nav>
+
+        ${isPro ? `
+        <div class="app-sidebar__decor" aria-hidden="true">
+          <svg class="app-sidebar__ecg" viewBox="0 0 240 96" fill="none">
+            <path d="M0 70h42l10-14 9 26 12-46 11 48 8-14h148" stroke="rgba(255,255,255,0.22)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <g opacity="0.16" fill="#ffffff">
+              <circle cx="122" cy="36" r="14"/>
+              <path d="M96 92c0-17 11-28 26-28s26 11 26 28"/>
+              <path d="M112 20h20l3 8h-26l3-8z"/>
+              <path d="M120 22h4v4h-4z" fill="#073234"/>
+            </g>
+          </svg>
+        </div>` : ''}
       </aside>
 
       <div class="app-main">
         <header class="app-topbar">
-          <div class="app-topbar__spacer"></div>
+          ${isPro ? `
+          <div class="app-consult app-consult--topbar">
+            <svg class="app-consult__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="quick-search" type="search" placeholder="Buscar paciente, medicamento, guía, protocolo..." autocomplete="off" />
+            <kbd class="app-consult__kbd" aria-hidden="true">Ctrl + K</kbd>
+            <div class="app-consult__results" hidden></div>
+          </div>` : '<div class="app-topbar__spacer"></div>'}
+
+          ${isPro ? `
+          <div class="app-notif" id="notif-menu">
+            <button type="button" class="app-notif__btn" id="notif-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Notificaciones">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              ${notifs.length ? `<span class="app-notif__badge" id="notif-badge">${notifs.length}</span>` : ''}
+            </button>
+            <div class="app-notif__dropdown" id="notif-dropdown" hidden>
+              <div class="app-notif__head">
+                <strong>Notificaciones</strong>
+                <small>${notifs.length ? `${notifs.length} pendientes` : 'Al día'}</small>
+              </div>
+              <div class="app-notif__list" id="notif-list">
+                ${notifs.length ? notifs.map((n) => `
+                  <a href="#${n.route}" class="app-notif__item">
+                    <strong>${escapeHtml(n.title)}</strong>
+                    <small>${escapeHtml(n.sub)}</small>
+                  </a>`).join('') : '<p class="app-notif__empty">No tienes pendientes próximos para hoy.</p>'}
+              </div>
+            </div>
+          </div>` : ''}
 
           <div class="app-user-menu" id="user-menu">
             <button type="button" class="app-user app-user--trigger" id="user-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Abrir menú de cuenta">
-              <span class="app-user__rol">${rolLabel(user.rol)}</span>
-              <span class="app-user__name">${escapeHtml(user.nombre)}</span>
-              <span class="app-user__avatar" aria-hidden="true">${(() => { const p = getProfile(); const foto = p && p.foto; if (foto) return '<img src="' + escapeHtml(foto) + '" alt="" class="app-user__avatar-img" />'; return escapeHtml((user.nombre || '?').trim().charAt(0).toUpperCase()); })()}</span>
+              ${isPro ? `
+                <span class="app-user__avatar" aria-hidden="true">${avatarHtml}</span>
+                <span class="app-user__info">
+                  <span class="app-user__name">${escapeHtml(user.nombre)}</span>
+                  <span class="app-user__subtitle">Enfermero Profesional</span>
+                </span>
+                <svg class="app-user__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              ` : `
+                <span class="app-user__rol">${rolLabel(user.rol)}</span>
+                <span class="app-user__name">${escapeHtml(user.nombre)}</span>
+                <span class="app-user__avatar" aria-hidden="true">${avatarHtml}</span>
+              `}
             </button>
             <div class="app-user-menu__dropdown" id="user-menu-dropdown" role="menu" hidden>
               <button type="button" class="app-user-menu__item" role="menuitem" data-user-menu="cuenta">
@@ -404,7 +545,67 @@ function renderShell(user) {
   `;
 
   bindQuickSearch(app);
+  bindSidebarInteractions(app);
+  bindNotifMenu();
+}
 
+function bindSidebarInteractions(app) {
+  app.querySelectorAll('[data-nav-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('[data-nav-group]');
+      if (!group) return;
+      const isOpen = group.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+
+  app.querySelectorAll('[data-nav-action="focus-community"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const scrollToCommunity = () => {
+        const el = document.querySelector('[data-community-section]');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      if (window.location.hash === '#/inicio') {
+        scrollToCommunity();
+      } else {
+        window.location.hash = '/inicio';
+        setTimeout(scrollToCommunity, 120);
+      }
+    });
+  });
+}
+
+function bindNotifMenu() {
+  const wrap = document.getElementById('notif-menu');
+  const trigger = document.getElementById('notif-trigger');
+  const dropdown = document.getElementById('notif-dropdown');
+  if (!wrap || !trigger || !dropdown) return;
+
+  const close = () => {
+    dropdown.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = dropdown.hidden;
+    dropdown.hidden = !next;
+    trigger.setAttribute('aria-expanded', next ? 'true' : 'false');
+  });
+  dropdown.addEventListener('click', (e) => {
+    if (e.target.closest('a')) close();
+  });
+  if (!window.__ncNotifBound) {
+    window.__ncNotifBound = true;
+    document.addEventListener('click', (e) => {
+      const w = document.getElementById('notif-menu');
+      const d = document.getElementById('notif-dropdown');
+      const t = document.getElementById('notif-trigger');
+      if (!w || !d || w.contains(e.target)) return;
+      d.hidden = true;
+      t?.setAttribute('aria-expanded', 'false');
+    });
+  }
 }
 
 
@@ -500,14 +701,45 @@ export function bindQuickSearch(app = document) {
   }
 
   function renderResults(query) {
-    const items = searchLibrary(query, 'all').slice(0, 8);
+    const items = searchLibrary(query, 'all').slice(0, 6);
     const q = (query || '').trim();
+    const ql = q.toLowerCase();
+    const patients = q
+      ? getPatients()
+          .filter((p) => {
+            const full = [p.nombres, p.apellidoPaterno, p.apellidoMaterno, p.hc, p.cama, p.diagnosticoMedico]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return full.includes(ql);
+          })
+          .slice(0, 4)
+      : [];
     if (!q) {
       closeResults();
       return;
     }
 
     results.innerHTML = '';
+
+    patients.forEach((p) => {
+      const fullName = [p.nombres, p.apellidoPaterno, p.apellidoMaterno].filter(Boolean).join(' ').trim() || 'Paciente';
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'app-consult__item';
+      row.innerHTML = `
+        <span class="app-consult__badge app-consult__badge--patient">Paciente</span>
+        <span class="app-consult__title">${escapeHtml(fullName)}${p.cama ? ` · ${escapeHtml(p.cama)}` : ''}</span>
+      `;
+      row.addEventListener('click', () => {
+        addSearchHistory(q);
+        input.value = '';
+        closeResults();
+        window.sessionStorage.setItem('nc_patient_focus', p.id);
+        window.location.hash = '#/signos-vitales';
+      });
+      results.appendChild(row);
+    });
 
     if (items.length) {
       items.forEach((entry) => {
@@ -561,6 +793,20 @@ export function bindQuickSearch(app = document) {
     if (e.key === 'Escape') closeResults();
     if (e.key === 'Enter' && input.value.trim()) addSearchHistory(input.value.trim());
   });
+
+  if (!window.__ncCtrlKBound) {
+    window.__ncCtrlKBound = true;
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        const target = document.getElementById('quick-search');
+        if (target) {
+          e.preventDefault();
+          target.focus();
+          target.select();
+        }
+      }
+    });
+  }
 }
 
 export function escapeHtml(str) {

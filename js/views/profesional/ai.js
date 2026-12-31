@@ -79,6 +79,18 @@ export function render(container) {
   let lastAnswer = '';
   let lastPrompt = '';
 
+  const savedMode = window.sessionStorage.getItem('nc_ai_mode');
+  if (savedMode && MODES.some((m) => m.value === savedMode)) {
+    modeEl.value = savedMode;
+    window.sessionStorage.removeItem('nc_ai_mode');
+  }
+  const prefill = window.sessionStorage.getItem('nc_ai_prefill');
+  if (prefill) {
+    promptEl.value = prefill;
+    window.sessionStorage.removeItem('nc_ai_prefill');
+    setTimeout(() => promptEl.focus(), 50);
+  }
+
   function setRefs(mode) {
     refsList.innerHTML = defaultRefs(mode).map((r) => `<li>${escapeHtml(r)}</li>`).join('');
   }
