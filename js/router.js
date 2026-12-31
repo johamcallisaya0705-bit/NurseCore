@@ -295,6 +295,8 @@ function icon(name) {
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.6 2.6"/><path d="M9.5 2.5h5M12 2.5v3.5M18.6 5.9 20.4 4.1"/></svg>',
     config:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a1.5 1.5 0 0 1 3 .1 9 9 0 0 1 4 2.3A1.5 1.5 0 0 1 19.6 8 9 9 0 0 1 21 12a9 9 0 0 1-1.4 4A1.5 1.5 0 0 1 19 19.6a9 9 0 0 1-4 2.3 1.5 1.5 0 0 1-3-3V3Z" opacity="0"/><circle cx="12" cy="12" r="3"/><path d="M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M2 12h2M20 12h2M4.9 19.1 3.5 20.5M20.5 3.5l-1.4 1.4"/></svg>',
+    ai:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 3.8L17.5 8l-3.9 1.6L12 13.5l-1.6-3.9L6.5 8l3.9-1.2L12 3Z"/><path d="M18.5 13l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/><path d="M5 14l.8 1.8L7.6 16.6 5.8 17.4 5 19.2l-.8-1.8L2.4 16.6l1.8-.8L5 14Z"/></svg>',
   };
   return ICONS[name] || ICONS.inicio;
 }
@@ -309,6 +311,8 @@ function menuFor(user) {
       { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
       { section: 'Exploración' },
       { route: '/anatomia', label: 'Anatomía 3D', icon: icon('anatomia') },
+      { section: 'IA de enfermería' },
+      { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('ai') },
       { section: 'Estado de ánimo' },
       { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
       { section: 'Información' },
@@ -322,6 +326,8 @@ function menuFor(user) {
     { route: '/herramientas', label: 'Herramientas', icon: icon('calculadora') },
     { section: 'Biblioteca y consulta' },
     { route: '/biblioteca', label: 'Biblioteca completa', icon: icon('biblioteca') },
+    { section: 'IA de enfermería' },
+    { route: '/NurseCorum-ai', label: 'NurseCorum AI', icon: icon('ai') },
     { section: 'Estado de ánimo' },
     { route: '/estado-animo', label: 'State of mind', icon: icon('estado') },
     { section: 'Información' },
